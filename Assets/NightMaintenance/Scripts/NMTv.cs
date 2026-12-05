@@ -35,6 +35,9 @@ namespace NightMaintenance
             var m = new Material(sh); m.mainTexture = tvRT; if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tvRT);
             m.color = new Color(.85f, 1f, .9f); if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(.85f, 1f, .9f));
             tvScreen.sharedMaterial = m;
+            // the chair sees the cube's back face, where Unity's cube UVs run upside down: turn the screen half a turn
+            // about its own facing axis so the picture reads the right way up (the box looks the same either way)
+            tvScreen.transform.localRotation *= Quaternion.Euler(0, 0, 180f);
             // a label over the picture: which camera
             var lt = new GameObject("TV label").transform; lt.SetParent(tvScreen.transform.parent, false);
             lt.position = tvScreen.transform.position + Vector3.up * .235f + Vector3.back * .01f;   // on the bezel above the picture
@@ -126,6 +129,25 @@ namespace NightMaintenance
                     if (Clicked && power > 0) TvFullScreen(p);
                 }
             }
+        }
+
+        // (local, seated) the scroll wheel leans you in on the TV, so you can watch it without going full screen
+        float tvFocus, tvFocusTo;
+        void TvFocusPose()
+        {
+            float sc = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0;
+            if (tvScreen == null || turnedRound || menuOpen) tvFocusTo = 0;
+            else if (sc > 0.01f) tvFocusTo = Mathf.Min(1f, tvFocusTo + .34f);
+            else if (sc < -0.01f) tvFocusTo = Mathf.Max(0f, tvFocusTo - .34f);
+            tvFocus = Mathf.MoveTowards(tvFocus, tvFocusTo, Time.deltaTime * 2.5f);
+            if (tvFocus <= 0.001f || tvScreen == null) return;
+            var scr = tvScreen.transform.position;
+            var toChair = camTf.position - scr; toChair.y = 0;
+            var eye = scr + toChair.normalized * .62f;   // about arm's length from the picture, square on
+            float k = Mathf.SmoothStep(0, 1, tvFocus);
+            camTf.position = Vector3.Lerp(camTf.position, eye, k);
+            camTf.rotation = Quaternion.Slerp(camTf.rotation, Quaternion.LookRotation(scr - eye), k);
+            cam.fieldOfView = Mathf.Lerp(72f, 50f, k);
         }
 
         void TvPick(PlayerState p, int c) { p.cTool++; p.toolKind = TOOL_TV; p.toolRoom = c; }

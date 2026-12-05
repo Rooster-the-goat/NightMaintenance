@@ -322,7 +322,9 @@ namespace NightMaintenance
                 seatBaseShown = Mathf.MoveTowardsAngle(seatBaseShown, seatBase, Time.deltaTime * 540f);   // a quick swivel
                 camTf.position = chairPos + Vector3.up * 1.3f;
                 camTf.rotation = Quaternion.Euler(lookPitch, seatBaseShown + seatYaw, 0);
+                TvFocusPose();   // scroll up to lean in on the TV, scroll down to sit back (NMTv.cs)
             }
+            else tvFocus = tvFocusTo = 0;
             else if (hideIndex >= 0)
             {
                 var H = hides[hideIndex];

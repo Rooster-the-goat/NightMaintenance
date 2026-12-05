@@ -169,7 +169,7 @@ namespace NightMaintenance
                 ty -= 22;
             }
             if (overtime) GUI.Label(new Rect(0, 108, w, 30), "OVERTIME - finish the checklist!", Tint(big, new Color(1f, 0.4f, 0.35f)));
-            if (seated && !p.camsOpen) GUI.Label(new Rect(0, h - 64, w, 24), "Q west door · R east door · W blind · T turn " + (turnedRound ? "back to the desk" : "round to the window") + " · C or click the TV: full screen · click a desk button: change the TV · SPACE stand up · TAB map", label.Center());
+            if (seated && !p.camsOpen) GUI.Label(new Rect(0, h - 64, w, 24), "Q west door · R east door · W blind · T turn " + (turnedRound ? "back to the desk" : "round to the window") + " · scroll: lean in on the TV · C or click the TV: full screen · click a desk button: change the TV · SPACE stand up · TAB map", label.Center());
             if (InMinigame) DrawMinigame();
             else
             {
