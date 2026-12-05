@@ -467,7 +467,7 @@ namespace NightMaintenance
             C("NORTH HALL WEST", "corr2w", -27.9f, 2.7f, -35.9f, -19, .8f, -37.4f); C("NORTH HALL EAST", "corr2e", 16.8f, 2.7f, -35.9f, -1, .8f, -37.4f);
             C("STAGE HALL", "vHall", -19.65f, 2.75f, -35.1f, -19.65f, .8f, -18f); C("KITCHEN HALL", "kHall", -1.05f, 2.75f, -17.9f, -1.05f, .8f, -35f);
             C("WEST HALL", "wHall", -7.9f, 2.75f, -13.9f, -7.9f, .8f, -2); C("EAST HALL", "eHall", 7.9f, 2.75f, -13.9f, 7.9f, .8f, -2);
-            C("PARTS & SERVICE", "parts", 7.7f, 2.7f, -39.2f, 12.25f, .6f, -45); C("MEN'S ROOM", "rest", -23.8f, 2.7f, -39.2f, -27, .7f, -46); C("WOMEN'S ROOM", "restF", -18.8f, 2.7f, -39.2f, -21.5f, .7f, -46);
+            C("PARTS & SERVICE", "parts", 7.7f, 2.7f, -39.2f, 12.25f, .6f, -45); // (no cameras in the restrooms)
             C("KITCHEN", "kitchen", .7f, 2.7f, -27.4f, 6, .6f, -33); C("FREEZER", "freezer", .7f, 2.7f, -26.6f, 8, .6f, -20);
             C("MANAGER'S OFFICE", "manager", 10.7f, 2.7f, -26.9f, 15, .6f, -33); C("VIP LOUNGE", "vip", 16.8f, 2.9f, -26.1f, 12, .6f, -19);
             C("RECORD ARCADE", "arcade", -41.1f, 2.9f, .8f, -34, .8f, -10); C("PARTY ROOM", "party", -21.4f, 2.9f, .8f, -26, .6f, -9);
