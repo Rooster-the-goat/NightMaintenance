@@ -103,6 +103,8 @@ namespace NightMaintenance
         // the new rooms' tables (new coordinates): the party room's four, the VIP lounge's booths (both walls)
         static readonly float[] PARTY_ROOM_X = { -26.7f, -23.2f }, PARTY_ROOM_Z = { -11.2f, -1.8f };
         static readonly float[] VIP_Z = { -20.2f, -23.8f };
+        // the women's room: three stalls along the north wall (centres), partitions between, sinks on the east wall
+        static readonly float[] RESTF_STALLS = { -22.2f, -20.65f, -19.1f }, RESTF_PARTS = { -22.95f, -21.4f, -19.85f };
         // the party pit at the dining area's north end (in front of the stage): an open carpeted area (no walls, just a
         // gold edge on the floor), two party tables inside
         const float PIT_X0 = -14.35f, PIT_X1 = -6.35f, PIT_Z0 = -35.45f, PIT_Z1 = -31.15f, PIT_TABLE_Z = -33.3f;
@@ -331,7 +333,8 @@ namespace NightMaintenance
             R("pHall", "PARTY HALL", -20.95f, -18.35f, -14.25f, 1.25f, 3, "#3a3a42", "#45444a");
             R("aHall", "ARCADE HALL", -31.55f, -28.95f, -14.25f, 1.25f, 3, "#3a3a42", "#45444a");
             // top row
-            R("rest", "RESTROOMS", -28.35f, -18.35f, -47.75f, -38.75f, 3, "#b8c8c0", "#e8e8e8");
+            R("rest", "MEN'S ROOM", -28.35f, -23.35f, -47.75f, -38.75f, 3, "#b8c8c0", "#e8e8e8");     // (the old restroom's stalls and sinks)
+            R("restF", "WOMEN'S ROOM", -23.35f, -18.35f, -47.75f, -38.75f, 3, "#d0bcc4", "#ece6e8");
             R("stage", "MAIN STAGE", -18.35f, -2.35f, -47.75f, -38.75f, 4.5f, "#5a5070", "#3a2e40");
             R("parts", "PARTS & SERVICE", 7.25f, 17.25f, -47.25f, -38.75f, 3, "#6a6050", "#5a564e");
             // middle row
@@ -369,13 +372,14 @@ namespace NightMaintenance
             D("kh1", "kHall", "corr", 'z', -17.5f, -1.05f, 2.6f, OPEN); D("kh2", "kHall", "corr2e", 'z', -35.5f, -1.05f, 2.6f, OPEN);
             D("ph", "pHall", "corr", 'z', -14.25f, -19.65f, 2.6f, OPEN); D("ah", "aHall", "corr", 'z', -14.25f, -30.25f, 2.6f, OPEN);
             // top row
-            D("rs", "rest", "corr2w", 'z', -38.75f, -23.35f, 1.6f, false, LOCK);
+            D("rs", "rest", "corr2w", 'z', -38.75f, -25.85f, 1.6f, false, LOCK); D("rf", "restF", "corr2w", 'z', -38.75f, -22.4f, 1.6f, false, LOCK);
             D("sd", "stage", "dining", 'z', -38.75f, -10.35f, 16.0f, OPEN);   // no wall at all: the main stage and the dining area are one open space
             D("pt", "parts", "corr2e", 'z', -38.75f, 12.25f, 1.6f, false, LOCK);
             // middle row
             D("ec", "encore", "corr2w", 'z', -35.5f, -24.65f, 1.6f, false, LOCK); D("es", "encore", "sound", 'z', -26.5f, -24.65f, 1.6f, false, LOCK);
             D("sc", "sound", "corr", 'z', -17.5f, -24.65f, 1.6f, false, LOCK); D("sv", "sound", "vHall", 'x', -20.95f, -22f, 1.6f, false, LOCK);
-            D("d1", "corr", "dining", 'z', -17.5f, -14.35f, 1.8f, false, LOCK); D("d2", "corr", "dining", 'z', -17.5f, -5.85f, 1.8f, false, LOCK);
+            D("d1", "corr", "dining", 'z', -17.5f, -14.35f, 1.8f, false, LOCK);
+            D("da", "corr", "dining", 'z', -17.5f, -10.35f, 4.0f);   // the dining area's wide archway onto the main hall (its central aisle) D("d2", "corr", "dining", 'z', -17.5f, -5.85f, 1.8f, false, LOCK);
             D("dv", "dining", "vHall", 'x', -18.35f, -30f, 1.6f, false, LOCK); D("dk", "dining", "kHall", 'x', -2.35f, -30f, 1.6f, false, LOCK);
             D("kk", "kitchen", "kHall", 'x', .25f, -33f, 1.6f, false, LOCK); D("kf", "kitchen", "freezer", 'z', -27f, 5.25f, 1.6f, false, LOCK);
             D("fc", "freezer", "corr", 'z', -17.5f, 4.0f, 1.6f, false, LOCK);
@@ -395,7 +399,7 @@ namespace NightMaintenance
                 var c = Mv((x0 + x1) / 2, (z0 + z1) / 2); float dx = c.x - (x0 + x1) / 2, dz = c.y - (z0 + z1) / 2;
                 obs.Add(new Obs { x0 = SX(x0 + dx), x1 = SX(x1 + dx), z0 = -SZ(z1 + dz), z1 = -SZ(z0 + dz) });
             }
-            foreach (var x in new[] { -8.6f, 8.6f }) O(x - .42f, x + .42f, -17.5f, -16.8f);
+            foreach (var x in new[] { -3.6f, 8.6f }) O(x - .42f, x + .42f, -17.5f, -16.8f);
             foreach (var t in PARTY_TABLES) O(t.x - 1.32f, t.x + 1.32f, t.y - 1.12f, t.y + 1.12f);
             foreach (var bz in BOOTHS_Z) O(-8, BOOTH_X + .55f, bz - 1.25f, bz + 1.25f);
             O(5.85f, 8, -29.85f, -27.15f);
@@ -424,6 +428,8 @@ namespace NightMaintenance
             O(12.45f, 14.05f, -2.3f, -.7f);           // maintenance hatch: the hatch's rim
             O(-25.75f, -24.15f, -14.25f, -13.2f);     // party room: the cake table
             O(16.35f, 17.25f, -35.4f, -34.5f);        // manager's safe
+            foreach (var px in RESTF_PARTS) O(px - .03f, px + .03f, -47.75f, -46.15f);   // women's room: stall partitions
+            O(-19.2f, -18.35f, -43.75f, -40.75f);     // and the sink counter
             O(-39.05f, -36.75f, .15f, 1.25f);         // the arcade's two new cabinets (south wall)
             // the party pit's tables
             foreach (var tx in PIT_TABLES_X) O(tx - 1.32f, tx + 1.32f, PIT_TABLE_Z - 1.12f, PIT_TABLE_Z + 1.12f);
@@ -435,10 +441,13 @@ namespace NightMaintenance
                 var e = Mv(ex, ez); float dx = e.x - ex, dz = e.y - ez;   // (all three move with the room your eyes are in)
                 hides.Add(new Hide { kind = kind, room = Id(room), at = VR(ax + dx, az + dz), eye = VR(ex + dx, ey, ez + dz), look = VR(lx + dx, ly, lz + dz) });
             }
-            foreach (var x in new[] { -8.6f, 8.6f }) Hd("locker", "corr", x, -16.35f, x, 1.55f, -17.2f, x, 1.45f, -14);
+            foreach (var x in new[] { -3.6f, 8.6f }) Hd("locker", "corr", x, -16.35f, x, 1.55f, -17.2f, x, 1.45f, -14);
             Hd("curtain", "stage", -6.6f, -30.6f, -6.75f, 1.5f, -31.4f, -2, 1.2f, -24);   // (beside the main stage now)
             foreach (var x in new[] { -16.4f, -9.6f }) Hd("locker", "parts", x, -18.7f, x, 1.55f, -17.9f, x, 1.45f, -22);
             for (int i = 0; i < 3; i++) { float x = -16.85f + i * 1.55f; Hd("stall", "rest", x, -32.8f, x, 1.5f, -34.3f, x, 1.3f, -29); }
+            raw = true;   // the women's room's stalls (a mirror of the men's)
+            foreach (var x in RESTF_STALLS) Hd("stall", "restF", x, -45.55f, x, 1.5f, -47.05f, x, 1.3f, -41.75f);
+            raw = false;
             Hd("pantry", "kitchen", 16.4f, -19.4f, 17.4f, 1.55f, -19.4f, 12, 1.3f, -19.4f);
             Hd("gap between cabinets", "arcade", 16.5f, -30.3f, 17.55f, 1.4f, -30.3f, 12, 1.2f, -30.3f);
             Hd("locker", "gen", -24.8f, -13.4f, -25.65f, 1.55f, -13.4f, -21, 1.4f, -13.4f);
@@ -457,7 +466,7 @@ namespace NightMaintenance
             C("NORTH HALL WEST", "corr2w", -27.9f, 2.7f, -35.9f, -19, .8f, -37.4f); C("NORTH HALL EAST", "corr2e", 16.8f, 2.7f, -35.9f, -1, .8f, -37.4f);
             C("STAGE HALL", "vHall", -19.65f, 2.75f, -35.1f, -19.65f, .8f, -18f); C("KITCHEN HALL", "kHall", -1.05f, 2.75f, -17.9f, -1.05f, .8f, -35f);
             C("WEST HALL", "wHall", -7.9f, 2.75f, -13.9f, -7.9f, .8f, -2); C("EAST HALL", "eHall", 7.9f, 2.75f, -13.9f, 7.9f, .8f, -2);
-            C("PARTS & SERVICE", "parts", 7.7f, 2.7f, -39.2f, 12.25f, .6f, -45); C("RESTROOMS", "rest", -18.8f, 2.7f, -39.2f, -25, .7f, -46);
+            C("PARTS & SERVICE", "parts", 7.7f, 2.7f, -39.2f, 12.25f, .6f, -45); C("MEN'S ROOM", "rest", -23.8f, 2.7f, -39.2f, -27, .7f, -46); C("WOMEN'S ROOM", "restF", -18.8f, 2.7f, -39.2f, -21.5f, .7f, -46);
             C("KITCHEN", "kitchen", .7f, 2.7f, -27.4f, 6, .6f, -33); C("FREEZER", "freezer", .7f, 2.7f, -26.6f, 8, .6f, -20);
             C("MANAGER'S OFFICE", "manager", 10.7f, 2.7f, -26.9f, 15, .6f, -33); C("VIP LOUNGE", "vip", 16.8f, 2.9f, -26.1f, 12, .6f, -19);
             C("RECORD ARCADE", "arcade", -41.1f, 2.9f, .8f, -34, .8f, -10); C("PARTY ROOM", "party", -21.4f, 2.9f, .8f, -26, .6f, -9);
@@ -474,7 +483,7 @@ namespace NightMaintenance
             // planned change 3: generator junkers. They gather in the restrooms, cross Parts & Service and the
             // corridor (all on camera), and settle in front of the generator.
             // (now: from the restrooms, down the kitchen hall and the main hall, into the generator room)
-            junkerSpawn = V(-13, -30.5f); junkerVia = VR(-1.05f, -24f); generatorFront = V(-22, -16.4f); generatorPos = V(-22, 1.2f, -18.4f);
+            junkerSpawn = VR(-25.85f, -42.5f); junkerVia = VR(-1.05f, -24f); generatorFront = V(-22, -16.4f); generatorPos = V(-22, 1.2f, -18.4f);
             alcoveLurk = V(0, 3.4f);
 
             chairPos = V(0, 1.38f);

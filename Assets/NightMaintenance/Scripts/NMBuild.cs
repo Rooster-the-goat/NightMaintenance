@@ -397,7 +397,7 @@ namespace NightMaintenance
         {
             // ---- back corridor
             var co = Group("Back corridor", Vector3.zero, P);
-            foreach (var x in new[] { -8.6f, 8.6f }) Locker(co, x, -17.12f, 0);   // doors facing into the corridor
+            foreach (var x in new[] { -3.6f, 8.6f }) Locker(co, x, -17.12f, 0);   // doors facing into the corridor
             foreach (var (pz, a0, a1) in new[] { (-14.5f, -31.55f, 17.25f), (-38.5f, -28.35f, -18.35f), (-38.5f, -2.35f, 17.25f) })   // a pipe along each long hall
                 Box(new Vector3((SX(a0) + SX(a1)) / 2, 2.78f, -SZ(pz)), new Vector3(.16f, (SX(a1) - SX(a0)) / 2, .16f), Hex("#3b3f45"), false, co, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(0, 0, 90);
             Box(VR(-31.49f, 2.65f, -15.9f), new Vector3(.05f, .25f, .5f), new Color(0.2f, 0.9f, 0.35f), false, co, PrimitiveType.Cube, true);   // EXIT
@@ -658,6 +658,18 @@ namespace NightMaintenance
                     Box(VR(tx, 2.6f, bz), new Vector3(.35f, .1f, .35f), new Color(1f, .7f, .45f), false, bt, PrimitiveType.Sphere, true);
                 }
             WS(vp, "#e8d8ff", 13.75f, 2.8f, -22f, .45f, .45f, .45f, true);
+            // ---- women's room: three stalls on the north wall, sinks and a mirror on the east wall (the men's, mirrored)
+            var rf = Group("Women's room", Vector3.zero, P);
+            foreach (var px in RESTF_PARTS) WB(rf, "#8a6a7a", px, 1, -46.95f, .05f, 2, 1.6f);
+            foreach (var x in RESTF_STALLS)
+            {
+                WC(rf, "#eee", x, .22f, -47.25f, .4f, .44f, .5f); WB(rf, "#eee", x, .55f, -47.6f, .4f, .4f, .15f);   // toilet, cistern
+                WB(rf, "#9a7a8a", x + .55f, 1, -46.15f, .4f, 1.8f, .04f);   // stall door (ajar)
+            }
+            WB(rf, "#d8d8d0", -18.75f, .85f, -42.25f, .8f, .1f, 3);
+            foreach (var z in new[] { -43.25f, -42.25f, -41.25f }) WC(rf, "#fff", -18.8f, .82f, z, .5f, .12f, .4f);
+            WB(rf, "#b8c4cc", -18.42f, 1.65f, -42.25f, .02f, 1, 3);   // mirror
+            WC(rf, "#d8d0c8", -18.8f, .45f, -39.3f, .4f, .9f, .4f);   // a sanitary bin
             // ---- maintenance hatch: a steel hatch in the floor, hazard stripes, pipes overhead
             var hc = Group("Maintenance hatch", Vector3.zero, P);
             WC(hc, "#4a4a4e", 13.25f, .08f, -1.5f, 1.6f, .16f, 1.6f); WC(hc, "#3a3a3e", 13.25f, .17f, -1.5f, 1.35f, .04f, 1.35f);
@@ -702,7 +714,7 @@ namespace NightMaintenance
         {
             (-7.95f, 2.4f, -19.2f, 'x', 1.0f, 1.3f, "#c84a3a", false), (-7.95f, 2.4f, -22.4f, 'x', 1.0f, 1.3f, "#3a7ac8", false), (-7.95f, 2.4f, -25.4f, 'x', 1.0f, 1.3f, "#d8b83a", false),
             (7.95f, 2.4f, -19.6f, 'x', 1.0f, 1.3f, "#4ab86a", false), (7.95f, 2.4f, -21.6f, 'x', 1.0f, 1.3f, "#a84ac8", false),
-            (-6.0f, 2.6f, -17.55f, 'z', 1.6f, .7f, "#ff5aa0", true), (0, 2.6f, -17.55f, 'z', 2.0f, .8f, "#5ad8ff", true),
+            (-6.0f, 2.6f, -17.55f, 'z', 1.6f, .7f, "#ff5aa0", true), (0, 3.35f, -17.55f, 'z', 2.0f, .8f, "#5ad8ff", true),
             (9.8f, 2.4f, -26.05f, 'z', 1.2f, .9f, "#ff4ad0", true), (16.2f, 2.4f, -26.05f, 'z', 1.2f, .9f, "#4affb0", true), (12.4f, 2.6f, -34.95f, 'z', 2.0f, .6f, "#ffd84a", true),
             (-9.2f, 2.0f, -6.0f, 'x', .8f, 1.0f, "#8a6a4a", false), (-9.2f, 2.0f, -11.8f, 'x', .8f, 1.0f, "#4a6a8a", false),
             (9.2f, 2.0f, -7.5f, 'x', .8f, 1.0f, "#8a4a4a", false), (9.2f, 2.0f, -10.8f, 'x', .8f, 1.0f, "#4a8a5a", false),
@@ -1022,7 +1034,7 @@ namespace NightMaintenance
             }
             foreach (var x in new[] { -12f, 0f, 12f }) L("corr", x, 2.8f, -15.9f, "#c8d0c0", 9, 1.5f);
             L("dining", -4, 3.8f, -22, "#ffd2a0", 12, 1.7f, false, true); L("dining", 4, 3.8f, -22, "#ffd2a0", 12, 1.7f, false, true); L("dining", 0, 3.8f, -30, "#ffb0c0", 11, 1.8f, false, true);
-            L("parts", -13, 2.8f, -21.5f, "#e0b070", 9, 1.8f); L("rest", -13, 2.8f, -30.5f, "#d8f0ff", 9, 1.6f, true); L("kitchen", 13, 2.8f, -21.5f, "#b8c8e0", 8, 1.15f, true);   // dim, cold and flickery
+            L("parts", -13, 2.8f, -21.5f, "#e0b070", 9, 1.8f); L("rest", -16.85f, 2.8f, -30.5f, "#d8f0ff", 8, 1.5f, true); L("kitchen", 13, 2.8f, -21.5f, "#b8c8e0", 8, 1.15f, true);   // dim, cold and flickery
             L("arcade", 13, 3, -30.5f, "#a080d0", 9, 1.9f); L("arcade", 16.2f, 1.4f, -30.3f, "#3ac0c0", 3.5f, 1.2f); L("gen", -22, 3, -15.5f, "#ffc080", 9, 1.6f, true);
             L("alley", 24.9f, 4.2f, -12.8f, "#ffb070", 11, 1.6f);
             L("wHall", -7.95f, 2.8f, -6, "#b8c0d0", 9, 1.1f, true); L("eHall", 7.95f, 2.8f, -6, "#b8c0d0", 9, 1.1f, true);
@@ -1039,7 +1051,7 @@ namespace NightMaintenance
             L("vip", 13.75f, 3.0f, -22f, "#ff6a9a", 9, 1.4f);
             L("arcade", -36.5f, 3f, -2.5f, "#a080d0", 9, 1.7f); L("party", -24.95f, 3f, -10.5f, "#ffe0b0", 9, 1.6f); L("party", -24.95f, 3f, -2.5f, "#ffe0b0", 9, 1.4f);
             L("booth", -13.8f, 3.4f, -9.5f, "#ffd2a0", 10, 1.7f, false, true); L("booth", -13.8f, 3.4f, -2f, "#ffd2a0", 10, 1.3f);
-            L("hatch", 13.25f, 2.8f, -2f, "#c8a060", 8, 1.0f, true);
+            L("hatch", 13.25f, 2.8f, -2f, "#c8a060", 8, 1.0f, true); L("restF", -20.85f, 2.8f, -43.25f, "#f0e0ff", 8, 1.5f);
             L("stage", -10.35f, 4.2f, -41.5f, "#ffb0c0", 11, 1.6f, false, true); L("stage", -10.35f, 4.2f, -45.5f, "#ffd890", 9, 1.4f);
             raw = false;
 
