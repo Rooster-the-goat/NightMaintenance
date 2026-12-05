@@ -593,7 +593,7 @@ namespace NightMaintenance
             Box(clockBox + new Vector3(-.085f, .08f, 0), new Vector3(.01f, .16f, .22f), new Color(1f, .85f, .4f), false, bo, cube, true);
             Box(clockBox + new Vector3(-.085f, -.12f, 0), new Vector3(.02f, .04f, .14f), new Color(.15f, .15f, .16f), false, bo);
             Box(clockBox + new Vector3(-.03f, 0, .42f), new Vector3(.06f, .5f, .3f), new Color(.4f, .3f, .2f), false, bo);
-            for (int k = 0; k < 4; k++) Box(clockBox + new Vector3(-.065f, .18f - k * .12f, .42f), new Vector3(.01f, .1f, .07f), new Color(.92f, .9f, .82f), false, bo);
+            for (int card = 0; card < 4; card++) Box(clockBox + new Vector3(-.065f, .18f - card * .12f, .42f), new Vector3(.01f, .1f, .07f), new Color(.92f, .9f, .82f), false, bo);
             // the queue: brass posts and red ropes
             foreach (var (z, x0, x1) in new[] { (-10.4f, -16.3f, -12.3f), (-8.8f, -15.4f, -11.4f) })
             {
