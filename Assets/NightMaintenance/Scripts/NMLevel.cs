@@ -379,7 +379,8 @@ namespace NightMaintenance
             D("ec", "encore", "corr2w", 'z', -35.5f, -24.65f, 1.6f, false, LOCK); D("es", "encore", "sound", 'z', -26.5f, -24.65f, 1.6f, false, LOCK);
             D("sc", "sound", "corr", 'z', -17.5f, -24.65f, 1.6f, false, LOCK); D("sv", "sound", "vHall", 'x', -20.95f, -22f, 1.6f, false, LOCK);
             D("d1", "corr", "dining", 'z', -17.5f, -14.35f, 1.8f, false, LOCK);
-            D("da", "corr", "dining", 'z', -17.5f, -10.35f, 4.0f);   // the dining area's wide archway onto the main hall (its central aisle) D("d2", "corr", "dining", 'z', -17.5f, -5.85f, 1.8f, false, LOCK);
+            // the north hall runs straight through the dining area's north end (no wall at either end)
+            D("nw", "corr2w", "dining", 'x', -18.35f, -37.125f, 3.25f, OPEN); D("ne", "corr2e", "dining", 'x', -2.35f, -37.125f, 3.25f, OPEN); D("d2", "corr", "dining", 'z', -17.5f, -5.85f, 1.8f, false, LOCK);
             D("dv", "dining", "vHall", 'x', -18.35f, -30f, 1.6f, false, LOCK); D("dk", "dining", "kHall", 'x', -2.35f, -30f, 1.6f, false, LOCK);
             D("kk", "kitchen", "kHall", 'x', .25f, -33f, 1.6f, false, LOCK); D("kf", "kitchen", "freezer", 'z', -27f, 5.25f, 1.6f, false, LOCK);
             D("fc", "freezer", "corr", 'z', -17.5f, 4.0f, 1.6f, false, LOCK);
@@ -399,7 +400,7 @@ namespace NightMaintenance
                 var c = Mv((x0 + x1) / 2, (z0 + z1) / 2); float dx = c.x - (x0 + x1) / 2, dz = c.y - (z0 + z1) / 2;
                 obs.Add(new Obs { x0 = SX(x0 + dx), x1 = SX(x1 + dx), z0 = -SZ(z1 + dz), z1 = -SZ(z0 + dz) });
             }
-            foreach (var x in new[] { -3.6f, 8.6f }) O(x - .42f, x + .42f, -17.5f, -16.8f);
+            foreach (var x in new[] { -8.6f, 8.6f }) O(x - .42f, x + .42f, -17.5f, -16.8f);
             foreach (var t in PARTY_TABLES) O(t.x - 1.32f, t.x + 1.32f, t.y - 1.12f, t.y + 1.12f);
             foreach (var bz in BOOTHS_Z) O(-8, BOOTH_X + .55f, bz - 1.25f, bz + 1.25f);
             O(5.85f, 8, -29.85f, -27.15f);
@@ -441,7 +442,7 @@ namespace NightMaintenance
                 var e = Mv(ex, ez); float dx = e.x - ex, dz = e.y - ez;   // (all three move with the room your eyes are in)
                 hides.Add(new Hide { kind = kind, room = Id(room), at = VR(ax + dx, az + dz), eye = VR(ex + dx, ey, ez + dz), look = VR(lx + dx, ly, lz + dz) });
             }
-            foreach (var x in new[] { -3.6f, 8.6f }) Hd("locker", "corr", x, -16.35f, x, 1.55f, -17.2f, x, 1.45f, -14);
+            foreach (var x in new[] { -8.6f, 8.6f }) Hd("locker", "corr", x, -16.35f, x, 1.55f, -17.2f, x, 1.45f, -14);
             Hd("curtain", "stage", -6.6f, -30.6f, -6.75f, 1.5f, -31.4f, -2, 1.2f, -24);   // (beside the main stage now)
             foreach (var x in new[] { -16.4f, -9.6f }) Hd("locker", "parts", x, -18.7f, x, 1.55f, -17.9f, x, 1.45f, -22);
             for (int i = 0; i < 3; i++) { float x = -16.85f + i * 1.55f; Hd("stall", "rest", x, -32.8f, x, 1.5f, -34.3f, x, 1.3f, -29); }

@@ -397,7 +397,7 @@ namespace NightMaintenance
         {
             // ---- back corridor
             var co = Group("Back corridor", Vector3.zero, P);
-            foreach (var x in new[] { -3.6f, 8.6f }) Locker(co, x, -17.12f, 0);   // doors facing into the corridor
+            foreach (var x in new[] { -8.6f, 8.6f }) Locker(co, x, -17.12f, 0);   // doors facing into the corridor
             foreach (var (pz, a0, a1) in new[] { (-14.5f, -31.55f, 17.25f), (-38.5f, -28.35f, -18.35f), (-38.5f, -2.35f, 17.25f) })   // a pipe along each long hall
                 Box(new Vector3((SX(a0) + SX(a1)) / 2, 2.78f, -SZ(pz)), new Vector3(.16f, (SX(a1) - SX(a0)) / 2, .16f), Hex("#3b3f45"), false, co, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(0, 0, 90);
             Box(VR(-31.49f, 2.65f, -15.9f), new Vector3(.05f, .25f, .5f), new Color(0.2f, 0.9f, 0.35f), false, co, PrimitiveType.Cube, true);   // EXIT
@@ -714,7 +714,7 @@ namespace NightMaintenance
         {
             (-7.95f, 2.4f, -19.2f, 'x', 1.0f, 1.3f, "#c84a3a", false), (-7.95f, 2.4f, -22.4f, 'x', 1.0f, 1.3f, "#3a7ac8", false), (-7.95f, 2.4f, -25.4f, 'x', 1.0f, 1.3f, "#d8b83a", false),
             (7.95f, 2.4f, -19.6f, 'x', 1.0f, 1.3f, "#4ab86a", false), (7.95f, 2.4f, -21.6f, 'x', 1.0f, 1.3f, "#a84ac8", false),
-            (-6.0f, 2.6f, -17.55f, 'z', 1.6f, .7f, "#ff5aa0", true), (0, 3.35f, -17.55f, 'z', 2.0f, .8f, "#5ad8ff", true),
+            (-6.0f, 2.6f, -17.55f, 'z', 1.6f, .7f, "#ff5aa0", true), (0, 2.6f, -17.55f, 'z', 2.0f, .8f, "#5ad8ff", true),
             (9.8f, 2.4f, -26.05f, 'z', 1.2f, .9f, "#ff4ad0", true), (16.2f, 2.4f, -26.05f, 'z', 1.2f, .9f, "#4affb0", true), (12.4f, 2.6f, -34.95f, 'z', 2.0f, .6f, "#ffd84a", true),
             (-9.2f, 2.0f, -6.0f, 'x', .8f, 1.0f, "#8a6a4a", false), (-9.2f, 2.0f, -11.8f, 'x', .8f, 1.0f, "#4a6a8a", false),
             (9.2f, 2.0f, -7.5f, 'x', .8f, 1.0f, "#8a4a4a", false), (9.2f, 2.0f, -10.8f, 'x', .8f, 1.0f, "#4a8a5a", false),
