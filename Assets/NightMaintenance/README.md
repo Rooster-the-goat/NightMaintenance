@@ -89,6 +89,12 @@ The building follows your plan now (run **Night Maintenance > Rebuild Scene** af
 - **Click map:** a map in the bottom right shows every camera as a numbered tag. Cameras are numbered like reading the map: top row first, west to east. Click one to jump to it. Body cams are listed under the map. The mouse is free while the cameras are up.
 - There are no cameras in the restrooms.
 
+### The office TV
+- The monitor in front of the guard chair shows one camera live, at about 10 frames a second. Everyone in the office sees the same picture.
+- A map of the building lies on the desk with a small button for each camera. Anyone in the office can aim at a button and click to put that camera on the TV.
+- From the chair, aim at the TV and click, or press **C**, to watch it full screen with the click map, zoom and panning. Switching cameras there switches the TV too. **C** takes you back to the desk.
+- The code is in `NMTv.cs`. The TV's camera is synced to everyone through the host.
+
 ## Controls
 
 | Key | Action |

@@ -128,6 +128,7 @@ namespace NightMaintenance
             Vector2 md = Vector2.zero;
             if (locked && Mouse.current != null) md = Mouse.current.delta.ReadValue() * 0.12f;
             bool seated = seatedBy == me;
+            TvAimLocal(p, seated);   // the office TV's desk buttons / full screen (NMTv.cs)
             p.work = -1; p.noise = 0; p.run = false;
 
             if (p.ko > 0)
@@ -148,7 +149,7 @@ namespace NightMaintenance
                 if (Pressed(Key.R)) p.cDoorR++;
                 if (Pressed(Key.W)) p.cBlind++;
                 if (Pressed(Key.T) && !p.camsOpen) { turnedRound = !turnedRound; seatBase = turnedRound ? 180f : 0f; seatYaw = 0; }
-                if (Pressed(Key.C)) p.camsOpen = !p.camsOpen && power > 0;
+                if (Pressed(Key.C)) { if (p.camsOpen) p.camsOpen = false; else if (power > 0) TvFullScreen(p); }   // full screen on the TV's camera
                 if (power <= 0) p.camsOpen = false;
                 if (p.camsOpen)
                 {
@@ -161,6 +162,7 @@ namespace NightMaintenance
                     if (Pressed(Key.F)) { p.cTool++; p.toolKind = 2; p.toolRoom = ViewRoom(camIndex); }
                     if (Pressed(Key.G)) { p.cTool++; p.toolKind = 3; p.toolRoom = ViewRoom(camIndex); }
                     if (Pressed(Key.X)) { p.cTool++; p.toolKind = 4; p.toolRoom = ViewRoom(camIndex); }
+                    TvFollowFullScreen(p);
                 }
                 else
                 {
@@ -338,6 +340,7 @@ namespace NightMaintenance
         // ---- everything you see, every frame ----
         void UpdateVisuals(float dt)
         {
+            TvUpdate(dt);
             TaskToolVisuals(dt);
             bool isDay = phase == Phase.Day;
             if (phase != Phase.Night && !isDay) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }

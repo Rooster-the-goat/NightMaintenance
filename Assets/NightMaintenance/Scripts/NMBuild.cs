@@ -311,7 +311,7 @@ namespace NightMaintenance
         void DressOffice(Transform o)
         {
             // desk: keyboard, papers, clipboard, a phone, a desk fan, a soda can, a small plush of our mascot, cables
-            WB(o, "#2a2a2e", 0, .785f, .5f, .5f, .025f, .16f);
+            // (the middle of the desk is the camera map: NMTv.cs)
             WB(o, "#f0ece0", .5f, .79f, .52f, .3f, .03f, .22f); WB(o, "#e8e4d4", .52f, .82f, .5f, .3f, .02f, .22f);
             WB(o, "#6a4a2a", -.55f, .785f, .55f, .24f, .015f, .32f); WB(o, "#f0ece0", -.55f, .795f, .56f, .2f, .005f, .26f);
             WB(o, "#2a2a2e", 1.3f, .82f, .45f, .22f, .08f, .18f); WB(o, "#1a1a1e", 1.3f, .89f, .42f, .24f, .05f, .07f);   // phone
@@ -371,7 +371,8 @@ namespace NightMaintenance
             for (int i = -1; i <= 1; i++)
             {
                 WB(o, "#18181c", i * .9f, 1.05f, -.05f, .75f, .52f, .3f);
-                Box(V(i * .9f, 1.05f, .11f), new Vector3(.66f, .42f, .01f), new Color(0.15f, 0.45f, 0.3f), false, o, PrimitiveType.Cube, true);
+                var scr = Box(V(i * .9f, 1.05f, .11f), new Vector3(.66f, .42f, .01f), new Color(0.15f, 0.45f, 0.3f), false, o, PrimitiveType.Cube, true);
+                if (i == 0) scr.name = "TV screen";   // the one in front of the chair shows a camera live (NMTv.cs)
             }
             WC(o, "#8a2a2a", -1.35f, .83f, .45f, .1f, .14f, .1f);   // a mug
             DressOffice(o);

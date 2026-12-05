@@ -83,7 +83,8 @@ namespace NightMaintenance
             if (p.cTool != p.aTool)
             {
                 p.aTool = p.cTool;
-                if (seatedBy == i && p.camsOpen)
+                if (p.toolKind == TOOL_TV) { if (p.ko <= 0 && p.toolRoom >= 0 && p.toolRoom < CamCount) tvCam = p.toolRoom; }   // the office TV (anyone in the office)
+                else if (seatedBy == i && p.camsOpen)
                 {
                     if (p.toolKind == 1) Lure(p.toolRoom);
                     else if (p.toolKind == 2) Flick(p.toolRoom);
@@ -127,7 +128,7 @@ namespace NightMaintenance
             w.Write((byte)phase); w.Write((byte)night); w.Write(nightId); w.Write(clock); w.Write(power);
             w.Write(doorL); w.Write(doorR); w.Write((sbyte)seatedBy); w.Write(result); w.Write(paused); w.Write(overtime);
             w.Write((sbyte)flickRoom); w.Write(lureCD); w.Write(flickCD);
-            w.Write(blind); w.Write(flashCD);
+            w.Write(blind); w.Write(flashCD); w.Write((byte)tvCam);
             w.Write((byte)weekNight); w.Write(weekDone);
             WriteDay(w);
             w.Write(eventN); w.Write(lastEvent ?? "");
@@ -161,7 +162,7 @@ namespace NightMaintenance
             clock = r.ReadSingle(); power = r.ReadSingle();
             doorL = r.ReadBoolean(); doorR = r.ReadBoolean(); seatedBy = r.ReadSByte(); result = r.ReadByte(); paused = r.ReadBoolean(); overtime = r.ReadBoolean();
             flickRoom = r.ReadSByte(); lureCD = r.ReadSingle(); flickCD = r.ReadSingle();
-            blind = r.ReadBoolean(); flashCD = r.ReadSingle();
+            blind = r.ReadBoolean(); flashCD = r.ReadSingle(); tvCam = r.ReadByte();
             weekNight = r.ReadByte(); weekDone = r.ReadBoolean();
             ReadDay(r);
             int en = r.ReadInt32(); string ev = r.ReadString();

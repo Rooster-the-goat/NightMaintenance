@@ -106,7 +106,7 @@ namespace NightMaintenance
             ShowMenuCamera();
         }
 
-        public const int SCENE_VERSION = 5;   // 5: the new floor plan
+        public const int SCENE_VERSION = 6;   // 6: the office TV
         [SerializeField] int sceneVersion;
 
         public void EditorBuild()
