@@ -232,7 +232,7 @@ namespace NightMaintenance
             foreach (var l in new[] { grime, tables, parts, arcadeSpots }) foreach (var sp in l) { keep.Add(sp.s); keep.Add(sp.d); }
             foreach (var sp in new[] { dough, sauce, cheese }) { keep.Add(sp.s); keep.Add(sp.d); }
             keep.AddRange(new[] { binAt, sortAt, sortStand, sinkAt, benchAt, prepAt, ovenAt, chairPos, junkerSpawn, junkerVia, generatorFront, alcoveLurk,
-                                  V(15, -25.6f), V(13, -21.8f), V(-13, -22.2f), WakePoint(), shopAt });   // (the 3D task panels too)
+                                  V(15, -25.6f), V(13, -21.8f), V(-13, -22.2f), WakePoint(), shopAt, clockAt, clockBox });   // (the 3D task panels too)
             keep.AddRange(sortAts); keep.AddRange(sortStands); keep.Add(soundDesk.s); keep.Add(soundDesk.d);
             foreach (var h in hides) keep.Add(h.at);
             for (int k = 0; k < 4; k++) keep.Add(SpawnPoint(k));
@@ -587,6 +587,7 @@ namespace NightMaintenance
         readonly List<Vector3> sortAts = new List<Vector3>(), sortStands = new List<Vector3>();
         Spot soundDesk = new Spot();
         [System.NonSerialized] public Vector3 shopAt, shopScreen;
+        [System.NonSerialized] public Vector3 clockAt, clockBox;   // the time clock on the booth's east wall: clock in to start the night
 
         void ParseJobSpots()
         {
@@ -650,6 +651,7 @@ namespace NightMaintenance
             // the sound booth's mixing desk (west wall); the shop computer on the ticket counter
             soundDesk = Sp(-26.35f, -22f, -27.6f, 1.0f, -22f);
             shopAt = VR(-13.8f, -11.35f); shopScreen = VR(-13.8f, 1.35f, -12.5f);
+            clockAt = VR(-10.4f, -7.5f); clockBox = new Vector3(SX(-9.25f) - 0.19f, 1.35f, -SZ(-7.5f));   // just off the wall
             raw = false;
         }
 

@@ -80,6 +80,19 @@ namespace NightMaintenance.EditorTools
                 c.propsLayout = 1;
                 EditorUtility.SetDirty(c);
             }
+            // once: your guard models and their patches, if the slots are empty
+            const string G = "Assets/NightMaintenance/Models/Guard/";
+            bool dirty = false;
+            T Fill<T>(T cur, string path) where T : Object { if (cur != null) return cur; var a = AssetDatabase.LoadAssetAtPath<T>(path); if (a != null) dirty = true; return a; }
+            c.guardMale = Fill(c.guardMale, G + "guard_male.glb");
+            c.guardFemale = Fill(c.guardFemale, G + "guard_female.glb");
+            c.guardCapBadge = Fill(c.guardCapBadge, G + "Decals/capBadge.png");
+            c.guardNameTab = Fill(c.guardNameTab, G + "Decals/nameTab.png");
+            c.guardShieldPatch = Fill(c.guardShieldPatch, G + "Decals/shieldPatch.png");
+            c.guardFlag = Fill(c.guardFlag, G + "Decals/flag.png");
+            c.guardIdCard = Fill(c.guardIdCard, G + "Decals/idCard.png");
+            c.guardBackText = Fill(c.guardBackText, G + "Decals/backText.png");
+            if (dirty) EditorUtility.SetDirty(c);
             AssetDatabase.SaveAssets();
             return c;
         }

@@ -108,7 +108,7 @@ namespace NightMaintenance
                         if (Vector3.Dot(fwd, to / Mathf.Max(d, .01f)) > 0.8f && LineOfSight(p.pos, j.pos)) { lit = true; break; }
                     }
                     j.held = lit ? j.held + dt : Mathf.Max(0, j.held - dt);
-                    if (j.held >= FLASHLIGHT_HOLD) DriveOff(j);
+                    if (j.held >= FlashHold) DriveOff(j);
                 }
             }
         }
@@ -147,7 +147,7 @@ namespace NightMaintenance
         void CamFlash(int room)
         {
             if (room < 0 || room >= rooms.Count || flashCD > 0 || power <= 0) return;
-            flashCD = FLASH_CD; power = Mathf.Max(0, power - FLASH_COST);
+            flashCD = FLASH_CD * ToolCdMul; if (!Supplied(2)) power = Mathf.Max(0, power - FLASH_COST);   // flash bulbs: no power cost (NMShop.cs)
             flickRoom = room; flickT = 0.35f;   // the room's lights pop (visual only)
             foreach (var j in junkers) if ((j.st == 1 || j.st == 2) && RoomAt(j.pos) == room) DriveOff(j);
         }

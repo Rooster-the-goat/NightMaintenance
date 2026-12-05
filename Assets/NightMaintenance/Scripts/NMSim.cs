@@ -28,8 +28,9 @@ namespace NightMaintenance
             if (power > 0)
             {
                 // a junker at the generator doubles the whole drain (capped at x2)
-                power -= dt * harder * N.drain * DrainMul * (0.09f + (doorL ? 0.3f : 0) + (doorR ? 0.3f : 0) + (blind ? BLIND_DRAIN : 0) + (cams ? 0.15f : 0));
-                if (power <= 0) { power = 0; doorL = doorR = blind = false; Announce("The power is out!"); }
+                power -= dt * harder * N.drain * DrainMul * PowerSaveMul * (0.09f + ((doorL ? 0.3f : 0) + (doorR ? 0.3f : 0) + (blind ? BLIND_DRAIN : 0)) * DoorDrainMul + (cams ? 0.15f : 0));
+                if (power <= 0 && Supplied(0)) { supplyNow &= unchecked((byte)~1); power = 20f; Announce("The spare battery kicks in · 20% power"); }
+                else if (power <= 0) { power = 0; doorL = doorR = blind = false; Announce("The power is out!"); }
             }
             lureCD = Mathf.Max(0, lureCD - dt); flickCD = Mathf.Max(0, flickCD - dt); flickT = Mathf.Max(0, flickT - dt); flashCD = Mathf.Max(0, flashCD - dt);
             if (flickT <= 0) flickRoom = -1;
@@ -93,6 +94,7 @@ namespace NightMaintenance
                 }
                 else if (p.toolKind >= TOOL_KIND_BASE) UseTaskTool(i, (TaskTool)(p.toolKind - TOOL_KIND_BASE));
             }
+            HostShopActions(i);   // the time clock, the shop computer, votes (NMShop.cs)
         }
 
         bool CanUseDoor(int i, bool left)
@@ -131,6 +133,7 @@ namespace NightMaintenance
             w.Write(blind); w.Write(flashCD); w.Write((byte)tvCam);
             w.Write((byte)weekNight); w.Write(weekDone);
             WriteDay(w);
+            WriteShop(w);
             w.Write(eventN); w.Write(lastEvent ?? "");
             for (int i = 0; i < MAXP; i++)
             {
@@ -140,6 +143,7 @@ namespace NightMaintenance
                 w.Write(p.pos.x); w.Write(p.pos.y); w.Write(p.pos.z); w.Write(p.yaw);
                 w.Write(Flags(p)); w.Write(p.ko); w.Write(p.inv); w.Write(p.spawnN); w.Write(p.spawnPos.x); w.Write(p.spawnPos.y); w.Write(p.spawnPos.z);
                 w.Write(p.mgUid); w.Write(p.mgKind); w.Write(p.mgProg); w.Write(p.mgStatus ?? "");
+                w.Write(p.look.Pack()); w.Write(p.tix); w.Write(p.clocked);
             }
             WriteJobs(w);
             w.Write((byte)bots.Count);
@@ -165,6 +169,7 @@ namespace NightMaintenance
             blind = r.ReadBoolean(); flashCD = r.ReadSingle(); tvCam = r.ReadByte();
             weekNight = r.ReadByte(); weekDone = r.ReadBoolean();
             ReadDay(r);
+            ReadShop(r);
             int en = r.ReadInt32(); string ev = r.ReadString();
             for (int i = 0; i < MAXP; i++)
             {
@@ -176,6 +181,8 @@ namespace NightMaintenance
                 byte f = r.ReadByte(); float ko = r.ReadSingle(), inv = r.ReadSingle(); int sn = r.ReadInt32();
                 var sp = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                 int mu = r.ReadInt32(); byte mk = r.ReadByte(), mp = r.ReadByte(); string ms = r.ReadString();
+                var lk = r.ReadBytes(GuardLook.PACKED); p.tix = r.ReadInt32(); p.clocked = r.ReadBoolean();
+                if (i != me) { if (ReferenceEquals(p.look, myLook)) p.look = new GuardLook(); p.look.Unpack(lk); }
                 p.ko = ko; p.inv = inv; p.spawnPos = sp;
                 if (i == me) { p.active = true; p.spawnN = sn; continue; }   // my own movement is mine (a new spawnN moves me, in NMPlayer)
                 p.mgUid = mu; p.mgKind = mk; p.mgProg = mp; p.mgStatus = ms;
@@ -230,6 +237,7 @@ namespace NightMaintenance
             w.Write(p.toolFrom.x); w.Write(p.toolFrom.y); w.Write(p.toolFrom.z); w.Write(p.toolAim.x); w.Write(p.toolAim.y); w.Write(p.toolAim.z);
             w.Write(p.mgUid); w.Write(p.mgKind); w.Write(p.mgProg); w.Write(p.mgStatus ?? "");
             w.Write(p.cMgDone); w.Write(p.mgDoneUid); w.Write(p.mgScore); w.Write(p.cMistake);
+            w.Write(myLook.Pack()); w.Write(p.cShop); w.Write(p.shopKind); w.Write(p.shopItem); w.Write(p.cVote); w.Write(p.voteYes); w.Write(p.cClock);
             w.Flush();
             return ms.ToArray();
         }
@@ -250,6 +258,8 @@ namespace NightMaintenance
             p.toolFrom = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); p.toolAim = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             p.mgUid = r.ReadInt32(); p.mgKind = r.ReadByte(); p.mgProg = r.ReadByte(); p.mgStatus = r.ReadString();
             p.cMgDone = r.ReadInt32(); p.mgDoneUid = r.ReadInt32(); p.mgScore = r.ReadByte(); p.cMistake = r.ReadInt32();
+            var lk = r.ReadBytes(GuardLook.PACKED); if (ReferenceEquals(p.look, myLook)) p.look = new GuardLook(); p.look.Unpack(lk);
+            p.cShop = r.ReadInt32(); p.shopKind = r.ReadByte(); p.shopItem = r.ReadByte(); p.cVote = r.ReadInt32(); p.voteYes = r.ReadBoolean(); p.cClock = r.ReadInt32();
             // only take their position once they've caught up with the last move the host gave them
             if (sn == p.spawnN || fresh) p.pos = pos;
             if (fresh) { p.SyncApplied(); p.spawnN = sn; if (phase == Phase.Night || phase == Phase.Day) { p.spawnPos = SpawnPoint(slot); p.spawnN++; p.pos = p.spawnPos; } }

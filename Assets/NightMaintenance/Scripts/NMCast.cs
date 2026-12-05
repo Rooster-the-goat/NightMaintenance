@@ -74,6 +74,14 @@ namespace NightMaintenance
         [Tooltip("Scrubbing grime (vs Hum).")] public GameObject lanternModel;
         [Tooltip("Sorting recycling in the alley (vs Mopsy).")] public GameObject floodRemoteModel;
 
+        [Header("Guards (from your Security Guard Studio). Rebuild Scene fills these in from Models/Guard if they're empty")]
+        [Tooltip("The male guard .glb with every part in it (the game switches parts on and off). Empty = the old capsule guards.")]
+        public GameObject guardMale;
+        [Tooltip("The female guard .glb with every part in it.")] public GameObject guardFemale;
+        [Tooltip("The studio's printed patches (they read SECURITY).")] public Texture2D guardCapBadge, guardNameTab, guardShieldPatch, guardFlag, guardIdCard, guardBackText;
+        [Tooltip("Played when you buy something at the shop computer.")] public AudioClip shopBuy;
+        [Tooltip("Played at the time clock when someone clocks in.")] public AudioClip clockIn;
+
         [Header("Props placed when the game starts")]
 
         public List<Prop> props = new List<Prop>();

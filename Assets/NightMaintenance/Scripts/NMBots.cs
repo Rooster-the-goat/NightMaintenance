@@ -324,7 +324,7 @@ namespace NightMaintenance
         void Lure(int room)
         {
             if (room < 0 || room >= rooms.Count || lureCD > 0 || power <= 0) return;
-            lureCD = 8; power = Mathf.Max(0, power - 1.5f);
+            lureCD = 8 * ToolCdMul; power = Mathf.Max(0, power - 1.5f);
             var at = rooms[room].center;
             foreach (var b in bots)
                 if (b.Active && b.woke && b.st != "chase" && b.st != "lurk" && b.st != "bang" && (b.pos - at).magnitude < 18f) Go(b, RandomPointIn(rooms[room]), "invest");
@@ -334,7 +334,7 @@ namespace NightMaintenance
         void Flick(int room)
         {
             if (room < 0 || room >= rooms.Count || flickCD > 0 || power <= 0) return;
-            flickCD = 6; power = Mathf.Max(0, power - 1f); flickRoom = room; flickT = 2f;
+            flickCD = 6 * ToolCdMul; power = Mathf.Max(0, power - 1f); flickRoom = room; flickT = 2f;
             foreach (var b in bots) if (b.Active && RoomAt(b.pos) == room && b.st != "lurk") b.stall = 4f;
         }
     }

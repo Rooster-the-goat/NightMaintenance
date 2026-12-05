@@ -40,7 +40,7 @@ namespace NightMaintenance
             GUI.enabled = phase == Phase.Night;
             if (GUI.Button(new Rect(x, y, bw, bh), "Full power")) power = 100; y += bh + 6;
             GUI.enabled = true;
-            if (GUI.Button(new Rect(x, y, bw, bh), "Give $500 + 100 tickets")) { money += 500; tickets += 100; SaveWallet(); } y += bh + 6;
+            if (GUI.Button(new Rect(x, y, bw, bh), "Give $500 + 100 tickets")) { money += 500; myTickets += 100; SaveWallet(); SaveMine(); } y += bh + 6;
             if (GUI.Button(new Rect(x, y, bw, bh), devNoBots ? "Animatronics: OFF (god mode)" : "Animatronics: on")) DevToggleBots(); y += bh + 12;
 
             GUI.enabled = inShift;
@@ -68,7 +68,7 @@ namespace NightMaintenance
             if (GUI.Button(new Rect(x, y, bw, bh), "Start a Day Shift")) { devOpen = false; HostStartDay(); } y += bh + 12;
 
             GUI.Label(new Rect(x, y, bw, 60), "Phase: " + phase + (phase == Phase.Night ? "  ·  " + ClockText() + "  ·  power " + Mathf.CeilToInt(power) + "%" : "") +
-                "\nWallet: $" + money + " · " + tickets + " tickets · " + stars.ToString("0.0") + " ★", small);
+                "\nWallet: $" + money + " · you " + myTickets + " tickets · " + stars.ToString("0.0") + " ★", small);
 #endif
         }
 

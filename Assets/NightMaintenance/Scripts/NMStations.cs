@@ -107,6 +107,7 @@ namespace NightMaintenance
             var j = JobByUid(uid);
             if (j == null || j.lockBy != slot || j.Cur == null || j.Cur.k != StepKind.Station) return;
             j.lockBy = -1; j.hp = 0;
+            dayActor = slot;
             if (j.day) { DayReward(j, score); jobs.Remove(j); return; }
             j.si++; JobAdvance(j, jobs.IndexOf(j));
         }

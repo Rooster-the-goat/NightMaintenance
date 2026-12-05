@@ -17,6 +17,7 @@ namespace NightMaintenance
         [System.NonSerialized] public bool dayOver;
         [System.NonSerialized] public int dayEarned, dayTickets, dayDone, dayMissed;
         float daySpawnT;
+        int dayActor = -1;   // (host) who finished the ticket being paid: their tickets are theirs
 
         // ---- the wallet ----
         void LoadWallet()
@@ -57,6 +58,7 @@ namespace NightMaintenance
         void DayStep(float dt)
         {
             for (int i = 0; i < MAXP; i++) if (players[i].active) ApplyActions(i);
+            if (HostShopStep(dt)) return;   // a vote, and everyone clocked in = the next night (NMShop.cs)
             if (dayOver) return;
             dayClock += dt;
             StationsHost();
@@ -114,9 +116,14 @@ namespace NightMaintenance
             int cash = Mathf.RoundToInt(BasePay(j.ty) * (0.4f + score / 100f));
             int tix = j.ty == JobType.Arcade ? 10 + score / 10 : score >= 80 ? 3 : 1;
             float st = (score - 50) / 100f * 0.3f;
-            money += cash; tickets += tix; stars = Mathf.Clamp(stars + st, 0, 5);
+            money += cash; stars = Mathf.Clamp(stars + st, 0, 5);
+            // tickets go to whoever finished it (everyone banks their own, NMShop.cs)
+            if (dayActor >= 0 && dayActor < MAXP && players[dayActor].active) players[dayActor].tix += tix;
+            else foreach (var q in players) if (q.active) q.tix += tix;
+            string by = dayActor >= 0 && dayActor < MAXP ? players[dayActor].name : "";
+            dayActor = -1;
             dayEarned += cash; dayTickets += tix; dayDone++;
-            Announce(JOB_NAMES[(int)j.ty] + " · " + score + "% · +$" + cash + " · +" + tix + " tickets" + (st >= 0 ? " · +" : " · ") + st.ToString("0.00") + " ★");
+            Announce(JOB_NAMES[(int)j.ty] + " · " + score + "% · +$" + cash + " · +" + tix + " tickets" + (by.Length > 0 ? " for " + by : "") + (st >= 0 ? " · +" : " · ") + st.ToString("0.00") + " ★");
         }
 
         // ---- sending it ----
@@ -146,7 +153,7 @@ namespace NightMaintenance
             var p = players[me];
             GUI.Label(new Rect(w - 280, 12, 260, 32), DayClockText(), big.Right());
             GUI.Label(new Rect(w - 280, 42, 260, 22), "DAY SHIFT · after night " + night, small.Right());
-            GUI.Label(new Rect(w - 280, 62, 260, 22), "$" + money + "   ·   " + tickets + " tickets", Tint(small, new Color(0.5f, 1f, 0.5f)).Right());
+            GUI.Label(new Rect(w - 280, 62, 260, 22), "$" + money + " team   ·   " + myTickets + " your tickets", Tint(small, new Color(0.5f, 1f, 0.5f)).Right());
             string st = ""; for (int i = 0; i < 5; i++) st += stars >= i + 0.75f ? "★" : stars >= i + 0.25f ? "☆" : "·";
             GUI.Label(new Rect(w - 280, 82, 260, 22), st + "  " + stars.ToString("0.0"), Tint(small, new Color(1f, 0.81f, 0.25f)).Right());
 
@@ -167,25 +174,22 @@ namespace NightMaintenance
             if (mapOpen) DrawMap(w, h);
             DrawMinigame();
 
+            // closing time: the summary stays up top while everyone shops and clocks in (the time clock starts the night, NMShop.cs)
             if (dayOver)
             {
-                Dim(0.8f);
-                GUI.Label(new Rect(0, h / 2 - 150, w, 56), "CLOSING TIME", title);
-                GUI.Label(new Rect(0, h / 2 - 80, w, 120),
-                    dayDone + " tickets done · " + dayMissed + " customers walked out\n+$" + dayEarned + "   ·   +" + dayTickets + " tickets\n" +
-                    "Team wallet: $" + money + " · " + tickets + " tickets · " + stars.ToString("0.0") + " ★", label.Center());
-                if (isHost)
-                {
-                    if (night < 6 && GUI.Button(new Rect(w / 2 - 230, h / 2 + 60, 220, 46), "NIGHT " + (night + 1) + "  →")) HostStartNight(night + 1);
-                    if (GUI.Button(new Rect(w / 2 + 10, h / 2 + 60, 220, 46), online ? "BACK TO LOBBY" : "MAIN MENU")) { phase = online ? Phase.Lobby : Phase.Menu; ShowMenuCamera(); }
-                }
-                else GUI.Label(new Rect(0, h / 2 + 66, w, 30), "Waiting for the host...", label.Center());
+                var r = new Rect(w / 2 - 300, 112, 600, 64);
+                Fill(r, new Color(0, 0, 0, 0.6f));
+                GUI.Label(new Rect(r.x, r.y + 4, r.width, 26), "CLOSING TIME", Tint(big, new Color(1f, 0.81f, 0.25f)).Center());
+                GUI.Label(new Rect(r.x, r.y + 34, r.width, 24), dayDone + " tickets done · " + dayMissed + " walked out · +$" + dayEarned + " · team $" + money + " · " + stars.ToString("0.0") + " ★", small.Center());
             }
+            DrawVoteBanner(w);
+            DrawClockStatus(w, h);
             if (menuOpen)
             {
                 Dim(0.6f);
                 GUI.Label(new Rect(0, h / 2 - 110, w, 44), "MENU", title);
                 if (GUI.Button(new Rect(w / 2 - 110, h / 2 - 40, 220, 42), "RESUME")) menuOpen = false;
+                if (isHost && online && GUI.Button(new Rect(w / 2 - 110, h / 2 + 60, 220, 42), "BACK TO LOBBY")) { menuOpen = false; phase = Phase.Lobby; ShowMenuCamera(); }
                 if (GUI.Button(new Rect(w / 2 - 110, h / 2 + 10, 220, 42), online ? "LEAVE THE GAME" : "QUIT TO MENU")) { menuOpen = false; if (online) Leave(); else { phase = Phase.Menu; ShowMenuCamera(); } }
             }
         }

@@ -39,6 +39,10 @@ namespace NightMaintenance
                 case Phase.Day: DrawDayHud(w, h); break;
                 case Phase.End: DrawEnd(w, h); break;
             }
+            if (phase == Phase.Menu || phase == Phase.Lobby)
+                if (!wardrobeOpen && GUI.Button(new Rect(w - 200, 20, 180, 40), "WARDROBE")) OpenWardrobe(false);
+            DrawShop(w, h);
+            DrawWardrobe(w, h);
             DrawDev(w, h);
 
             if (toastT > 0)

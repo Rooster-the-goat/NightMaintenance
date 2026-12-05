@@ -47,7 +47,12 @@ namespace NightMaintenance
         public Vector3 toolFrom, toolAim;   // a task tool: where it was used from, and what it was aimed at
         public float heard;
         public ulong clientId;
-        public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; }
+        // the guard's look, tickets earned this session (the host's count; each player banks their own), the time clock,
+        // and the shop: a proposal / purchase (shopKind 0 upgrade, 1 supply; shopItem) and a vote on someone's proposal (NMShop.cs)
+        public GuardLook look = new GuardLook();
+        public int tix; public bool clocked;
+        public int cShop, aShop, cVote, aVote, cClock, aClock; public byte shopItem, shopKind; public bool voteYes;
+        public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; }
     }
 
     public class Ping { public Vector3 pos; public int slot; public float t; }
@@ -86,6 +91,8 @@ namespace NightMaintenance
             myColor = PlayerPrefs.GetInt("nm_color", 0) % COLORS.Length;
             LoadWeek();
             LoadWallet();
+            LoadUpgrades();
+            LoadMine();
             ApplyAtmosphere();
             ParseMap();
             if (levelRoot == null || cam == null || sceneVersion != SCENE_VERSION)
@@ -106,7 +113,7 @@ namespace NightMaintenance
             ShowMenuCamera();
         }
 
-        public const int SCENE_VERSION = 6;   // 6: the office TV
+        public const int SCENE_VERSION = 7;   // 6: the office TV · 7: the time clock
         [SerializeField] int sceneVersion;
 
         public void EditorBuild()
@@ -132,9 +139,11 @@ namespace NightMaintenance
 
             if (isHost && phase == Phase.Night && !paused && result == 0) SimStep(dt);
             if (isHost && phase == Phase.Day && !paused) DayStep(dt);
+            BankTickets();
             for (int i = pings.Count - 1; i >= 0; i--) { pings[i].t -= dt; if (pings[i].t <= 0) pings.RemoveAt(i); }
             NetTick(dt);
             UpdateVisuals(dt);
+            UpdatePreview();
         }
 
         // ---- the week and its save (kept on every player's computer) ----
@@ -176,6 +185,7 @@ namespace NightMaintenance
                 p.ko = 0; p.inv = 0; p.work = -1; p.mgUid = -1; p.SyncApplied();
                 if (p.active) { p.spawnPos = SpawnPoint(k++); p.spawnN++; p.pos = p.spawnPos; }
             }
+            ShopNightStarts();   // tonight's supplies, everyone clocked out (NMShop.cs)
             GenJobs();
             StartBots();
             StartJunkers();

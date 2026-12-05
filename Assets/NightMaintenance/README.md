@@ -95,6 +95,16 @@ The building follows your plan now (run **Night Maintenance > Rebuild Scene** af
 - From the chair, aim at the TV and click, or press **C**, to watch it full screen with the click map, zoom and panning. Switching cameras there switches the TV too. **C** takes you back to the desk.
 - The code is in `NMTv.cs`. The TV's camera is synced to everyone through the host.
 
+### Your guards, the shop and the time clock
+- **The guard model** comes from your Security Guard Studio: `Models/Guard/guard_male.glb` and `guard_female.glb`, with every part inside. Unity imports them with the glTFast package (added to `Packages/manifest.json`). Rebuild Scene fills in the Guards slots of Cast and Props. Each player's guard shows only what they wear, and is posed in code (idle, walk, run, crouch, sitting in the chair, torch raised): `NMGuard.cs`.
+- **The wardrobe** (top right of the main menu and the lobby, or the shop computer). Gender, hair, skin and eyes are free. Headwear, uniform pieces, gear and clothing colours cost your own tickets, and you can only buy them at the shop computer. Your look, tickets and wardrobe are saved on your computer.
+- **Tickets are yours.** Whoever finishes a Day Shift ticket earns its tickets. Money stays the team's.
+- **The shop computer** on the ticket counter, during the day:
+  - Upgrades are permanent and paid with the team's money. In co-op, one guard proposes and everyone has to agree (**Y**, or **N** to refuse) within 30 seconds. They are Power saver, Heavy-duty doors, Quick hands, Brighter flashlight and Camera tools.
+  - Supplies last one night, and anyone can buy them: Spare battery, Energy drinks and Flash bulbs.
+- **The time clock** is on the ticket booth's east wall. Once every guard has clocked in (**E**), the next night starts. Closing time no longer stops you, so you can shop first.
+- The code is in `NMShop.cs`.
+
 ## Controls
 
 | Key | Action |

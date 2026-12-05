@@ -7,3 +7,5 @@
 *.wav filter=lfs diff=lfs merge=lfs -text
 *.mp3 filter=lfs diff=lfs merge=lfs -text
 *.ogg filter=lfs diff=lfs merge=lfs -text
+# the guard model and its patches are stored in plain git (no LFS)
+Assets/NightMaintenance/Models/Guard/** -filter -diff -merge binary

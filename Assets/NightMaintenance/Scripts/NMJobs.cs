@@ -142,6 +142,7 @@ namespace NightMaintenance
             if (j.Done || j.si != si) return;
             var s = j.Cur; var p = players[slot];
             if ((s.at - p.pos).magnitude > s.r + 1f) return;
+            dayActor = slot;
             if (s.k == StepKind.Pick) { if (j.cb >= 0 || CarriedBy(slot) >= 0) return; j.cb = slot; }
             else if (s.k == StepKind.Drop) { if (j.cb != slot) return; j.cb = -1; }
             else return;
@@ -169,8 +170,8 @@ namespace NightMaintenance
                 {
                     var p = players[i];
                     if (!p.active || p.ko > 0 || p.work != ji || (s.at - p.pos).magnitude > s.r + 0.8f) continue;
-                    j.hp += dt / s.dur;
-                    if (j.hp >= 1f) { j.si++; JobAdvance(j, ji); break; }
+                    j.hp += dt / s.dur * WorkMul;   // Quick hands (NMShop.cs)
+                    if (j.hp >= 1f) { dayActor = i; j.si++; JobAdvance(j, ji); break; }
                 }
             }
         }

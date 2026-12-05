@@ -117,10 +117,18 @@ namespace NightMaintenance
             if (p.spawnN != seenSpawn) { seenSpawn = p.spawnN; TeleportLocal(p.spawnPos); }
             if (p.ko <= 0 && !menuOpen && MinigameLocal(p, dt)) { mapOpen = false; return; }   // playing a station: it has the mouse and keys
             if (p.ko > 0 && (mg != null || p.mgUid >= 0)) CloseMinigame(true);
+            if ((shopOpen || wardrobeOpen) && (phase != Phase.Day || p.ko > 0)) { shopOpen = false; wardrobeOpen = false; }
+            if (shopOpen || wardrobeOpen)   // at the shop computer / in the wardrobe: the screen has the mouse (NMShop.cs)
+            {
+                Cursor.lockState = CursorLockMode.None; Cursor.visible = true; mapOpen = false;
+                p.run = false; p.noise = 0; p.work = -1;
+                PlaceCamera(p, false);
+                return;
+            }
             if (Pressed(Key.Escape)) menuOpen = !menuOpen;
+            if (phase == Phase.Day) VoteKeys(p);
             mapOpen = Held(Key.Tab) && !menuOpen;
-            bool locked = !menuOpen && !devOpen && result == 0 && !(phase == Phase.Day && dayOver) && !(seatedBy == me && p.camsOpen);   // (the cameras' map needs the mouse)
-   // free the mouse for the closing-time buttons
+            bool locked = !menuOpen && !devOpen && result == 0 && !(seatedBy == me && p.camsOpen);   // (the cameras' map needs the mouse)
 
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
@@ -194,7 +202,7 @@ namespace NightMaintenance
             if (input.sqrMagnitude > 1) input.Normalize();
             bool moving = input.sqrMagnitude > 0.01f;
             if (!moving) p.run = false;
-            float speed = p.crouch ? 1.3f : p.run ? 4.2f : 2.3f;   // the web version's speeds
+            float speed = (p.crouch ? 1.3f : p.run ? 4.2f : 2.3f) * (Supplied(1) ? 1.1f : 1f);   // the web version's speeds (energy drinks: +10%)
             var move = Quaternion.Euler(0, lookYaw, 0) * input * speed;
             vy = cc.isGrounded ? -1f : vy - 20f * dt;
             move.y = vy;
@@ -219,6 +227,7 @@ namespace NightMaintenance
         void Interact(PlayerState p)
         {
             var pos = p.pos;
+            if (ShopInteract(p)) return;   // the shop computer and the time clock (Day Shift, NMShop.cs)
             if (seatedBy < 0 && (chairPos - pos).magnitude < 1.6f)
             {
                 prompt = "E · sit in the guard chair";
@@ -343,6 +352,7 @@ namespace NightMaintenance
         void UpdateVisuals(float dt)
         {
             TvUpdate(dt);
+            if (flashlight != null) { flashlight.range = 20f * (1f + 0.25f * upLv[3]); flashlight.spotAngle = 55f + 6f * upLv[3]; }   // Brighter flashlight (NMShop.cs)
             TaskToolVisuals(dt);
             bool isDay = phase == Phase.Day;
             if (phase != Phase.Night && !isDay) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
@@ -414,6 +424,7 @@ namespace NightMaintenance
                 a.position = (a.position - target).sqrMagnitude > 9f ? target : Vector3.Lerp(a.position, target, k);
                 a.rotation = o.ko > 0 ? Quaternion.Euler(-90f, o.yaw, 0) : Quaternion.Euler(0, o.yaw, 0);
                 a.localScale = new Vector3(1, o.crouch ? 0.65f : 1f, 1);
+                if (PoseGuard(i, a, o, dt)) a.localScale = Vector3.one;   // the studio's guard model, posed (NMShop.cs / NMGuard.cs)
                 if (i < avatarBodies.Count && avatarBodies[i] != null) avatarBodies[i].sharedMaterial = Mat(COLORS[o.color % COLORS.Length]);
                 if (i < avatarFlash.Count && avatarFlash[i] != null) avatarFlash[i].enabled = o.flashlight && o.ko <= 0;
             }
