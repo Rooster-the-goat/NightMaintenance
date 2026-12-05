@@ -85,8 +85,8 @@ The building follows your plan now (run **Night Maintenance > Rebuild Scene** af
 
 ### Cameras
 - **CCTV look:** grain, scanlines, a dark edge, a green-grey tint and a timestamp. A burst of static plays when you switch cameras.
-- **Panning:** the fixed cameras slowly pan ±22° (`CAM_PAN_DEG` and `CAM_PAN_PERIOD` in NMPlayer.cs).
-- **Click map:** a map in the bottom right shows every camera. Click one to jump to it. Body cams are listed under the map. The mouse is free while the cameras are up.
+- **Panning:** the fixed cameras slowly pan ±22° over about 32 s (`CAM_PAN_DEG` and `CAM_PAN_PERIOD` in NMPlayer.cs). Scroll to zoom in, down to `CAM_FOV_MIN`. Each camera starts zoomed out.
+- **Click map:** a map in the bottom right shows every camera as a numbered tag. Cameras are numbered like reading the map: top row first, west to east. Click one to jump to it. Body cams are listed under the map. The mouse is free while the cameras are up.
 - There are no cameras in the restrooms.
 
 ## Controls

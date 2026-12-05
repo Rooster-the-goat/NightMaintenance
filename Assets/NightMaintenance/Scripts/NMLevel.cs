@@ -475,6 +475,13 @@ namespace NightMaintenance
             C("MAINT. HATCH", "hatch", 16.8f, 2.7f, .8f, 12, .4f, -3); C("BACK ALLEY", "alley", 24.8f, 4.0f, .8f, 21, .6f, -12);
             C("SERVICE NOOK", "nook", 9.0f, 2.7f, 1.5f, 3.2f, .8f, 3.8f);
             raw = false;
+            // number them like reading the map: the top row first, west to east (by each camera's room)
+            cams.Sort((camA, camB) =>
+            {
+                var ca = rooms[camA.room].center; var cb = rooms[camB.room].center;
+                int rowA = Mathf.RoundToInt(ca.z / 14f), rowB = Mathf.RoundToInt(cb.z / 14f);
+                return rowA != rowB ? rowB.CompareTo(rowA) : ca.x != cb.x ? ca.x.CompareTo(cb.x) : camA.eye.x.CompareTo(camB.eye.x);
+            });
 
             // where each animatronic starts (web: frHomes)
             void Hm(string id, float x, float z, float ry) => homes[id] = (V(x, z), Yaw(ry));

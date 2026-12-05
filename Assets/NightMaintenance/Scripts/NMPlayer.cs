@@ -295,7 +295,9 @@ namespace NightMaintenance
             p.pos = beforeHide;
         }
 
-        const float CAM_PAN_DEG = 22f, CAM_PAN_PERIOD = 14f;   // how far each camera pans either way (degrees), and how long a sweep takes (s)
+        const float CAM_PAN_DEG = 22f, CAM_PAN_PERIOD = 32f;   // (a slow sweep)
+        const float CAM_FOV = 88f, CAM_FOV_MIN = 28f;          // scroll wheel zoom: from the wide lens down to this
+        float camFov = CAM_FOV; int camFovFor = -1;   // how far each camera pans either way (degrees), and how long a sweep takes (s)
 
         void PlaceCamera(PlayerState p, bool seated)
         {
@@ -305,7 +307,10 @@ namespace NightMaintenance
                 if (BodyCamSlot(camIndex) < 0)   // the fixed cameras slowly pan left and right (a little out of step with each other)
                     rot = Quaternion.AngleAxis(Mathf.Sin(Time.time * (2 * Mathf.PI / CAM_PAN_PERIOD) + camIndex * 1.7f) * CAM_PAN_DEG, Vector3.up) * rot;
                 camTf.position = from; camTf.rotation = rot;
-                cam.fieldOfView = 88f;   // a wide CCTV lens
+                if (camFovFor != camIndex) { camFovFor = camIndex; camFov = CAM_FOV; }   // each new camera starts zoomed out
+                float sc = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0;
+                if (Mathf.Abs(sc) > 0.01f) camFov = Mathf.Clamp(camFov - Mathf.Sign(sc) * 6f, CAM_FOV_MIN, CAM_FOV);
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, camFov, 1 - Mathf.Exp(-12f * Time.deltaTime));
                 flashlight.enabled = false;
                 return;
             }

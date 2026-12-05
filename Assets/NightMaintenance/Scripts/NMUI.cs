@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace NightMaintenance
@@ -311,10 +312,10 @@ namespace NightMaintenance
         {
             float minX = 0, maxX = 0, minZ = 0, maxZ = 0;
             foreach (var Rm in rooms) { minX = Mathf.Min(minX, Rm.x0); maxX = Mathf.Max(maxX, Rm.x1); minZ = Mathf.Min(minZ, Rm.z0); maxZ = Mathf.Max(maxZ, Rm.z1); }
-            float bw = Mathf.Min(w * 0.34f, 440f), cs = bw / (maxX - minX), bh = (maxZ - minZ) * cs;
+            float bw = Mathf.Min(w * 0.42f, 600f), cs = bw / (maxX - minX), bh = (maxZ - minZ) * cs;
             float ox = w - bw - 18, oy = h - bh - 70 - 24 * Mathf.Max(0, TotalCams - CamCount);
             Fill(new Rect(ox - 8, oy - 26, bw + 16, bh + 34 + 24 * Mathf.Max(0, TotalCams - CamCount)), new Color(0.02f, 0.03f, 0.03f, 0.85f));
-            GUI.Label(new Rect(ox, oy - 24, bw, 20), "CAMERAS · click to switch", small.Left());
+            GUI.Label(new Rect(ox, oy - 24, bw, 20), "CAMERAS · click to switch · scroll to zoom", small.Left());
             Vector2 M(Vector3 p) => new Vector2(ox + (p.x - minX) * cs, oy + (maxZ - p.z) * cs);
             int curRoom = BodyCamSlot(camIndex) < 0 ? CamRoom(camIndex) : -1;
             for (int i = 0; i < rooms.Count; i++)
@@ -325,13 +326,22 @@ namespace NightMaintenance
                 Fill(rr, new Color(0.35f, 0.45f, 0.38f));
                 Fill(new Rect(rr.x + 1, rr.y + 1, rr.width - 2, rr.height - 2), i == curRoom ? new Color(0.2f, 0.42f, 0.25f) : i == officeRoom ? new Color(0.25f, 0.2f, 0.12f) : new Color(0.07f, 0.1f, 0.08f));
             }
+            // each camera: a numbered tag in its room (nudged so tags never cover each other)
+            var placed = new List<Rect>();
+            var num = new GUIStyle(small) { fontSize = 12, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             for (int c = 0; c < CamCount; c++)
             {
+                var R = rooms[CamRoom(c)];
                 CamPose(c, out var eye, out _);
-                var q = M(eye); bool on = c == camIndex;
-                var r = new Rect(q.x - 10, q.y - 8, 20, 16);
-                Fill(r, on ? new Color(1f, 0.85f, 0.3f) : new Color(0.75f, 0.8f, 0.75f));
-                GUI.Label(r, (c + 1).ToString(), Tint(small, Color.black).Center());
+                var q = M(new Vector3(Mathf.Clamp(eye.x, R.x0 + 1, R.x1 - 1), 0, Mathf.Clamp(eye.z, R.z0 + 1, R.z1 - 1)));
+                var r = new Rect(q.x - 12, q.y - 9, 24, 18);
+                for (int tries = 0; tries < 8 && placed.Exists(o => o.Overlaps(r)); tries++) r.x += 13;
+                placed.Add(r);
+                bool on = c == camIndex;
+                Fill(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), Color.black);
+                Fill(r, on ? new Color(1f, 0.82f, 0.2f) : new Color(0.16f, 0.32f, 0.5f));
+                num.normal.textColor = on ? Color.black : Color.white;
+                GUI.Label(r, (c + 1).ToString(), num);
                 if (GUI.Button(r, GUIContent.none, GUIStyle.none)) camIndex = c;
             }
             float by = oy + bh + 8;
