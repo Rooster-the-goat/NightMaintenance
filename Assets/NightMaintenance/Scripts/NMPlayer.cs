@@ -119,7 +119,7 @@ namespace NightMaintenance
             if (p.ko > 0 && (mg != null || p.mgUid >= 0)) CloseMinigame(true);
             if (Pressed(Key.Escape)) menuOpen = !menuOpen;
             mapOpen = Held(Key.Tab) && !menuOpen;
-            bool locked = !menuOpen && !devOpen && result == 0 && !(phase == Phase.Day && dayOver);
+            bool locked = !menuOpen && !devOpen && result == 0 && !(phase == Phase.Day && dayOver) && !(seatedBy == me && p.camsOpen);   // (the cameras' map needs the mouse)
    // free the mouse for the closing-time buttons
 
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
@@ -295,14 +295,17 @@ namespace NightMaintenance
             p.pos = beforeHide;
         }
 
+        const float CAM_PAN_DEG = 22f, CAM_PAN_PERIOD = 14f;   // how far each camera pans either way (degrees), and how long a sweep takes (s)
+
         void PlaceCamera(PlayerState p, bool seated)
         {
             if (seated && p.camsOpen)
             {
                 ViewPose(camIndex, out var from, out var rot);
-
+                if (BodyCamSlot(camIndex) < 0)   // the fixed cameras slowly pan left and right (a little out of step with each other)
+                    rot = Quaternion.AngleAxis(Mathf.Sin(Time.time * (2 * Mathf.PI / CAM_PAN_PERIOD) + camIndex * 1.7f) * CAM_PAN_DEG, Vector3.up) * rot;
                 camTf.position = from; camTf.rotation = rot;
-                cam.fieldOfView = 80f;
+                cam.fieldOfView = 88f;   // a wide CCTV lens
                 flashlight.enabled = false;
                 return;
             }

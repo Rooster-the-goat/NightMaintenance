@@ -140,11 +140,12 @@ namespace NightMaintenance
             if (p.mask && !seated) { Fill(new Rect(0, 0, w, h * 0.28f), new Color(0, 0, 0, 0.85f)); Fill(new Rect(0, h * 0.72f, w, h * 0.28f), new Color(0, 0, 0, 0.85f)); }
             if (seated && p.camsOpen)
             {
-                for (int i = 0; i < 40; i++) Fill(new Rect(0, Random.Range(0f, h), w, 2), new Color(1, 1, 1, 0.03f));
                 int bodySlot = BodyCamSlot(camIndex);
-                GUI.Label(new Rect(20, 16, 700, 30), "CAM " + (camIndex + 1) + " · " + (bodySlot < 0 ? CamName(camIndex) : "BODY CAM"), Tint(big, Color.white).Left());
+                DrawCctv(w, h);
+                GUI.Label(new Rect(20, 16, 700, 30), "CAM " + (camIndex + 1).ToString("00") + " · " + (bodySlot < 0 ? CamName(camIndex) : "BODY CAM"), Tint(big, Color.white).Left());
                 if (bodySlot >= 0) DrawBodyCamPanel(bodySlot, w, h);
-                GUI.Label(new Rect(20, 48, 800, 22), "A / D or 1-9 switch camera · C close · L audio lure" + (lureCD > 0 ? " (" + Mathf.CeilToInt(lureCD) + "s)" : "") +
+                DrawCamMap(w, h);
+                GUI.Label(new Rect(20, 48, 800, 22), "Click the map or A / D, 1-9 to switch · C close · L audio lure" + (lureCD > 0 ? " (" + Mathf.CeilToInt(lureCD) + "s)" : "") +
                     " · F flick the lights" + (flickCD > 0 ? " (" + Mathf.CeilToInt(flickCD) + "s)" : "") +
                     " · X flash" + (flashCD > 0 ? " (" + Mathf.CeilToInt(flashCD) + "s)" : "") + " · G ping this room", small);
                 if ((int)(Time.time * 2) % 2 == 0) GUI.Label(new Rect(w - 90, 16, 70, 24), "● REC", Tint(label, new Color(1f, 0.3f, 0.3f)));
@@ -267,6 +268,82 @@ namespace NightMaintenance
         }
 
         // ---- TAB: the building map (north = the stage at the top) ----
+        // ---- the cameras: an old CCTV look (grain, scanlines, a dark edge, a green-grey tint, static when you switch) ----
+        static Texture2D grainTex, lineTex, vignetteTex;
+        int cctvLastCam = -1; float cctvStatic;
+        void DrawCctv(float w, float h)
+        {
+            if (grainTex == null)
+            {
+                grainTex = new Texture2D(128, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
+                var px = new Color32[128 * 128];
+                for (int i = 0; i < px.Length; i++) { byte v = (byte)Random.Range(0, 256); px[i] = new Color32(v, v, v, 255); }
+                grainTex.SetPixels32(px); grainTex.Apply();
+                lineTex = new Texture2D(1, 4, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
+                lineTex.SetPixels32(new[] { new Color32(0, 0, 0, 90), new Color32(0, 0, 0, 0), new Color32(0, 0, 0, 0), new Color32(0, 0, 0, 40) }); lineTex.Apply();
+                vignetteTex = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                var vp = new Color32[64 * 64];
+                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+                    {
+                        float dx = (x - 31.5f) / 31.5f, dy = (y - 31.5f) / 31.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                        vp[y * 64 + x] = new Color32(0, 0, 0, (byte)(255 * Mathf.Clamp01((r - .55f) / .6f)));
+                    }
+                vignetteTex.SetPixels32(vp); vignetteTex.Apply();
+            }
+            if (camIndex != cctvLastCam) { cctvLastCam = camIndex; cctvStatic = 0.35f; }   // a burst of static when you switch
+            cctvStatic = Mathf.Max(0, cctvStatic - Time.deltaTime);
+            var full = new Rect(0, 0, w, h);
+            Fill(full, new Color(0.15f, 0.3f, 0.2f, 0.10f));   // tint
+            var o = GUI.color;
+            GUI.color = new Color(1, 1, 1, 0.07f + cctvStatic * 2.4f);
+            GUI.DrawTextureWithTexCoords(full, grainTex, new Rect(Random.value, Random.value, w / 256f, h / 256f));
+            GUI.color = Color.white;
+            GUI.DrawTextureWithTexCoords(full, lineTex, new Rect(0, Time.time * .5f, 1, h / 4f));
+            GUI.DrawTexture(full, vignetteTex, ScaleMode.StretchToFill);
+            GUI.color = o;
+            if (Random.value < 0.04f) Fill(new Rect(0, Random.Range(0f, h), w, Random.Range(2f, 10f)), new Color(1, 1, 1, 0.06f));   // a rolling glitch line
+            // timestamp, under the camera's name
+            GUI.Label(new Rect(w - 420, 126, 400, 22), "NIGHT " + night + "  " + ClockText(), Tint(small, new Color(0.9f, 0.95f, 0.85f)).Right());
+        }
+
+        // a small map of the building on the camera screen: click a room's camera to jump to it (body cams listed under it)
+        void DrawCamMap(float w, float h)
+        {
+            float minX = 0, maxX = 0, minZ = 0, maxZ = 0;
+            foreach (var Rm in rooms) { minX = Mathf.Min(minX, Rm.x0); maxX = Mathf.Max(maxX, Rm.x1); minZ = Mathf.Min(minZ, Rm.z0); maxZ = Mathf.Max(maxZ, Rm.z1); }
+            float bw = Mathf.Min(w * 0.34f, 440f), cs = bw / (maxX - minX), bh = (maxZ - minZ) * cs;
+            float ox = w - bw - 18, oy = h - bh - 70 - 24 * Mathf.Max(0, TotalCams - CamCount);
+            Fill(new Rect(ox - 8, oy - 26, bw + 16, bh + 34 + 24 * Mathf.Max(0, TotalCams - CamCount)), new Color(0.02f, 0.03f, 0.03f, 0.85f));
+            GUI.Label(new Rect(ox, oy - 24, bw, 20), "CAMERAS · click to switch", small.Left());
+            Vector2 M(Vector3 p) => new Vector2(ox + (p.x - minX) * cs, oy + (maxZ - p.z) * cs);
+            int curRoom = BodyCamSlot(camIndex) < 0 ? CamRoom(camIndex) : -1;
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                var R = rooms[i];
+                var a = M(new Vector3(R.x0, 0, R.z1)); var b = M(new Vector3(R.x1, 0, R.z0));
+                var rr = new Rect(a.x, a.y, b.x - a.x, b.y - a.y);
+                Fill(rr, new Color(0.35f, 0.45f, 0.38f));
+                Fill(new Rect(rr.x + 1, rr.y + 1, rr.width - 2, rr.height - 2), i == curRoom ? new Color(0.2f, 0.42f, 0.25f) : i == officeRoom ? new Color(0.25f, 0.2f, 0.12f) : new Color(0.07f, 0.1f, 0.08f));
+            }
+            for (int c = 0; c < CamCount; c++)
+            {
+                CamPose(c, out var eye, out _);
+                var q = M(eye); bool on = c == camIndex;
+                var r = new Rect(q.x - 10, q.y - 8, 20, 16);
+                Fill(r, on ? new Color(1f, 0.85f, 0.3f) : new Color(0.75f, 0.8f, 0.75f));
+                GUI.Label(r, (c + 1).ToString(), Tint(small, Color.black).Center());
+                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) camIndex = c;
+            }
+            float by = oy + bh + 8;
+            for (int v = CamCount; v < TotalCams; v++)
+            {
+                int s = BodyCamSlot(v); if (s < 0) continue;
+                var r = new Rect(ox, by, bw, 22);
+                if (GUI.Button(r, "BODY CAM · " + players[s].name)) camIndex = v;
+                by += 24;
+            }
+        }
+
         void DrawMap(float w, float h)
         {
             float minX = 0, maxX = 0, minZ = 0, maxZ = 0;   // Unity coordinates of the whole building

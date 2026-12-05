@@ -83,6 +83,12 @@ The building follows your plan now (run **Night Maintenance > Rebuild Scene** af
 - Your NMCast props were placed for the old building. The first Rebuild Scene moves each one with the room it was in, once, and logs each move in the Console.
 - The shop computer stands on the ticket counter (`shopAt` / `shopScreen`). It isn't wired up yet.
 
+### Cameras
+- **CCTV look:** grain, scanlines, a dark edge, a green-grey tint and a timestamp. A burst of static plays when you switch cameras.
+- **Panning:** the fixed cameras slowly pan ±22° (`CAM_PAN_DEG` and `CAM_PAN_PERIOD` in NMPlayer.cs).
+- **Click map:** a map in the bottom right shows every camera. Click one to jump to it. Body cams are listed under the map. The mouse is free while the cameras are up.
+- There are no cameras in the restrooms.
+
 ## Controls
 
 | Key | Action |
@@ -98,7 +104,7 @@ The building follows your plan now (run **Night Maintenance > Rebuild Scene** af
 | G / TAB / ESC | ping / map / menu |
 
 **In the guard chair:** Q west door · R east door · W blind · T turn round · C cameras · SPACE stand up.
-**On cameras:** A / D or 1–9 switch · L lure · F flick lights · X flash · G ping.
+**On cameras:** click a camera on the map (bottom right) or A / D, 1–9 to switch · L lure · F flick lights · X flash · G ping.
 
 **Hands-on 3D tasks.** Every task is built from real 3D parts at its station. Press E and the camera moves in close. The mouse does the work, the mouse wheel leans you in and out, and ESC or right-click quick-exits.
 - **Wiring** (repair bench): hold the mouse on each screw to undo the cover, then drag each plug to the terminal with the matching light.
