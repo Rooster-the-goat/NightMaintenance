@@ -317,6 +317,7 @@ namespace NightMaintenance
                 return;
             }
             cam.fieldOfView = 72f;
+            if (!seated) tvFocus = tvFocusTo = 0;
             if (seated)
             {
                 seatBaseShown = Mathf.MoveTowardsAngle(seatBaseShown, seatBase, Time.deltaTime * 540f);   // a quick swivel
@@ -324,7 +325,6 @@ namespace NightMaintenance
                 camTf.rotation = Quaternion.Euler(lookPitch, seatBaseShown + seatYaw, 0);
                 TvFocusPose();   // scroll up to lean in on the TV, scroll down to sit back (NMTv.cs)
             }
-            else tvFocus = tvFocusTo = 0;
             else if (hideIndex >= 0)
             {
                 var H = hides[hideIndex];
