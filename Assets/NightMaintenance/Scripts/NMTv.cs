@@ -54,9 +54,9 @@ namespace NightMaintenance
         {
             float minX = 0, maxX = 0, minZ = 0, maxZ = 0;
             foreach (var R in rooms) { minX = Mathf.Min(minX, R.x0); maxX = Mathf.Max(maxX, R.x1); minZ = Mathf.Min(minZ, R.z0); maxZ = Mathf.Max(maxZ, R.z1); }
-            const float W = .7f, D = .5f;
+            const float W = .62f, D = .46f;
             float s = Mathf.Min((W - .04f) / (maxX - minX), (D - .04f) / (maxZ - minZ)), cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
-            tvPanel = Group("Camera map", new Vector3(0, .8f, -.45f), levelRoot);
+            tvPanel = Group("Camera map", new Vector3(0, .87f, -.45f), levelRoot);   // raised so the tilted board's front edge clears the desk top (.77)
             tvPanel.localRotation = Quaternion.Euler(-18f, 0, 0);   // tilted up towards the chair
             Box(Vector3.zero, new Vector3(W, .02f, D), new Color(.1f, .1f, .11f), false, tvPanel);
             Box(new Vector3(0, .0105f, 0), new Vector3(W - .02f, .001f, D - .02f), new Color(.05f, .12f, .08f), false, tvPanel);

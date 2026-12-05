@@ -312,8 +312,8 @@ namespace NightMaintenance
         {
             // desk: keyboard, papers, clipboard, a phone, a desk fan, a soda can, a small plush of our mascot, cables
             // (the middle of the desk is the camera map: NMTv.cs)
-            WB(o, "#f0ece0", .5f, .79f, .52f, .3f, .03f, .22f); WB(o, "#e8e4d4", .52f, .82f, .5f, .3f, .02f, .22f);
-            WB(o, "#6a4a2a", -.55f, .785f, .55f, .24f, .015f, .32f); WB(o, "#f0ece0", -.55f, .795f, .56f, .2f, .005f, .26f);
+            WB(o, "#f0ece0", .62f, .79f, .52f, .26f, .03f, .22f); WB(o, "#e8e4d4", .64f, .82f, .5f, .26f, .02f, .22f);
+            WB(o, "#6a4a2a", -.64f, .785f, .55f, .24f, .015f, .32f); WB(o, "#f0ece0", -.64f, .795f, .56f, .2f, .005f, .26f);
             WB(o, "#2a2a2e", 1.3f, .82f, .45f, .22f, .08f, .18f); WB(o, "#1a1a1e", 1.3f, .89f, .42f, .24f, .05f, .07f);   // phone
             WC(o, "#3a3a3e", -1.45f, .79f, -.1f, .14f, .03f, .14f); WC(o, "#3a3a3e", -1.45f, .95f, -.1f, .03f, .3f, .03f);
             var fan = Box(V(-1.45f, 1.12f, -.1f), new Vector3(.32f, .02f, .32f), Hex("#9a9ea4"), false, o, PrimitiveType.Cylinder);
