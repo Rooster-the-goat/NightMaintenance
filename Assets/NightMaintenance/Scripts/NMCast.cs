@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NightMaintenance
+{
+    // Your cast, props and sounds, set in the Inspector. Lives in its own asset (Assets/NightMaintenance/NMCast.asset)
+    // so "Rebuild Scene" never touches it: the scene builder only lays out the building and points the game at this asset.
+    // Every slot is optional. An empty model slot shows a simple coloured stand-in; an empty sound slot stays silent.
+    [CreateAssetMenu(menuName = "Night Maintenance/Cast and Props", fileName = "NMCast")]
+    public class NMCast : ScriptableObject
+    {
+        [Serializable]
+        public class Character
+        {
+            [Tooltip("Set by the code. Don't change it.")] public string id;
+            [Tooltip("The name shown in messages and on the map. Empty = the id.")] public string displayName;
+            [Tooltip("Your model. It's placed at the animatronic's feet, facing +Z. If it has an Animator, the game sets the float 'Speed' and the bools 'Chase' and 'Attack'.")]
+            public GameObject model;
+            public Vector3 modelOffset;
+            public Vector3 modelRotation;
+            public float modelScale = 1f;
+            [Tooltip("The looping tell (breathing, ticking, horn...). 3D sound from the animatronic: loudest when it's at the office.")]
+            public AudioClip tell;
+            [Range(0, 1)] public float tellVolume = 0.8f;
+            [Tooltip("Looping footsteps, louder the faster it moves.")] public AudioClip footsteps;
+            [Range(0, 1)] public float footstepVolume = 0.6f;
+        }
+
+        [Serializable]
+        public class Prop
+        {
+            public string label;
+            public GameObject prefab;
+            [Tooltip("Unity world position (the office is at the origin; the stage is towards +Z).")] public Vector3 position;
+            public Vector3 rotation;
+            public Vector3 scale = Vector3.one;
+        }
+
+        [Header("Animatronics (ids are fixed; fill in the rest)")]
+        public List<Character> characters = new List<Character>();
+
+        [Header("Generator junkers (nights 5 and 6)")]
+        public string junkerName = "Junker";
+        [Tooltip("One model per colour variant. Junkers cycle through them.")] public GameObject[] junkerVariants = new GameObject[0];
+        public float junkerScale = 1f;
+        public AudioClip junkerTell;
+
+        [Header("Building sounds")]
+        public AudioClip generatorHum;
+        [Tooltip("Played now and then while a junker has the generator (drain is doubled).")] public AudioClip generatorSputter;
+        public AudioClip cameraFlash;
+        public AudioClip blindMove;
+        public AudioClip doorMove;
+        [Tooltip("Played at a shut door or the shut blind when an animatronic gives up on it.")] public AudioClip bang;
+
+        [Header("Hands-on tasks")]
+        [Tooltip("Your hand model for the 3D tasks. It points along its local -Z (towards what you touch), palm down. Empty = a simple glove.")]
+        public GameObject handModel;
+        [Tooltip("Shown instead of the hand while undoing screws. Tip along local -Z. Empty = a simple screwdriver.")]
+        public GameObject screwdriverModel;
+        [Tooltip("For the mop task (coming next). Empty = a simple mop.")]
+        public GameObject mopModel;
+        [Tooltip("A screw coming out, a plug clicking in, a coin pulled, a switch flipped.")] public AudioClip taskClick;
+        [Tooltip("A mistake: a zap, a buzzer.")] public AudioClip taskZap;
+        [Tooltip("A task finished.")] public AudioClip taskDone;
+
+        [Header("Task tools (F at a night task). Empty = a stand-in. Held in front of the camera, pointing along +Z.")]
+        [Tooltip("Repair bench (vs Thump).")] public GameObject prodModel;
+        [Tooltip("Arcade repair (vs Honk).")] public GameObject flashBurstModel;
+        [Tooltip("Pizza station (vs Rattle).")] public GameObject extinguisherModel;
+        [Tooltip("Mopping (vs Drip). Also used for the signs put down on the floor.")] public GameObject wetSignModel;
+        [Tooltip("Busing and washing (vs Crank).")] public GameObject plateModel;
+        [Tooltip("Scrubbing grime (vs Hum).")] public GameObject lanternModel;
+        [Tooltip("Sorting recycling in the alley (vs Mopsy).")] public GameObject floodRemoteModel;
+
+        [Header("Props placed when the game starts")]
+
+        public List<Prop> props = new List<Prop>();
+        [Tooltip("Set by the code: 1 once your props were moved to the new floor plan (Rebuild Scene does it once).")]
+        [HideInInspector] public int propsLayout;
+
+        public Character Get(string id)
+        {
+            foreach (var c in characters) if (c != null && c.id == id) return c;
+            return null;
+        }
+
+        // adds a slot for every id the code knows about (keeps what you've already filled in)
+        public bool EnsureIds(IEnumerable<string> ids)
+        {
+            bool changed = false;
+            foreach (var id in ids)
+                if (Get(id) == null) { characters.Add(new Character { id = id }); changed = true; }
+            return changed;
+        }
+    }
+}

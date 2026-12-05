@@ -1,0 +1,143 @@
+# Night Maintenance – Unity (co-op, 1–4 guards)
+
+A co-op night shift in the pizzeria. Survive 12 AM to 6 AM and finish the night's checklist. If every guard is knocked out at once, the night is over.
+
+## Open it
+
+1. In Unity Hub: **Add › Add project from disk** and pick this folder. Open it with Unity **6000.0.74f1** (any Unity 6 works).
+2. If Package Manager says a package version can't be found, accept the version it offers.
+3. **Edit › Project Settings › Player › Active Input Handling** → **Input System Package (New)** or **Both**.
+4. When the scripts compile, the scene builds itself (or use **Night Maintenance › Rebuild Scene**). Press **Play**.
+5. For join codes: **Edit › Project Settings › Services**, sign in, **Create project ID**. Direct IP and Solo work without it.
+
+## Your models, names and sounds
+
+**Night Maintenance › Cast and Props** selects `Assets/NightMaintenance/NMCast.asset`. Rebuild Scene never touches it.
+
+- **Characters:** one slot per animatronic id (`mopsy`, `thump`, `crank`, `drip`, `rattle`, `honk`, `hum`). Fill in the **Display Name**, drag in your **Model** prefab, and set its offset, rotation and scale. If the model has an Animator, the game sets `Speed` (float), `Chase` and `Attack` (bools). Add a looping **Tell** and **Footsteps** clip if you want them.
+- **Junkers:** a name, one prefab per colour variant, and a tell.
+- **Building sounds:** generator hum and sputter, camera flash, blind, doors, bang.
+- **Props:** any prefab with a world position, rotation and scale. They're placed when the game starts.
+
+Empty slots show a coloured stand-in or stay silent.
+
+## What's new in this port
+
+**Animatronics use the NavMesh.** The builder bakes it from the building's colliders and saves it to `Generated/NavMesh.asset`. The office floor is Not Walkable, so they stop in the doorways or at the window. They are still run only by the host. Clients mirror them.
+
+**Planned change 1 – Mopsy uses both doors.** Each time Mopsy heads for the office he picks the west or east door at random. Only one animatronic fits in a doorway or at the window, so if his pick is taken he tries the other side.
+
+**Planned change 2 – the window is behind the desk.** A service nook off the east hall leads to a back alcove behind the office. Honk goes there instead of a door.
+- The blind drains power while it's down, and fails open at zero power like the doors.
+- Close it from the chair with **W**, or stand at the window and press **E**.
+- In the chair, **T** swivels you round to face the window. Door tells are muffled while you're turned round.
+- A new **SERVICE NOOK** camera shows the way in.
+
+**Planned change 3 – generator junkers (nights 5 and 6).** They gather in the restrooms, walk through Parts & Service and the corridor, and settle at the generator. While one is there, all power drain is doubled (×2 at most). There are two ways to drive them off:
+- **X** on any camera that shows one. It costs 1.5% power and has a 5 s cooldown.
+- A guard on foot holds a flashlight on one for 1.5 s.
+
+The HUD flashes **GENERATOR ×2 DRAIN** while drain is doubled, and the generator hum sputters.
+
+**Minigame stations (both shifts).** Every job now ends at a station with a minigame: pizza, wiring, mop, scrub, trash sorting, dish busing, dish washing and arcade repair. Walk up and press **E** to play.
+
+**Bigger building.** Every room except the office is 1.5× bigger (`MAP_SCALE` in `NMLevel.cs`). The office keeps its exact size. Counters, shelves, tables and the stage stretch with their rooms, while lockers, arcade cabinets and props keep their size. After changing `MAP_SCALE`, run **Night Maintenance > Rebuild Scene** so the walls and NavMesh are rebuilt. Extra furniture and wall art fill the bigger rooms (`DECOR_SRC` and `WALL_ART`). Any piece that would end up within 1 m of a task spot, doorway, hiding place or other furniture is left out automatically, so furniture never blocks a task. Parts & Service, the generator room and the back alley are cluttered with storage that fits the room (`CLUTTER_ROOMS` in `NMLevel.cs`): shelving, spare-part bins, costume rails and spare heads in Parts & Service; fuel drums, cable spools, a tool chest and pipes in the generator room; pallets, wheelie bins, cardboard and stacked chairs in the alley; a deck oven, shelves of plates and pizza boxes, a bin of cans, flour sacks and a mop bucket in the kitchen. The kitchen also has red and black quarry tiles, a pot rack over the prep island (hung high, clear of the pizza station's view), a range hood, a ticket rail and a dim, flickering light. The halls and back corridor get a two-tone wainscot with a red stripe, kids' drawings taped up in clusters, wall lamps and a pipe run by the ceiling, plus a few slim pieces spaced along the walls (benches, drinking fountains, a vending machine, a janitor's cart, a coat stand, a cardboard mascot cut-out). The walkway stays wide. The office has desk clutter (keyboard, papers, a phone, a desk fan, a soda can, a little plush of our mascot), a corkboard of notes, a clock, a calendar and kids' drawings on the wall behind the monitors, posters, a fuse box, a staff jacket on a hook, a ceiling lamp and fan, a filing cabinet and a water cooler. The chair, doors, window and spawn spots stay clear. It all lines the walls, so the middle of each room stays open, and it keeps 0.95 m from the room's other furniture so animatronics can get past.
+
+**Task tools (nights only).** Each task has one animatronic that hunts guards doing it, and the others leave you alone while you work. About 20–30 seconds after you start (sooner if you make a mistake), that hunter walks up on you. It never runs at you. Press **F** to look up from the task (it keeps your progress), aim, left-click to use that task's tool, and press **F** again to get back to work. If the hunter isn't out that night, the task is safe.
+
+| Task | Hunter | Tool |
+|---|---|---|
+| Wiring (repair bench) | Thump | Shock prod: let it get close, then zap it |
+| Arcade repair | Honk | Flashlight burst: aim at its face |
+| Pizza | Rattle | Fire extinguisher: short-range foam blast |
+| Mopping | Drip | Wet floor sign: put up to 2 on the floor, and it slips when it runs over one |
+| Busing / washing | Crank | Plate: throw it far away, and it drops the hunt and runs straight to the smash |
+| Scrubbing grime | Hum | Lantern: hold the light on it to freeze it, and it gives up after 2 seconds |
+| Sorting recycling | Mopsy | Alley floodlight: a wide, long stun with a long cooldown |
+
+Tools have cooldowns, not charges (set `TOOL_CHARGES` in `NMTaskTools.cs` to limit them). **Co-op:** a teammate who isn't at a task can shine their flashlight on a hunter to stop it for a moment. That only works once per hunt, and the hunter turns on whoever flashed it. Drop your own tool models into the NMCast asset under *Task tools*.
+- Only one guard can use a station at a time. Others see "In use by …".
+- **ESC** or **right-click** quick-exits. Your progress on that station is kept until you come back.
+- **At night**, finishing ticks the job off the checklist. Each mistake is a noise that carries 9 m and pulls animatronics in. You are out in the open while you play, so the screen edges pulse red when one is within 9 m.
+- **Body cams.** On the guard-chair cameras, the last cameras in the list show each other guard's view. If they're at a station, you see its live progress.
+
+**Day Shift.** After each night you survive, the team runs the pizzeria from 9 AM to 5 PM (4 minutes). Tickets pop up around the building. Finishing one pays the shared team wallet in money, prize tickets and stars. A ticket left too long walks out and costs 0.2 stars. The wallet is saved with PlayerPrefs on every player's computer. At closing time the host starts the next night.
+
+### The new floor plan
+The building follows your plan now (run **Night Maintenance > Rebuild Scene** after updating):
+- **Top row:** Restrooms, Main Stage and Parts & Service. The Main Stage opens straight onto the Dining Area through a wide opening. The **North Hall** runs either side of it (west to the restrooms and encore stage, east to the kitchen hall, manager's office and Parts & Service).
+- Every doorway has a name sign on both sides, showing the room it leads to. The map shows every room's name.
+- **Middle row:** Encore Stage over the Sound Booth, the Dining Area (party pit at its north end), the Kitchen over the Freezer, and the Manager's Office over the VIP Lounge. The **Stage Hall** and **Kitchen Hall** run between them.
+- **Bottom row:** Record Arcade, Party Room, Ticket Booth / Main Entrance, the office, and the Generator Room over the Maintenance Hatch. The Back Alley is beside them. The **Arcade Hall** and **Party Hall** connect to the **Main Hall**.
+- The office, its doors, the window behind the desk, the service nook and the back alcove are unchanged.
+- Old rooms were moved whole (`MOVED` in NMLevel.cs), so their furniture, task spots, hiding places and animatronic homes came with them.
+- New tasks:
+  - Sound booth: patch the soundboard (wiring, hunted by Thump).
+  - Party pit: an open carpeted area in front of the stage with two more party tables (busing) and spills (mop, Drip). Four more cafe tables sit around it.
+  - Freezer: stock sorting (sorting, Mopsy).
+  - VIP lounge: four more busing tables (Crank).
+  - Party room: sticky tables (scrub, Hum).
+  - Arcade: two more cabinets.
+- The manager's office has a hiding locker, and there's a gap behind the sound booth's speaker stack.
+- Your NMCast props were placed for the old building. The first Rebuild Scene moves each one with the room it was in, once, and logs each move in the Console.
+- The shop computer stands on the ticket counter (`shopAt` / `shopScreen`). It isn't wired up yet.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| WASD / mouse | move / look |
+| SHIFT / CTRL | run (loud) / crouch |
+| F | flashlight |
+| V | mask (Hum ignores you, but no flashlight) |
+| E | chair, hide, office doors, window blind, pick up / put down, play a station |
+| ESC / right-click | quick-exit a station minigame |
+| F (at a night task) | look up and use the task's tool (left-click), F again to go back |
+| Hold E | mop, scrub, assemble |
+| G / TAB / ESC | ping / map / menu |
+
+**In the guard chair:** Q west door · R east door · W blind · T turn round · C cameras · SPACE stand up.
+**On cameras:** A / D or 1–9 switch · L lure · F flick lights · X flash · G ping.
+
+**Hands-on 3D tasks.** Every task is built from real 3D parts at its station. Press E and the camera moves in close. The mouse does the work, the mouse wheel leans you in and out, and ESC or right-click quick-exits.
+- **Wiring** (repair bench): hold the mouse on each screw to undo the cover, then drag each plug to the terminal with the matching light.
+- **Arcade** (at the cabinet): unscrew the coin door, pull out the coins, set the DIP switches, then press START.
+- **Pizza** (prep counter): click the dough to flatten it and drag toppings from the tubs. Click the oven to bake and click it again in the green zone, then box the pizza. By day some orders also want a soda: hold the lever.
+- **Mop** (the spill) and **Scrub** (wall or stage grime): hold the mouse and wipe. Going too fast fills the NOISE bar and makes a noise.
+- **Trash run**: carry a bag out to the dumpster in the back alley. There's no minigame.
+- **Sort recycling** (its own job, at a station against the alley wall next to the dumpster): drag each item into TRASH or RECYCLING, or press A / D.
+- **Busing** (at the table): put plates in the tub biggest first, and cups in the rack.
+- **Washing** (night only, the same Bus job): after busing, carry the bus tub to the sink. Drag each plate into the soapy water, rub the food off with the sponge, hold it under the tap to rinse, then put it in the drying rack. Letting go of a plate in mid-air smashes it, and racking a dirty or soapy plate is a mistake. Both make noise at night.
+
+The other guards see each task's progress in the world. If you quick-exit, whoever comes next carries on from where you stopped. In `NMCast.asset` you can set your own hand, screwdriver and mop models and the click, zap and done sounds.
+
+## Dev menu (testing)
+
+Press **CTRL + SHIFT + D** in the Editor or a Development Build. It does nothing in a normal build. It can complete all tasks, skip to 6 AM, end the Day Shift, give full power, give money, turn the animatronics off (god mode), and jump to any night or a Day Shift. In co-op only the host can use it.
+
+## The scripts (Assets/NightMaintenance/Scripts)
+
+| File | What it does |
+|---|---|
+| `NMGame.cs` | shared state, the week and its save, main loop |
+| `NMCast.cs` | the Inspector asset for your models, names, props and sounds |
+| `NMLevel.cs` | the map (`MAP`): rooms, doorways, window, cameras, job spots |
+| `NMBuild.cs` | builds the rooms, furniture, window, blind and lights |
+| `NMNav.cs` | bakes and loads the NavMesh |
+| `NMModels.cs` | stand-ins; swaps in your models, props and sounds at play time |
+| `NMBots.cs` | the animatronics and the night table |
+| `NMThreats.cs` | the window blind and the generator junkers |
+| `NMJobs.cs` | the checklist's jobs |
+| `NMStations.cs` | minigame stations: locks, quick exit, mistakes as noise, body cams |
+| `NMTaskTools.cs` | task hunters, the F look-up and each task's tool, teammates' help |
+| `NMDay.cs` | the Day Shift and the team wallet |
+| `NMDev.cs` | the dev menu (CTRL + SHIFT + D) |
+| `Minigames/Minigame3D.cs` | the base for hands-on 3D tasks (parts, picking, hand, close-up camera) |
+| `Minigames/*.cs` | the seven hands-on tasks |
+| `NMSim.cs` | the night (host), and the state and input messages |
+| `NMNet.cs` | join code (Multiplayer Services + Relay) and direct IP |
+| `NMPlayer.cs` | your controls, the chair, avatars, visuals |
+| `NMUI.cs` | menus, HUD, map, name tags, pings |
+| `../Editor/NMSceneBuilder.cs` | builds and saves the scene; the menu |
+
+The host sends the world state about 15 times a second. Everyone else sends input about 20 times a second, using the same two custom messages as before.
