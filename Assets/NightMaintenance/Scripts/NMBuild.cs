@@ -236,6 +236,20 @@ namespace NightMaintenance
                         if (ax == 'z') Box(new Vector3(q.m, 2.3f + top / 2, wc), new Vector3(q.w, top, .1f), R.wall, true, g);
                         else Box(new Vector3(wc, 2.3f + top / 2, q.m), new Vector3(.1f, top, q.w), R.wall, true, g);
                     }
+                    if (q.arch)   // round the doorway's top corners into an arch (a quarter circle each side, filled in steps)
+                    {
+                        const float spring = 1.75f, run = .9f; const int N = 10;
+                        foreach (int sg in new[] { -1, 1 })
+                            for (int i = 0; i < N; i++)
+                            {
+                                float sm = (i + .5f) * run / N, u = 1 - sm / run;
+                                float yb = 2.3f - (2.3f - spring) * (1 - Mathf.Sqrt(Mathf.Max(0, 1 - u * u)));
+                                float pm2 = q.m + sg * (q.w / 2 - sm), hh = 2.3f - yb;
+                                if (ax == 'z') Box(new Vector3(pm2, yb + hh / 2, wc), new Vector3(run / N + .01f, hh, .12f), R.wall, false, g);
+                                else Box(new Vector3(wc, yb + hh / 2, pm2), new Vector3(.12f, hh, run / N + .01f), R.wall, false, g);
+                            }
+                        continue;   // (no square door posts on an arch)
+                    }
                     foreach (int sg in new[] { -1, 1 })
                     {
                         float pm = q.m + sg * q.w / 2;

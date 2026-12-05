@@ -67,7 +67,7 @@ Tools have cooldowns, not charges (set `TOOL_CHARGES` in `NMTaskTools.cs` to lim
 The building follows your plan now (run **Night Maintenance > Rebuild Scene** after updating):
 - **Top row:** Men's and Women's rooms (side by side, each with three stalls), Main Stage and Parts & Service. The Main Stage opens straight onto the Dining Area through a wide opening. The **North Hall** runs either side of it (west to the restrooms and encore stage, east to the kitchen hall, manager's office and Parts & Service).
 - Every doorway has a name sign on both sides, showing the room it leads to. The map shows every room's name.
-- The North Hall runs straight through the Dining Area's north end (open at both ends), so the dining area, the stage and the north hall are one connected space.
+- The North Hall runs on through the Dining Area's north end, through an archway at each end.
 - **Middle row:** Encore Stage over the Sound Booth, the Dining Area (party pit at its north end), the Kitchen over the Freezer, and the Manager's Office over the VIP Lounge. The **Stage Hall** and **Kitchen Hall** run between them.
 - **Bottom row:** Record Arcade, Party Room, Ticket Booth / Main Entrance, the office, and the Generator Room over the Maintenance Hatch. The Back Alley is beside them. The **Arcade Hall** and **Party Hall** connect to the **Main Hall**.
 - The office, its doors, the window behind the desk, the service nook and the back alcove are unchanged.

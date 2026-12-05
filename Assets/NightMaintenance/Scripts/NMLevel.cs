@@ -14,7 +14,7 @@ namespace NightMaintenance
 
     public class Door
     {
-        public string id; public int a, b; public char ax; public float c, m, w; public bool noWall, lockable; public char office;
+        public string id; public int a, b; public char ax; public float c, m, w; public bool noWall, lockable, arch; public char office;
         public Vector3 Pt => ax == 'x' ? new Vector3(c, 0, m) : new Vector3(m, 0, c);
     }
 
@@ -379,8 +379,8 @@ namespace NightMaintenance
             D("ec", "encore", "corr2w", 'z', -35.5f, -24.65f, 1.6f, false, LOCK); D("es", "encore", "sound", 'z', -26.5f, -24.65f, 1.6f, false, LOCK);
             D("sc", "sound", "corr", 'z', -17.5f, -24.65f, 1.6f, false, LOCK); D("sv", "sound", "vHall", 'x', -20.95f, -22f, 1.6f, false, LOCK);
             D("d1", "corr", "dining", 'z', -17.5f, -14.35f, 1.8f, false, LOCK);
-            // the north hall runs straight through the dining area's north end (no wall at either end)
-            D("nw", "corr2w", "dining", 'x', -18.35f, -37.125f, 3.25f, OPEN); D("ne", "corr2e", "dining", 'x', -2.35f, -37.125f, 3.25f, OPEN); D("d2", "corr", "dining", 'z', -17.5f, -5.85f, 1.8f, false, LOCK);
+            // the north hall runs on through the dining area's north end: an archway at either end
+            D("nw", "corr2w", "dining", 'x', -18.35f, -37.125f, 2.6f).arch = true; D("ne", "corr2e", "dining", 'x', -2.35f, -37.125f, 2.6f).arch = true; D("d2", "corr", "dining", 'z', -17.5f, -5.85f, 1.8f, false, LOCK);
             D("dv", "dining", "vHall", 'x', -18.35f, -30f, 1.6f, false, LOCK); D("dk", "dining", "kHall", 'x', -2.35f, -30f, 1.6f, false, LOCK);
             D("kk", "kitchen", "kHall", 'x', .25f, -33f, 1.6f, false, LOCK); D("kf", "kitchen", "freezer", 'z', -27f, 5.25f, 1.6f, false, LOCK);
             D("fc", "freezer", "corr", 'z', -17.5f, 4.0f, 1.6f, false, LOCK);
