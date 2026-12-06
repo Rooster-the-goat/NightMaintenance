@@ -226,10 +226,28 @@ namespace NightMaintenance
 
         // ---- the pose (every frame) ----
         public enum Mode { Stand, Sit, Down }
+        // what's in the guard's hands (NMBody.cs decides it from the job, the carried item or the station they're at)
+        public enum Hold : byte { None, Mop, Scrub, Bag, Tub, Item, Pizza, Dough, Screw, Reach, Wash, Sort }
+        Hold holding; Color itemCol = Color.white;
+        readonly Dictionary<string, Transform> props = new Dictionary<string, Transform>();
+
+        // your own guard: the head (hair, hats, face) goes on a layer your camera skips, so you see your body but never the inside of your head
+        public void SetHeadLayer(int layer)
+        {
+            foreach (var kv in parts)
+            {
+                string n = kv.Key;
+                bool head = n == "head_mesh" || n.StartsWith("hair_") || n.StartsWith("beard_") || n.StartsWith("eye") || n.StartsWith("iris_") || n.StartsWith("pupil_")
+                    || n.StartsWith("lowerlid_") || n.StartsWith("lashes_") || n.StartsWith("cap") || n.StartsWith("beanie") || n == "headset" || n.StartsWith("sunglasses_")
+                    || n == "mouth_inside" || n == "teeth" || n == "tongue";
+                foreach (var r in kv.Value) r.gameObject.layer = head ? layer : 0;
+            }
+        }
 
         // worldPos: where this guard is now (its speed is measured from it). crouch / run / torch from the player's state.
-        public void Pose(Vector3 worldPos, bool crouch, bool run, bool torch, Mode mode, float dt)
+        public void Pose(Vector3 worldPos, bool crouch, bool run, bool torch, Mode mode, float dt, Hold hold = Hold.None, Color item = default)
         {
+            holding = hold; if (item.a > 0) itemCol = item;
             if (root == null) return;
             if (torch != holdTorch) { holdTorch = torch; if (shown != null) { var s = shown; shown = null; Apply(s); } }
             float sp = 0;
@@ -285,6 +303,7 @@ namespace NightMaintenance
                 // the studio's "flashlight check": the right arm points the torch ahead
                 S("shRx", -1.3f); S("shRz", -0.12f); S("elR", -0.12f); S("wrRx", 0.08f); S("cuR", 1.3f);
             }
+            if (hold != Hold.None && mode == Mode.Stand) HoldPose(P, hold, t);
             // feet stay flat on the floor
             S("anLz", -(G("thLz") + G("hrz"))); S("anRz", -(G("thRz") + G("hrz")));
             S("anLx", -(G("thLx") + G("knL") + G("hrx"))); S("anRx", -(G("thRx") + G("knR") + G("hrx")));
@@ -293,6 +312,168 @@ namespace NightMaintenance
             blink = Mathf.Max(0, blink - dt / 0.16f);
             float bl = blink > 0 ? Mathf.Sin((1 - blink) * Mathf.PI) : 0;
             ApplyPose(P, bl);
+            Props(mode == Mode.Stand ? hold : Hold.None, t);
+        }
+
+        // ---- the arms for each job (radians, the studio's convention: shoulder x < 0 raises the arm forward) ----
+        static void HoldPose(Dictionary<string, float> P, Hold h, float t)
+        {
+            void S(string k, float v) => P[k] = v;
+            float G(string k) => P.TryGetValue(k, out var v) ? v : 0f;
+            float a = Mathf.Sin(t * 3f), b = Mathf.Sin(t * 6f), c = Mathf.Cos(t * 6f);
+            switch (h)
+            {
+                case Hold.Mop:   // both hands on the handle, sweeping side to side
+                    S("sx", G("sx") + 0.25f); S("sy", 0.25f * a);
+                    S("shLx", -0.75f + 0.15f * a); S("shLz", 0.25f); S("elL", -0.6f); S("cuL", 1.2f);
+                    S("shRx", -0.5f - 0.15f * a); S("shRz", -0.15f); S("elR", -0.9f); S("cuR", 1.2f);
+                    break;
+                case Hold.Scrub:   // the brush in circles at chest height
+                    S("sx", G("sx") + 0.12f);
+                    S("shRx", -1.35f + 0.12f * b); S("shRz", -0.15f + 0.12f * c); S("elR", -0.3f); S("cuR", 1.1f);
+                    S("shLx", -0.3f); S("elL", -0.5f);
+                    break;
+                case Hold.Bag:   // a trash bag at the side
+                    S("shRx", -0.1f); S("shRz", -0.22f); S("elR", -0.15f); S("cuR", 1.3f);
+                    break;
+                case Hold.Tub: case Hold.Item: case Hold.Pizza:   // both hands out front
+                    S("shLx", -0.9f); S("shRx", -0.9f); S("shLz", 0.22f); S("shRz", -0.22f);
+                    S("elL", h == Hold.Item ? -1.25f : -1.0f); S("elR", h == Hold.Item ? -1.25f : -1.0f); S("cuL", 0.6f); S("cuR", 0.6f);
+                    break;
+                case Hold.Dough:   // tossing the dough
+                    {
+                        float k = Mathf.Abs(Mathf.Sin(t * 2.5f));
+                        S("shLx", -1.1f - 0.4f * k); S("shRx", -1.1f - 0.4f * k); S("shLz", 0.15f); S("shRz", -0.15f);
+                        S("elL", -0.8f + 0.4f * k); S("elR", -0.8f + 0.4f * k); S("cuL", 0.2f); S("cuR", 0.2f);
+                        break;
+                    }
+                case Hold.Screw:   // the screwdriver turning, the other hand steadying the panel
+                    S("shRx", -1.25f); S("shRz", -0.1f); S("elR", -0.6f); S("wrRy", 0.8f * Mathf.Sin(t * 8f)); S("cuR", 1.2f);
+                    S("shLx", -1.2f); S("shLz", 0.1f); S("elL", -0.5f); S("cuL", 0.2f);
+                    break;
+                case Hold.Reach:   // hands busy on something in front (cabinets, tables, the soundboard)
+                    S("shLx", -1.1f + 0.2f * a); S("shRx", -1.1f - 0.2f * a); S("elL", -0.4f); S("elR", -0.4f); S("cuL", 0.5f); S("cuR", 0.5f);
+                    break;
+                case Hold.Wash:   // bent over the sink, scrubbing
+                    S("sx", G("sx") + 0.3f);
+                    S("shLx", -0.6f); S("shRx", -0.6f); S("elL", -0.9f); S("elR", -0.9f); S("shRz", -0.12f + 0.1f * b); S("cuR", 1.0f);
+                    break;
+                case Hold.Sort:   // picking things up and dropping them in the right bin
+                    S("sx", G("sx") + 0.2f);
+                    S("shLx", -0.7f + 0.3f * a); S("shRx", -0.7f - 0.3f * a); S("elL", -0.5f); S("elR", -0.5f); S("cuL", 1f); S("cuR", 1f);
+                    break;
+            }
+        }
+
+        // ---- the stand-in props (simple shapes, held where the hands are) ----
+        Transform Prop(string key, PrimitiveType type, Color col, Transform parent)
+        {
+            if (props.TryGetValue(key, out var t) && t != null) return t;
+            var g = GameObject.CreatePrimitive(type);
+            g.name = "Prop " + key;
+            var c = g.GetComponent<Collider>(); if (c != null) Object.Destroy(c);
+            g.transform.SetParent(parent != null ? parent : root, false);
+            var key2 = "prop#" + ColorUtility.ToHtmlStringRGB(col);
+            if (!mats.ContainsKey(key2)) Set(key2, col, 0.3f);
+            g.GetComponent<Renderer>().sharedMaterial = M(key2);
+            props[key] = g.transform;
+            return g.transform;
+        }
+
+        void PropsOff() { foreach (var p in props.Values) if (p != null) p.gameObject.SetActive(false); }
+        Transform On(string key, PrimitiveType type, Color col, Transform parent = null) { var t = Prop(key, type, col, parent); t.gameObject.SetActive(true); return t; }
+
+        // a stick from a to b (a cylinder is 2 units tall)
+        static void Stick(Transform t, Vector3 a, Vector3 b, float thick)
+        {
+            t.localPosition = (a + b) / 2; t.localRotation = Quaternion.FromToRotation(Vector3.up, b - a);
+            t.localScale = new Vector3(thick, (b - a).magnitude / 2, thick);
+        }
+
+        void Props(Hold h, float t)
+        {
+            PropsOff();
+            if (h == Hold.None) return;
+            var wr = Bone("wrist_R");
+            float a = Mathf.Sin(t * 3f);
+            switch (h)
+            {
+                case Hold.Mop:
+                    {
+                        var top = new Vector3(0.05f, 1.05f, 0.3f); var bot = new Vector3(0.35f * a, 0.04f, 0.95f);
+                        Stick(On("mop handle", PrimitiveType.Cylinder, new Color(.75f, .6f, .35f)), top, bot, 0.03f);
+                        var hd = On("mop head", PrimitiveType.Cube, new Color(.85f, .85f, .8f));
+                        hd.localPosition = bot; hd.localRotation = Quaternion.Euler(0, 15f * a, 0); hd.localScale = new Vector3(0.36f, 0.06f, 0.14f);
+                        var bk = On("mop bucket", PrimitiveType.Cylinder, new Color(.95f, .8f, .1f));
+                        bk.localPosition = new Vector3(-0.55f, 0.15f, 0.55f); bk.localRotation = Quaternion.identity; bk.localScale = new Vector3(0.32f, 0.15f, 0.32f);
+                        break;
+                    }
+                case Hold.Scrub:
+                    {
+                        var br = On("brush", PrimitiveType.Cube, new Color(.55f, .3f, .15f), wr);
+                        br.localPosition = new Vector3(0, -0.1f, 0.02f); br.localRotation = Quaternion.identity; br.localScale = new Vector3(0.08f, 0.13f, 0.06f);
+                        var bs = On("bristles", PrimitiveType.Cube, new Color(.9f, .85f, .5f), wr);
+                        bs.localPosition = new Vector3(0, -0.1f, 0.06f); bs.localRotation = Quaternion.identity; bs.localScale = new Vector3(0.07f, 0.12f, 0.03f);
+                        break;
+                    }
+                case Hold.Bag:
+                    {
+                        var bg = On("trash bag", PrimitiveType.Sphere, new Color(.08f, .09f, .08f));
+                        bg.localPosition = new Vector3(0.34f, 0.52f + 0.02f * Mathf.Sin(t * 5f), 0.06f); bg.localRotation = Quaternion.Euler(0, 0, 8f * a); bg.localScale = new Vector3(0.34f, 0.46f, 0.3f);
+                        var tie = On("bag tie", PrimitiveType.Sphere, new Color(.85f, .75f, .1f));
+                        tie.localPosition = new Vector3(0.34f, 0.78f, 0.06f); tie.localRotation = Quaternion.identity; tie.localScale = Vector3.one * 0.06f;
+                        break;
+                    }
+                case Hold.Tub:
+                    {
+                        var tb = On("bus tub", PrimitiveType.Cube, new Color(.35f, .37f, .4f));
+                        tb.localPosition = new Vector3(0, 0.98f, 0.42f); tb.localRotation = Quaternion.identity; tb.localScale = new Vector3(0.5f, 0.16f, 0.34f);
+                        var pl = On("plates", PrimitiveType.Cylinder, new Color(.95f, .95f, .92f));
+                        pl.localPosition = new Vector3(0.05f, 1.07f, 0.42f); pl.localRotation = Quaternion.Euler(10, 0, 5); pl.localScale = new Vector3(0.26f, 0.03f, 0.26f);
+                        break;
+                    }
+                case Hold.Item:
+                    {
+                        var it = On("item", PrimitiveType.Cube, itemCol);
+                        it.localPosition = new Vector3(0, 1.04f, 0.36f); it.localRotation = Quaternion.Euler(0, 20f, 0); it.localScale = Vector3.one * 0.17f;
+                        break;
+                    }
+                case Hold.Pizza:
+                    {
+                        var tr = On("pizza tray", PrimitiveType.Cylinder, new Color(.7f, .7f, .72f));
+                        tr.localPosition = new Vector3(0, 1.02f, 0.44f); tr.localRotation = Quaternion.identity; tr.localScale = new Vector3(0.42f, 0.008f, 0.42f);
+                        var pz = On("pizza", PrimitiveType.Cylinder, new Color(.9f, .55f, .2f));
+                        pz.localPosition = new Vector3(0, 1.035f, 0.44f); pz.localRotation = Quaternion.identity; pz.localScale = new Vector3(0.36f, 0.01f, 0.36f);
+                        break;
+                    }
+                case Hold.Dough:
+                    {
+                        float k = Mathf.Abs(Mathf.Sin(t * 2.5f));
+                        var d = On("dough", PrimitiveType.Cylinder, new Color(.95f, .88f, .7f));
+                        d.localPosition = new Vector3(0, 1.15f + 0.45f * k, 0.42f); d.localRotation = Quaternion.Euler(0, t * 400f, 0); d.localScale = new Vector3(0.3f, 0.01f, 0.3f);
+                        break;
+                    }
+                case Hold.Screw:
+                    {
+                        var hn = On("screwdriver handle", PrimitiveType.Cylinder, new Color(.9f, .2f, .15f), wr);
+                        hn.localPosition = new Vector3(0, -0.09f, 0); hn.localRotation = Quaternion.identity; hn.localScale = new Vector3(0.035f, 0.05f, 0.035f);
+                        var sh = On("screwdriver shaft", PrimitiveType.Cylinder, new Color(.8f, .82f, .85f), wr);
+                        sh.localPosition = new Vector3(0, -0.19f, 0); sh.localRotation = Quaternion.identity; sh.localScale = new Vector3(0.01f, 0.06f, 0.01f);
+                        break;
+                    }
+                case Hold.Wash:
+                    {
+                        var sp = On("sponge", PrimitiveType.Cube, new Color(.95f, .85f, .2f), wr);
+                        sp.localPosition = new Vector3(0, -0.1f, 0.02f); sp.localRotation = Quaternion.identity; sp.localScale = new Vector3(0.07f, 0.1f, 0.04f);
+                        break;
+                    }
+                case Hold.Sort:
+                    {
+                        var it = On("sort item", PrimitiveType.Cube, itemCol, wr);
+                        it.localPosition = new Vector3(0, -0.1f, 0.03f); it.localRotation = Quaternion.Euler(0, 0, 30f * a); it.localScale = new Vector3(0.09f, 0.12f, 0.06f);
+                        break;
+                    }
+            }
         }
 
         static void Blend(Dictionary<string, float> P, string k, float v, float w) { P.TryGetValue(k, out var o); P[k] = Mathf.Lerp(o, v, w); }

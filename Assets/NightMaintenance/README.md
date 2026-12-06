@@ -176,3 +176,9 @@ Press **CTRL + SHIFT + D** in the Editor or a Development Build. It does nothing
 | `../Editor/NMSceneBuilder.cs` | builds and saves the scene; the menu |
 
 The host sends the world state about 15 times a second. Everyone else sends input about 20 times a second, using the same two custom messages as before.
+
+## Seeing yourself + task hand animations
+- Your own guard body is drawn for you now: only the head (hair, eyes, hat, headset…) sits on layer 31, which your camera skips. Look down to see your legs; arms show in front while you walk.
+- `GuardRig.Hold` drives arm poses and stand-in props (primitives) for: mop, scrub brush, trash bag, bus tub, carried items, pizza tray, dough, screwdriver (wiring/faults), reach (busing, arcade, held-E jobs), washing and sorting. The flashlight keeps its own arm pose.
+- `NMGame.HoldFor(slot)` picks the hold from the carried job item, the hands-on task in progress, or the held-E job, so everyone sees the same thing. While a guard holds a job item, the old floating copy is hidden.
+- The floating task hand inside the hands-on tasks is unchanged for now (to test side by side).

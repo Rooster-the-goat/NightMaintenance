@@ -523,8 +523,57 @@ namespace NightMaintenance
         readonly GuardRig[] rigs = new GuardRig[MAXP];
         readonly int[] rigGender = { -1, -1, -1, -1 };
 
-        // ---- your own body: the same guard, on a layer your own camera skips (so it never blocks your view),
-        //      but the Scene view, the CCTV, the office TV and the other guards' body cams all see it ----
+        // ---- what a guard has in their hands right now (shared by your own body and everyone else's) ----
+        GuardRig.Hold HoldFor(int slot, out Color item)
+        {
+            item = default;
+            var p = players[slot];
+            if (p.ko > 0) return GuardRig.Hold.None;
+            int ji = CarriedBy(slot);
+            if (ji >= 0)
+            {
+                var j = jobs[ji];
+                string it = j.si > 0 && j.si - 1 < j.S.Count ? j.S[j.si - 1].item : "";
+                switch (it)
+                {
+                    case "trash bag": return GuardRig.Hold.Bag;
+                    case "bus tub": return GuardRig.Hold.Tub;
+                    case "pizza": return GuardRig.Hold.Pizza;
+                    case "dough": item = new Color(0.93f, 0.85f, 0.65f); return GuardRig.Hold.Item;
+                    case "sauce": item = new Color(0.75f, 0.1f, 0.06f); return GuardRig.Hold.Item;
+                    case "cheese": item = new Color(1f, 0.85f, 0.3f); return GuardRig.Hold.Item;
+                    case "servo": item = new Color(0.5f, 0.5f, 0.55f); return GuardRig.Hold.Item;
+                    case "wire bundle": item = new Color(0.85f, 0.2f, 0.15f); return GuardRig.Hold.Item;
+                    case "glass eye": item = new Color(0.9f, 0.95f, 1f); return GuardRig.Hold.Item;
+                    default: item = new Color(0.6f, 0.6f, 0.6f); return GuardRig.Hold.Item;
+                }
+            }
+            if (p.mgUid >= 0)
+            {
+                switch ((MgKind)p.mgKind)
+                {
+                    case MgKind.Mop: return GuardRig.Hold.Mop;
+                    case MgKind.Scrub: return GuardRig.Hold.Scrub;
+                    case MgKind.Trash: return GuardRig.Hold.Sort;
+                    case MgKind.Wash: return GuardRig.Hold.Wash;
+                    case MgKind.Pizza: return GuardRig.Hold.Dough;
+                    case MgKind.Wiring: return GuardRig.Hold.Screw;
+                    default: return GuardRig.Hold.Reach;   // busing, arcade
+                }
+            }
+            if (p.work >= 0 && p.work < jobs.Count)
+            {
+                var ty = jobs[p.work].ty;
+                return ty == JobType.Mop ? GuardRig.Hold.Mop : ty == JobType.Scrub ? GuardRig.Hold.Scrub : ty == JobType.Kitchen ? GuardRig.Hold.Dough : GuardRig.Hold.Reach;
+            }
+            return GuardRig.Hold.None;
+        }
+
+        // true while this guard's body is drawn holding the job item (so the old floating copy hides)
+        public bool HandsShowItem(int slot) => slot == me ? myRig != null && myBody != null && myBody.gameObject.activeSelf : slot >= 0 && slot < MAXP && rigs[slot] != null;
+
+        // ---- your own body: the same guard. Only the head goes on a layer your own camera skips, so you
+        //      see your arms, hands and legs like in real life, and the CCTV/TV/Scene view see all of you ----
         public const int SELF_LAYER = 31;
         GuardRig myRig; int myRigGender = -1; Transform myBody;
 
@@ -543,13 +592,15 @@ namespace NightMaintenance
                 myRig = GuardRig.Make(model, myLook.gender == 1, myBody, "Guard model");
                 myRigGender = myLook.gender;
                 if (myRig == null) return;
-                foreach (var t in myRig.root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = SELF_LAYER;
+                myRig.SetHeadLayer(SELF_LAYER);   // you see your body, arms and hands, but never the inside of your own head
             }
             bool seated = seatedBy == me;
-            myBody.position = seated ? chairPos : p.pos;
+            var fwd = Quaternion.Euler(0, seated ? seatBaseShown : p.yaw, 0) * Vector3.forward;
+            myBody.position = (seated ? chairPos : p.pos) - (p.ko > 0 ? Vector3.zero : fwd * (seated ? 0.06f : 0.15f));   // body sits a little behind the eyes, like a real neck
             myBody.rotation = p.ko > 0 ? Quaternion.Euler(-90f, p.yaw, 0) : Quaternion.Euler(0, seated ? seatBaseShown : p.yaw, 0);
             myRig.Apply(myLook);
-            myRig.Pose(myBody.position, p.crouch, p.run, p.flashlight && p.ko <= 0, seated ? GuardRig.Mode.Sit : p.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt);
+            var hold = HoldFor(me, out var itemCol);
+            myRig.Pose(myBody.position, p.crouch, p.run, p.flashlight && p.ko <= 0, seated ? GuardRig.Mode.Sit : p.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt, hold, itemCol);
         }
 
         // (from UpdateVisuals, for each shown guard) returns false if there's no guard model (the capsule stays)
@@ -567,7 +618,8 @@ namespace NightMaintenance
             }
             var g = rigs[i];
             g.Apply(o.look);
-            g.Pose(a.position, o.crouch, o.run, o.flashlight && o.ko <= 0, seatedBy == i ? GuardRig.Mode.Sit : o.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt);
+            var hold = HoldFor(i, out var itemCol);
+            g.Pose(a.position, o.crouch, o.run, o.flashlight && o.ko <= 0, seatedBy == i ? GuardRig.Mode.Sit : o.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt, hold, itemCol);
             return true;
         }
     }

@@ -260,6 +260,8 @@ namespace NightMaintenance
                 if (key != j.visKey) { if (j.vis != null) Kill(j.vis); j.vis = key.Length > 0 ? MakeItem(key) : null; j.visKey = key; }
                 if (j.vis == null) continue;
                 var t = j.vis.transform;
+                if (s != null && s.k == StepKind.Drop && j.cb >= 0 && HandsShowItem(j.cb)) { t.gameObject.SetActive(false); continue; }   // it's in the guard's hands
+                if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
                 if (s != null && s.k == StepKind.Drop && j.cb >= 0)
                 {
                     if (j.cb == me && (phase == Phase.Night || phase == Phase.Day)) { t.position = camTf.position + camTf.forward * 0.55f - camTf.up * 0.32f + camTf.right * 0.18f; t.rotation = camTf.rotation; }
