@@ -570,6 +570,7 @@ namespace NightMaintenance
         }
 
         // true while this guard's body is drawn holding the job item (so the old floating copy hides)
+        public bool MyArmsShown => myRig != null && myBody != null && myBody.gameObject.activeSelf;
         public bool HandsShowItem(int slot) => slot == me ? myRig != null && myBody != null && myBody.gameObject.activeSelf : slot >= 0 && slot < MAXP && rigs[slot] != null;
 
         // ---- your own body: the same guard. Only the head goes on a layer your own camera skips, so you
@@ -594,10 +595,9 @@ namespace NightMaintenance
                 if (myRig == null) return;
                 myRigInTask = -1;
             }
-            // you see your body, arms and hands, but never the inside of your own head. In a hands-on task the camera leaves
-            // your head for a close-up, so your body steps out of your own view there (the task's hand and tools are yours)
-            int inTask = p.grip != 0 ? 1 : 0;
-            if (inTask != myRigInTask) { myRig.SetLayers(SELF_LAYER, inTask == 1 ? SELF_LAYER : 0); myRigInTask = inTask; }
+            // you see your body, arms and hands (in the task close-ups too: your real arm does the work), never the inside of your head
+            if (myRigInTask != 0) { myRig.SetHeadLayer(SELF_LAYER); myRig.realTools = true; myRigInTask = 0; }
+            myRig.root.localPosition = Vector3.zero;   // (a task can step it closer each frame)
             bool seated = seatedBy == me;
             var fwd = Quaternion.Euler(0, seated ? seatBaseShown : p.yaw, 0) * Vector3.forward;
             myBody.position = (seated ? chairPos : p.pos) - (p.ko > 0 ? Vector3.zero : fwd * (seated ? 0.06f : 0.15f));   // body sits a little behind the eyes, like a real neck

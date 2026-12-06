@@ -314,7 +314,11 @@ namespace NightMaintenance
             }
             if (hold != Hold.None && mode == Mode.Stand) HoldPose(P, hold, t);
             bool gripping = grip != 0 && mode == Mode.Stand;
-            if (gripping) { S("sy", 0); S("cuR", 1.15f); if ((grip & 2) != 0) S("cuL", 1.15f); }   // the arms follow the task, not a loop
+            if (gripping)   // the arms follow the task, not a loop: a fist round a handle, or a loose hand pressing things
+            {
+                bool holds = (grip & 8) != 0 || hold == Hold.Mop || hold == Hold.Scrub || hold == Hold.Wash;
+                S("sy", 0); S("cuR", holds ? 1.15f : (grip & 4) != 0 ? 0.7f : 0.4f); if ((grip & 2) != 0) S("cuL", 1.15f);
+            }
             // feet stay flat on the floor
             S("anLz", -(G("thLz") + G("hrz"))); S("anRz", -(G("thRz") + G("hrz")));
             S("anLx", -(G("thLx") + G("knL") + G("hrx"))); S("anRx", -(G("thRx") + G("knR") + G("hrx")));
@@ -325,16 +329,19 @@ namespace NightMaintenance
             ApplyPose(P, bl);
             if (gripping)
             {
-                // lean in if the hands are lower than the shoulders can reach
-                var shR = Bone("shoulder_R");
-                if (shR != null)
+                // lean in towards the hands, then (if they're still out of reach) step closer
+                float reach = ArmLen("R") + 0.05f;
+                float Far() { var sb = Bone("shoulder_R"); if (sb == null) return 0; float d = (gR - sb.position).magnitude; if ((grip & 2) != 0) d = Mathf.Max(d, (gL - Bone("shoulder_L").position).magnitude); return d; }
+                float over = Far() - reach * 0.95f;
+                if (over > 0) { S("sx", G("sx") + Mathf.Clamp(over * 1.6f, 0, 0.65f)); ApplyPose(P, bl); over = Far() - reach * 0.97f; }
+                if (over > 0)
                 {
-                    float drop = shR.position.y - Mathf.Min(gR.y, (grip & 2) != 0 ? gL.y : gR.y);
-                    if (drop > 0.45f) { S("sx", G("sx") + Mathf.Clamp((drop - 0.45f) * 1.4f, 0, 0.7f)); ApplyPose(P, bl); }
+                    var toward = (grip & 2) != 0 ? (gR + gL) * 0.5f - root.position : gR - root.position; toward.y = 0;
+                    if (toward.sqrMagnitude > 1e-4f) root.position += toward.normalized * Mathf.Min(over, 0.45f);
                 }
                 ReachIK("R", gR);
                 if ((grip & 2) != 0) ReachIK("L", gL);
-                GripProps(hold);
+                if (realTools) PropsOff(); else GripProps(hold);   // your own task already shows the real mop / sponge / screwdriver
             }
             else Props(mode == Mode.Stand ? hold : Hold.None, t);
         }
@@ -501,6 +508,13 @@ namespace NightMaintenance
         }
 
         // two-bone IK: the wrist goes to the grip, the elbow bends out and down
+        public bool realTools;   // this rig is your own guard: in a task, its hands hold the task's own tools
+        float ArmLen(string S)
+        {
+            Transform s = Bone("shoulder_" + S), e = Bone("elbow_" + S), w = Bone("wrist_" + S);
+            return s == null || e == null || w == null ? 0.6f : (e.position - s.position).magnitude + (w.position - e.position).magnitude;
+        }
+
         void ReachIK(string S, Vector3 grip)
         {
             Transform s = Bone("shoulder_" + S), e = Bone("elbow_" + S), w = Bone("wrist_" + S);

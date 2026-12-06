@@ -141,7 +141,7 @@ namespace NightMaintenance
             var look = Quaternion.LookRotation(-reach, upHint);
             if (hand != null)
             {
-                hand.gameObject.SetActive(!useTool && ShowHand);
+                hand.gameObject.SetActive(!useTool && ShowHand && !G.MyArmsShown);   // your guard's own arm does it when the body is there
                 hand.SetPositionAndRotation(pos - upHint * 0.01f, look);
             }
             if (tool != null)

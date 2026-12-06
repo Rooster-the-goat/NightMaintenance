@@ -156,12 +156,13 @@ namespace NightMaintenance
                 camTf.position = Vector3.Lerp(camTf.position, eye3, k3);
                 camTf.rotation = Quaternion.Slerp(camTf.rotation, Quaternion.LookRotation(m3.Focus - eye3), k3);
                 m3.PoseHand(inp.hitPos, inp.down, m3.WantsTool, camTf.position);
-                // your guard's body stands just behind where your hands are, facing the way you look, so the arms reach it
+                // your guard's body stands under your eyes, facing the way you look (behind the camera if it's low, so the chest
+                // never fills the view); the arms reach out to the hands (NMGuard leans in or steps closer if it's far)
                 var fw = m3.Focus - camTf.position; fw.y = 0; fw = fw.sqrMagnitude > 1e-4f ? fw.normalized : Vector3.forward;
-                var mid = m3.gripTwo ? (m3.gripR + m3.gripL) * 0.5f : m3.gripR;
+                var camH = new Vector3(camTf.position.x, p.pos.y, camTf.position.z);
                 p.grip = (byte)(1 | (m3.gripTwo ? 2 : 0) | (inp.down ? 4 : 0) | (m3.gripTool ? 8 : 0));
                 p.gripR = m3.gripR; p.gripL = m3.gripL; p.gripAim = m3.gripAim;
-                p.gripBody = new Vector3(mid.x, p.pos.y, mid.z) - fw * (m3.gripTwo ? 0.3f : 0.42f); p.gripYaw = Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg;
+                p.gripBody = camH - fw * (camTf.position.y - p.pos.y > 1.75f ? 0.12f : 0.3f); p.gripYaw = Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg;
                 flashlight.enabled = false;
                 return true;
             }
