@@ -178,7 +178,7 @@ namespace NightMaintenance
             {
                 Fill(new Rect(0, h - 74, w, 50), new Color(0, 0, 0, 0.55f));
                 GUI.Label(new Rect(0, h - 72, w, 22), "Q west door  ·  R east door  ·  W blind  ·  V vent door  ·  T turn " + (turnedRound ? "back to the desk" : "to the window") + "  ·  SPACE stand up  ·  TAB map", small.Center());
-                GUI.Label(new Rect(0, h - 50, w, 22), "TV:  scroll to lean in  ·  C or click it for full screen  ·  click a desk button to change camera", small.Center());
+                GUI.Label(new Rect(0, h - 50, w, 22), "Scroll: lean in on the TV or the vent radar  ·  C or click the TV for full screen  ·  click a desk button to change camera", small.Center());
             }
             if (InMinigame) DrawMinigame();
             else

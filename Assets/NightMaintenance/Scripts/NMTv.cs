@@ -138,23 +138,38 @@ namespace NightMaintenance
             }
         }
 
-        // (local, seated) the scroll wheel leans you in on the TV, so you can watch it without going full screen
-        float tvFocus, tvFocusTo;
+        // (local, seated) the scroll wheel leans you in on whichever screen you're looking at: the TV, or the vent radar
+        // on the right-hand side monitor (NMVents.cs) - so you can read it without going full screen
+        float tvFocus, tvFocusTo; bool focusRadar;
         void TvFocusPose()
         {
             float sc = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0;
             if (tvScreen == null || turnedRound || menuOpen) tvFocusTo = 0;
-            else if (sc > 0.01f) tvFocusTo = Mathf.Min(1f, tvFocusTo + .34f);
+            else if (sc > 0.01f)
+            {
+                if (tvFocusTo <= 0.001f && tvFocus <= 0.05f)   // starting to lean in: on the screen you're facing
+                {
+                    bool radarUp = radarRoot != null && radarRoot.gameObject.activeInHierarchy;
+                    focusRadar = radarUp && Vector3.Angle(camTf.forward, rC - camTf.position) < Vector3.Angle(camTf.forward, tvScreen.transform.position - camTf.position);
+                }
+                tvFocusTo = Mathf.Min(1f, tvFocusTo + .34f);
+            }
             else if (sc < -0.01f) tvFocusTo = Mathf.Max(0f, tvFocusTo - .34f);
+            if (focusRadar && (radarRoot == null || !radarRoot.gameObject.activeInHierarchy)) tvFocusTo = 0;
             tvFocus = Mathf.MoveTowards(tvFocus, tvFocusTo, Time.deltaTime * 2.5f);
             if (tvFocus <= 0.001f || tvScreen == null) return;
-            var scr = tvScreen.transform.position;
-            var toChair = camTf.position - scr; toChair.y = 0;
-            var eye = scr + toChair.normalized * .62f;   // about arm's length from the picture, square on
+            Vector3 scr, eye;
+            if (focusRadar) { scr = rC; eye = rC + rN * .5f; }   // square on to the radar, close enough to read the room names
+            else
+            {
+                scr = tvScreen.transform.position;
+                var toChair = camTf.position - scr; toChair.y = 0;
+                eye = scr + toChair.normalized * .62f;   // about arm's length from the picture, square on
+            }
             float k = Mathf.SmoothStep(0, 1, tvFocus);
             camTf.position = Vector3.Lerp(camTf.position, eye, k);
             camTf.rotation = Quaternion.Slerp(camTf.rotation, Quaternion.LookRotation(scr - eye), k);
-            cam.fieldOfView = Mathf.Lerp(72f, 50f, k);
+            cam.fieldOfView = Mathf.Lerp(72f, focusRadar ? 46f : 50f, k);
         }
 
         void TvPick(PlayerState p, int c) { p.cTool++; p.toolKind = TOOL_TV; p.toolRoom = c; }
