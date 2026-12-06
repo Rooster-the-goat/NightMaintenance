@@ -47,7 +47,7 @@ namespace NightMaintenance
             {
                 var p = players[i];
                 p.ko = 0; p.inv = 0; p.work = -1; p.mgUid = -1; p.SyncApplied();
-                if (p.active) { p.spawnPos = SpawnPoint(k++); p.spawnN++; p.pos = p.spawnPos; }
+                if (p.active) { p.spawnPos = EntrancePoint(k++); p.spawnN++; p.pos = p.spawnPos; }   // in through the front doors
             }
             foreach (var b in bots) { b.st = "home"; b.going = false; b.mv = 0; b.pos = homes[b.def.id].p; b.yaw = homes[b.def.id].yaw; }
             foreach (var j in junkers) { j.st = 0; j.t = float.MaxValue; }

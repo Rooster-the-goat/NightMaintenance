@@ -82,7 +82,7 @@ namespace NightMaintenance
             if (GUI.Button(new Rect(x + 330, y + 68, 130, 38), "JOIN IP")) JoinDirect(ipIn, ParsePort());
             y += 120;
             GUI.Label(new Rect(x, y, 460, 22), "SOLO", label);
-            if (GUI.Button(new Rect(x, y + 24, 300, 38), "CONTINUE · NIGHT " + weekNight)) PlaySolo(weekNight);
+            if (GUI.Button(new Rect(x, y + 24, 300, 38), "CONTINUE · DAY " + weekNight)) PlaySolo(weekNight);
             if (GUI.Button(new Rect(x + 310, y + 24, 150, 38), "NEW WEEK")) { NewWeek(); PlaySolo(1); }
             if (weekDone && GUI.Button(new Rect(x, y + 68, 460, 34), "★ NIGHT 6 · OVERTIME")) PlaySolo(6);
             GUI.enabled = true;
@@ -127,8 +127,8 @@ namespace NightMaintenance
             float by = y + 310;
             if (isHost)
             {
-                if (GUI.Button(new Rect(x + 30, by, 330, 46), "START · NIGHT " + weekNight)) HostStartNight(weekNight);
-                if (GUI.Button(new Rect(x + 370, by, 160, 46), "NEW WEEK")) { NewWeek(); HostStartNight(1); }
+                if (GUI.Button(new Rect(x + 30, by, 330, 46), "START · DAY " + weekNight)) { night = Mathf.Max(0, weekNight - 1); HostStartDay(); }   // the day first, then clock in for the night
+                if (GUI.Button(new Rect(x + 370, by, 160, 46), "NEW WEEK")) { NewWeek(); night = 0; HostStartDay(); }
                 if (weekDone && GUI.Button(new Rect(x + 30, by + 54, 500, 36), "★ NIGHT 6 · OVERTIME")) HostStartNight(6);
             }
             else GUI.Label(new Rect(x + 30, by + 6, 500, 40), HostSilent ? "Waiting for the host to answer..." : "The host starts the night (their week: Night " + weekNight + ")", label.Center());

@@ -126,7 +126,11 @@ namespace NightMaintenance
         {
             isHost = true; online = false; me = 0;
             ResetPlayers();
-            HostStartNight(n);
+            // every week (and every continue) starts with a Day Shift; clocking in at the end of it starts Night n
+            // (Night 6 overtime still goes straight to the night)
+            if (n >= 6) { HostStartNight(n); return; }
+            night = Mathf.Max(0, n - 1);
+            HostStartDay();
         }
 
         void ResetPlayers()

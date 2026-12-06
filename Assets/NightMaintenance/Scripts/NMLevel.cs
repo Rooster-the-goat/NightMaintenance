@@ -569,6 +569,8 @@ namespace NightMaintenance
         }
 
         public Vector3 SpawnPoint(int k) => k < 2 ? V(k == 0 ? 1.9f : -1.9f, 1.45f) + Vector3.up * 0.05f : V(k == 2 ? 1.0f : -1.0f, 2.1f) + Vector3.up * 0.05f;
+        // the Day Shift starts at the main entrance (just inside the glass doors, round the doormat)
+        public Vector3 EntrancePoint(int k) => VR(k % 2 == 0 ? -14.4f : -13.2f, k < 2 ? -0.9f : -1.7f) + Vector3.up * 0.05f;
         public Vector3 WakePoint() => V(-11.4f, -20.6f);
         public Vector3 OfficeDoorPos(bool left) => left ? officeDoorL.Pt : officeDoorR.Pt;
         public Vector3 WindowPos => officeWindow.Pt;
