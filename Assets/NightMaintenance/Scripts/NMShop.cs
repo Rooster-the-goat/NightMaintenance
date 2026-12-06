@@ -523,6 +523,35 @@ namespace NightMaintenance
         readonly GuardRig[] rigs = new GuardRig[MAXP];
         readonly int[] rigGender = { -1, -1, -1, -1 };
 
+        // ---- your own body: the same guard, on a layer your own camera skips (so it never blocks your view),
+        //      but the Scene view, the CCTV, the office TV and the other guards' body cams all see it ----
+        public const int SELF_LAYER = 31;
+        GuardRig myRig; int myRigGender = -1; Transform myBody;
+
+        void PoseSelf(bool working, float dt)
+        {
+            var p = players[me];
+            if (cam != null) cam.cullingMask &= ~(1 << SELF_LAYER);
+            var model = GuardModel(myLook.gender);
+            bool show = working && model != null && !p.hidden;
+            if (myBody == null) { myBody = new GameObject("Me (guard model)").transform; myBody.SetParent(transform, false); }
+            myBody.gameObject.SetActive(show);
+            if (!show) return;
+            if (myRig == null || myRigGender != myLook.gender)
+            {
+                if (myRig != null) myRig.Destroy();
+                myRig = GuardRig.Make(model, myLook.gender == 1, myBody, "Guard model");
+                myRigGender = myLook.gender;
+                if (myRig == null) return;
+                foreach (var t in myRig.root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = SELF_LAYER;
+            }
+            bool seated = seatedBy == me;
+            myBody.position = seated ? chairPos : p.pos;
+            myBody.rotation = p.ko > 0 ? Quaternion.Euler(-90f, p.yaw, 0) : Quaternion.Euler(0, seated ? seatBaseShown : p.yaw, 0);
+            myRig.Apply(myLook);
+            myRig.Pose(myBody.position, p.crouch, p.run, p.flashlight && p.ko <= 0, seated ? GuardRig.Mode.Sit : p.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt);
+        }
+
         // (from UpdateVisuals, for each shown guard) returns false if there's no guard model (the capsule stays)
         bool PoseGuard(int i, Transform a, PlayerState o, float dt)
         {

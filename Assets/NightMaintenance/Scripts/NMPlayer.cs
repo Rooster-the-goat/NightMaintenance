@@ -413,6 +413,7 @@ namespace NightMaintenance
                 else if (!l.enabled && Random.value < dt * 2f) l.enabled = true;
             }
 
+            PoseSelf(working, dt);   // your own guard model (NMShop.cs)
             // the other guards
             for (int i = 0; i < avatars.Count && i < MAXP; i++)
             {
