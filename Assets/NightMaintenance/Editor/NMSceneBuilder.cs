@@ -66,6 +66,7 @@ namespace NightMaintenance.EditorTools
             }
             var ids = new List<string>();
             foreach (var d in NMGame.BOT_DEFS) ids.Add(d.id);
+            foreach (var v in NMGame.VENT_DEFS) ids.Add(v.id);   // the vent crawlers (NMVents.cs)
             if (c.EnsureIds(ids)) EditorUtility.SetDirty(c);
             // once: your props were placed for the old building, so move each one with the room it was in
             if (c.propsLayout < 1)

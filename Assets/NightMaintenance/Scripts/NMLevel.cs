@@ -497,6 +497,7 @@ namespace NightMaintenance
             chairPos = V(0, 1.38f);
             ParseJobSpots();
             ParseFaultSpots();   // NMFaults.cs
+            ParseVents();        // the duct network (NMVents.cs)
             PlaceDecor();   // after the spots, so decor keeps clear of them
             // patrol points: each room's centre and four inset corners, where an animatronic fits
             foreach (var r in rooms)

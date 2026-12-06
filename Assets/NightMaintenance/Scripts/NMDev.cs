@@ -20,7 +20,7 @@ namespace NightMaintenance
 #endif
         }
 
-        Vector2 devScroll; const float DEV_H = 670f;
+        Vector2 devScroll; const float DEV_H = 710f;
         void DrawDev(float w, float h)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -75,6 +75,8 @@ namespace NightMaintenance
             if (GUI.Button(new Rect(x, y, 84, bh), "W cams")) DevFault(F_CAMS_W);
             if (GUI.Button(new Rect(x + 88, y, 84, bh), "E cams")) DevFault(F_CAMS_E);
             if (GUI.Button(new Rect(x + 176, y, 84, bh), "Lights")) DevFault(F_LIGHTS);
+            y += bh + 4;
+            if (GUI.Button(new Rect(x, y, 260, bh), "Vent crawler → office duct")) DevVentCrawler();
             y += bh + 4;
             if (GUI.Button(new Rect(x, y, 128, bh), "Fix all faults")) DevFixFaults();
             if (GUI.Button(new Rect(x + 132, y, 128, bh), "+2 spare fuses")) fusesNow = (byte)Mathf.Min(255, fusesNow + 2);

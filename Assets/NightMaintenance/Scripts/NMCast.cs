@@ -82,6 +82,10 @@ namespace NightMaintenance
         [Tooltip("Played when you buy something at the shop computer.")] public AudioClip shopBuy;
         [Tooltip("Played at the time clock when someone clocks in.")] public AudioClip clockIn;
 
+        [Header("The vents (NMVents.cs). The two crawlers' names, models and crawling sounds are in Animatronics: slink, skitter")]
+        [Tooltip("The vent radar's beep on each sweep while a crawler is out.")] public AudioClip ventBeep;
+        [Tooltip("The office vent door sliding.")] public AudioClip ventDoor;
+
         [Header("The office dog (NMDog.cs). Empty = a stand-in dog made of simple shapes")]
         [Tooltip("Your dog model (faces +Z, feet at 0). It's shown as it is: the wardrobe's coat and collar colours only tint the stand-in.")] public GameObject dogModel;
         [Tooltip("When it first spots an animatronic at a door or the window.")] public AudioClip dogBark;

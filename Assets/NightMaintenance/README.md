@@ -198,3 +198,10 @@ The host sends the world state about 15 times a second. Everyone else sends inpu
 - E by it: pet it, 20 s of calm (footstep noise x0.6). Dog treats (shop supply, $30): each guard can give one treat a night, 40 s of calm + the extra warning.
 - Wardrobe: name, coat and collar (colours 1-2 free, the rest 10 tickets each). The host keeps it (PlayerPrefs "nm_dog") and everyone sees it.
 - Cast: `dogModel` (optional, else a stand-in), `dogBark`, `dogGrowl`, `dogPant`.
+
+## The vents (NMVents.cs)
+- A duct network in the ceilings: grates in the kitchen, dining area, main stage, parts & service, party room, record arcade and generator room feed a trunk over the main hall; one duct runs from it through the void between the west and east halls to the vent high on the office's front wall.
+- Two vent crawlers (ids `slink` from night 3, `skitter` from night 5; set their names/models/crawling sounds in Cast > Animatronics after Rebuild Scene adds the slots). They crawl junction to junction, sometimes towards the office; you hear them in the ceiling. At the office vent their eyes glow behind the grate, then they come through and grab everyone in the office.
+- Defences: the VENT DOOR (V in the chair, drains power like a door, fails at power-out) and SEALING the vent (stand under it in the office, hold E for 3 s: sealed for 75 s, no power; crawlers turn back).
+- The seated guard gets the VENT RADAR (bottom right): the duct map, the office vent's state, and a hazard blip per crawler, refreshed each 1.6 s sweep with a beep (Cast: `ventBeep`, `ventDoor`).
+- The dog growls at the vent when a crawler is there. Dev menu: "Vent crawler → office duct".

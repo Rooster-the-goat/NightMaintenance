@@ -54,10 +54,11 @@ namespace NightMaintenance
         // hands on a hands-on task (so everyone sees the guard's arms line up with it): grip bits 1 on, 2 both hands, 4 pressing,
         // 8 screwdriver; the right/left hand targets, what the tool points at, and where the body stands (world) and faces
         // the office dog (NMDog.cs): petting it (and whether it got a treat), and changing its look from the wardrobe
+        public int cVentDoor, aVentDoor, cSeal, aSeal;   // the vent door (seated) and sealing the office vent (NMVents.cs)
         public int cPet, aPet, cDog, aDog; public bool petTreat; public byte dogCoat, dogCollar; public string dogName = "";
         public byte grip; public Vector3 gripR, gripL, gripAim, gripBody; public float gripYaw;
         public int cShop, aShop, cVote, aVote, cClock, aClock, cFuse, aFuse; public byte shopItem, shopKind; public bool voteYes;
-        public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; aFuse = cFuse; aPet = cPet; aDog = cDog; }
+        public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; aFuse = cFuse; aPet = cPet; aDog = cDog; aVentDoor = cVentDoor; aSeal = cSeal; }
     }
 
     public class Ping { public Vector3 pos; public int slot; public float t; }
@@ -194,6 +195,7 @@ namespace NightMaintenance
             }
             ShopNightStarts();   // tonight's supplies, everyone clocked out (NMShop.cs)
             FaultsNightStart();  // (NMFaults.cs)
+            VentsNightStart();   // the vent crawlers (NMVents.cs)
             GenJobs();
             StartBots();
             StartJunkers();

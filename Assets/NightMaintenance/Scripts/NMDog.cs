@@ -132,10 +132,11 @@ namespace NightMaintenance
                         if ((b.pos - OfficeDoorPos(false)).magnitude < 7f) { side = 'R'; break; }
                     }
                 }
+            if (side == '\0' && phase == Phase.Night) foreach (var c in crawlers) if (c.woke && c.ai > 0 && c.st == 2) { side = 'V'; break; }   // a crawler at the office vent
             if (side != '\0')
             {
                 dogMode = 2; dogSide = side;
-                var at = side == 'W' ? WindowPos : OfficeDoorPos(side == 'L'); var d = at - dogPos; d.y = 0;
+                var at = side == 'V' && vents.Count > 0 ? vents[VENT_OFFICE].p : side == 'W' ? WindowPos : OfficeDoorPos(side == 'L'); var d = at - dogPos; d.y = 0;
                 if (d.sqrMagnitude > 0.01f) dogYaw = Mathf.MoveTowardsAngle(dogYaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 360f * dt);
             }
             else if (dogMode == 2) dogMode = 0;

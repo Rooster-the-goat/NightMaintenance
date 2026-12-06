@@ -28,9 +28,9 @@ namespace NightMaintenance
             if (power > 0)
             {
                 // a junker at the generator doubles the whole drain (capped at x2)
-                power -= dt * harder * N.drain * DrainMul * PowerSaveMul * FaultDrainMul * (0.09f + ((doorL ? 0.3f : 0) + (doorR ? 0.3f : 0) + (blind ? BLIND_DRAIN : 0)) * DoorDrainMul + (cams ? 0.15f : 0));
+                power -= dt * harder * N.drain * DrainMul * PowerSaveMul * FaultDrainMul * (0.09f + ((doorL ? 0.3f : 0) + (doorR ? 0.3f : 0) + (blind ? BLIND_DRAIN : 0) + (ventDoor ? 0.25f : 0)) * DoorDrainMul + (cams ? 0.15f : 0));
                 if (power <= 0 && Supplied(0)) { supplyNow &= unchecked((byte)~1); power = 20f; Announce("The spare battery kicks in · 20% power"); }
-                else if (power <= 0) { power = 0; doorL = doorR = blind = false; Announce("The power is out!"); }
+                else if (power <= 0) { power = 0; doorL = doorR = blind = ventDoor = false; Announce("The power is out!"); }
             }
             FaultsStep(dt); FaultEffects();   // things break (NMFaults.cs)
             lureCD = Mathf.Max(0, lureCD - dt); flickCD = Mathf.Max(0, flickCD - dt); flickT = Mathf.Max(0, flickT - dt); flashCD = Mathf.Max(0, flashCD - dt);
@@ -51,7 +51,7 @@ namespace NightMaintenance
 
             JobsStep(dt);
             StationsHost();
-            if (!devNoBots) { BotsUpdate(dt); JunkersUpdate(dt); }   // dev menu god mode
+            if (!devNoBots) { BotsUpdate(dt); JunkersUpdate(dt); VentsUpdate(dt); }   // dev menu god mode
             if (result != 0) return;
 
             // everyone down at once = the night is over
@@ -98,6 +98,7 @@ namespace NightMaintenance
             if (p.cFuse != p.aFuse) { p.aFuse = p.cFuse; if (p.ko <= 0) HostFuse(i, p.actJob); }   // a spare fuse (NMFaults.cs)
             HostShopActions(i);   // the time clock, the shop computer, votes (NMShop.cs)
             HostDogActions(i);    // petting the dog, its look (NMDog.cs)
+            HostVentActions(i);   // the vent door, sealing the vent (NMVents.cs)
         }
 
         bool CanUseDoor(int i, bool left)
@@ -138,6 +139,7 @@ namespace NightMaintenance
             WriteDay(w);
             WriteShop(w);
             WriteDog(w);
+            WriteVents(w);
             w.Write(eventN); w.Write(lastEvent ?? "");
             for (int i = 0; i < MAXP; i++)
             {
@@ -176,6 +178,7 @@ namespace NightMaintenance
             ReadDay(r);
             ReadShop(r);
             ReadDog(r);
+            ReadVents(r);
             int en = r.ReadInt32(); string ev = r.ReadString();
             for (int i = 0; i < MAXP; i++)
             {
@@ -250,6 +253,7 @@ namespace NightMaintenance
             w.Write(p.mgUid); w.Write(p.mgKind); w.Write(p.mgProg); w.Write(p.mgStatus ?? "");
             w.Write(p.cMgDone); w.Write(p.mgDoneUid); w.Write(p.mgScore); w.Write(p.cMistake);
             w.Write(myLook.Pack()); w.Write(p.cShop); w.Write(p.shopKind); w.Write(p.shopItem); w.Write(p.cVote); w.Write(p.voteYes); w.Write(p.cClock); w.Write(p.cFuse);
+            w.Write(p.cVentDoor); w.Write(p.cSeal);
             w.Write(p.cPet); w.Write(p.petTreat); w.Write(p.cDog); w.Write(p.dogCoat); w.Write(p.dogCollar); w.Write(p.dogName ?? "");
             w.Write(p.grip); if (p.grip != 0) { WV(w, p.gripR); WV(w, p.gripL); WV(w, p.gripAim); WV(w, p.gripBody); w.Write(p.gripYaw); }
             w.Flush();
@@ -274,6 +278,7 @@ namespace NightMaintenance
             p.cMgDone = r.ReadInt32(); p.mgDoneUid = r.ReadInt32(); p.mgScore = r.ReadByte(); p.cMistake = r.ReadInt32();
             var lk = r.ReadBytes(GuardLook.PACKED); if (ReferenceEquals(p.look, myLook)) p.look = new GuardLook(); p.look.Unpack(lk);
             p.cShop = r.ReadInt32(); p.shopKind = r.ReadByte(); p.shopItem = r.ReadByte(); p.cVote = r.ReadInt32(); p.voteYes = r.ReadBoolean(); p.cClock = r.ReadInt32(); p.cFuse = r.ReadInt32();
+            p.cVentDoor = r.ReadInt32(); p.cSeal = r.ReadInt32();
             p.cPet = r.ReadInt32(); p.petTreat = r.ReadBoolean(); p.cDog = r.ReadInt32(); p.dogCoat = r.ReadByte(); p.dogCollar = r.ReadByte(); p.dogName = r.ReadString();
             p.grip = r.ReadByte(); if (p.grip != 0) { p.gripR = RV(r); p.gripL = RV(r); p.gripAim = RV(r); p.gripBody = RV(r); p.gripYaw = r.ReadSingle(); }
             // only take their position once they've caught up with the last move the host gave them

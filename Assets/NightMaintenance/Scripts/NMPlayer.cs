@@ -157,6 +157,7 @@ namespace NightMaintenance
                 if (Pressed(Key.Q)) p.cDoorL++;
                 if (Pressed(Key.R)) p.cDoorR++;
                 if (Pressed(Key.W)) p.cBlind++;
+                if (Pressed(Key.V)) p.cVentDoor++;   // the vent door (NMVents.cs)
                 if (Pressed(Key.T) && !p.camsOpen) { turnedRound = !turnedRound; seatBase = turnedRound ? 180f : 0f; seatYaw = 0; }
                 if (Pressed(Key.C)) { if (p.camsOpen) p.camsOpen = false; else if (power > 0) TvFullScreen(p); }   // full screen on the TV's camera
                 if (power <= 0) p.camsOpen = false;
@@ -258,6 +259,7 @@ namespace NightMaintenance
             var pos = p.pos;
             if (ShopInteract(p)) return;   // the shop computer and the time clock (Day Shift, NMShop.cs)
             if (DogInteract(p)) return;    // pet the office dog (NMDog.cs)
+            if (VentInteract(p)) return;   // seal the office vent (NMVents.cs)
             if (seatedBy < 0 && (chairPos - pos).magnitude < 1.6f)
             {
                 prompt = "E · sit in the guard chair";
@@ -446,7 +448,8 @@ namespace NightMaintenance
             PoseSelf(working, dt);
             FirstPersonHands(working, dt);
             FixWorldText(dt);
-            DogVisuals(dt);   // the office dog (NMDog.cs)   // 3D labels stop showing through walls (NMText3D.cs)   // your own view's floating hands (NMFirstPerson.cs)   // your own guard model (NMShop.cs)
+            DogVisuals(dt);   // the office dog (NMDog.cs)
+            VentVisuals(dt);  // the vent door, the seal, the crawlers (NMVents.cs)   // 3D labels stop showing through walls (NMText3D.cs)   // your own view's floating hands (NMFirstPerson.cs)   // your own guard model (NMShop.cs)
             // the other guards
             for (int i = 0; i < avatars.Count && i < MAXP; i++)
             {
