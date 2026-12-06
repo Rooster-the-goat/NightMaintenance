@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 579452a7655052d4b85e1c865572d2b1, type: 3}
+  m_Name: NMCast
+  m_EditorClassIdentifier: 
+  characters:
+  - id: mopsy
+    displayName: 
+    model: {fileID: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelRotation: {x: 0, y: 0, z: 0}
+    modelScale: 1
+    tell: {fileID: 0}
+    tellVolume: 0.8
+    footsteps: {fileID: 0}
+    footstepVolume: 0.6
+  - id: thump
+    displayName: 
+    model: {fileID: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelRotation: {x: 0, y: 0, z: 0}
+    modelScale: 1
+    tell: {fileID: 0}
+    tellVolume: 0.8
+    footsteps: {fileID: 0}
+    footstepVolume: 0.6
+  - id: crank
+    displayName: 
+    model: {fileID: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelRotation: {x: 0, y: 0, z: 0}
+    modelScale: 1
+    tell: {fileID: 0}
+    tellVolume: 0.8
+    footsteps: {fileID: 0}
+    footstepVolume: 0.6
+  - id: drip
+    displayName: 
+    model: {fileID: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelRotation: {x: 0, y: 0, z: 0}
+    modelScale: 1
+    tell: {fileID: 0}
+    tellVolume: 0.8
+    footsteps: {fileID: 0}
+    footstepVolume: 0.6
+  - id: rattle
+    displayName: 
+    model: {fileID: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelRotation: {x: 0, y: 0, z: 0}
+    modelScale: 1
+    tell: {fileID: 0}
+    tellVolume: 0.8
+    footsteps: {fileID: 0}
+    footstepVolume: 0.6
+  - id: honk
+    displayName: 
+    model: {fileID: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelRotation: {x: 0, y: 0, z: 0}
+    modelScale: 1
+    tell: {fileID: 0}
+    tellVolume: 0.8
+    footsteps: {fileID: 0}
+    footstepVolume: 0.6
+  - id: hum
+    displayName: 
+    model: {fileID: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelRotation: {x: 0, y: 0, z: 0}
+    modelScale: 1
+    tell: {fileID: 0}
+    tellVolume: 0.8
+    footsteps: {fileID: 0}
+    footstepVolume: 0.6
+  - id: slink
+    displayName: 
+    model: {fileID: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelRotation: {x: 0, y: 0, z: 0}
+    modelScale: 1
+    tell: {fileID: 0}
+    tellVolume: 0.8
+    footsteps: {fileID: 0}
+    footstepVolume: 0.6
+  - id: skitter
+    displayName: 
+    model: {fileID: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelRotation: {x: 0, y: 0, z: 0}
+    modelScale: 1
+    tell: {fileID: 0}
+    tellVolume: 0.8
+    footsteps: {fileID: 0}
+    footstepVolume: 0.6
+  junkerName: Junker
+  junkerVariants: []
+  junkerScale: 1
+  junkerTell: {fileID: 0}
+  generatorHum: {fileID: 0}
+  generatorSputter: {fileID: 0}
+  cameraFlash: {fileID: 0}
+  blindMove: {fileID: 0}
+  doorMove: {fileID: 0}
+  bang: {fileID: 0}
+  handModel: {fileID: 0}
+  screwdriverModel: {fileID: 0}
+  mopModel: {fileID: 0}
+  taskClick: {fileID: 0}
+  taskZap: {fileID: 0}
+  taskDone: {fileID: 0}
+  prodModel: {fileID: 0}
+  flashBurstModel: {fileID: 0}
+  extinguisherModel: {fileID: 0}
+  wetSignModel: {fileID: 0}
+  plateModel: {fileID: 0}
+  lanternModel: {fileID: 0}
+  floodRemoteModel: {fileID: 0}
+  guardMale: {fileID: 6254108245348080307, guid: ccfa1763f3158a94094d1b985127f79e, type: 3}
+  guardFemale: {fileID: 6254108245348080307, guid: 5e4447f67ee7df84691c27a1b57c46cf, type: 3}
+  guardCapBadge: {fileID: 2800000, guid: cb8f332e36bcfe44b86ef5cf81c8a37b, type: 3}
+  guardNameTab: {fileID: 2800000, guid: 576cde784747b0e44b25522fad30cc29, type: 3}
+  guardShieldPatch: {fileID: 2800000, guid: accc5fd7041d7fc46835de77bfd65499, type: 3}
+  guardFlag: {fileID: 2800000, guid: efa3c262236283a4ebc0dc141fc6e99b, type: 3}
+  guardIdCard: {fileID: 2800000, guid: 763171758aad1344fb92f4575ab04d0e, type: 3}
+  guardBackText: {fileID: 2800000, guid: edfe112d1b056e64d8906d42fb2da5f7, type: 3}
+  shopBuy: {fileID: 0}
+  clockIn: {fileID: 0}
+  ventBeep: {fileID: 0}
+  ventDoor: {fileID: 0}
+  dogModel: {fileID: 0}
+  dogBark: {fileID: 0}
+  dogGrowl: {fileID: 0}
+  dogPant: {fileID: 0}
+  props: []
+  propsLayout: 1
