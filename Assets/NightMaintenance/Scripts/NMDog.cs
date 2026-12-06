@@ -171,7 +171,7 @@ namespace NightMaintenance
             if (dogBed == null)
             {
                 dogBed = new GameObject("Dog bed").transform; dogBed.SetParent(transform, false);
-                var cushion = new Color(0.55f, 0.18f, 0.2f), rim = new Color(0.42f, 0.12f, 0.14f);
+                Color cushion = new Color(0.55f, 0.18f, 0.2f), rim = new Color(0.42f, 0.12f, 0.14f);
                 DogPart(PrimitiveType.Cylinder, dogBed, new Vector3(0, 0.04f, 0), new Vector3(0.78f, 0.04f, 0.62f), cushion, "Cushion");
                 for (int k = 0; k < 10; k++)   // a soft raised rim, open at the front
                 {
