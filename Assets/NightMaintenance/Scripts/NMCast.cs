@@ -82,6 +82,12 @@ namespace NightMaintenance
         [Tooltip("Played when you buy something at the shop computer.")] public AudioClip shopBuy;
         [Tooltip("Played at the time clock when someone clocks in.")] public AudioClip clockIn;
 
+        [Header("The office dog (NMDog.cs). Empty = a stand-in dog made of simple shapes")]
+        [Tooltip("Your dog model (faces +Z, feet at 0). It's shown as it is: the wardrobe's coat and collar colours only tint the stand-in.")] public GameObject dogModel;
+        [Tooltip("When it first spots an animatronic at a door or the window.")] public AudioClip dogBark;
+        [Tooltip("Low growls while one is still there.")] public AudioClip dogGrowl;
+        [Tooltip("Happy panting when it's petted.")] public AudioClip dogPant;
+
         [Header("Props placed when the game starts")]
 
         public List<Prop> props = new List<Prop>();

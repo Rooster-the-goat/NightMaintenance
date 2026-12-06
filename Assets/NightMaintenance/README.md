@@ -190,3 +190,11 @@ The host sends the world state about 15 times a second. Everyone else sends inpu
 - `NMFirstPerson.cs` draws floating hands on layer 30 (only your camera): holding a carried item either side, holding a stand-in torch when the flashlight is on, and on the task's exact grip points in hands-on tasks (both hands on the mop handle, one on the sponge/screwdriver/what you point at). Idle and walking with nothing in hand: no hands. Uses `NMCast.handModel` if set (right hand, left mirrored), else stand-in gloves. The task's own floating glove hides so there's only one pair.
 - Camera faults are fixed ON the office's side monitor, from the chair: look at that monitor and press E (SPACE stands up while a camera fault is showing). You can also walk up to it. `MgCamLink` (MgKind.CamLink) turns the monitor's screen into the task: reboot the four NO SIGNAL tiles (don't click one mid-reboot), then keep the slider in the drifting green band until the signal fills. Door/fan/light faults keep the wiring panel, 10 cm off the wall.
 - Your own view also gets a second copy of your guard on layer 29 (only your camera): head and arms shrunk to nothing, so you see your body and legs when you look down, and the floating hands do the arm work. Hidden in task close-ups.
+
+## The office dog (NMDog.cs)
+- A shared pet in the office. At the start of each night it trots from behind the chair to a free corner (away from the guards) and curls up.
+- It barks, then growls, facing a door or the window when an animatronic is right outside. After a treat it also warns when one is within 7 m of a door.
+- Licks a knocked-out guard in the office awake faster.
+- E by it: pet it, 20 s of calm (footstep noise x0.6). Dog treats (shop supply, $30): each guard can give one treat a night, 40 s of calm + the extra warning.
+- Wardrobe: name, coat and collar (colours 1-2 free, the rest 10 tickets each). The host keeps it (PlayerPrefs "nm_dog") and everyone sees it.
+- Cast: `dogModel` (optional, else a stand-in), `dogBark`, `dogGrowl`, `dogPant`.

@@ -53,9 +53,11 @@ namespace NightMaintenance
         public int tix; public bool clocked;
         // hands on a hands-on task (so everyone sees the guard's arms line up with it): grip bits 1 on, 2 both hands, 4 pressing,
         // 8 screwdriver; the right/left hand targets, what the tool points at, and where the body stands (world) and faces
+        // the office dog (NMDog.cs): petting it (and whether it got a treat), and changing its look from the wardrobe
+        public int cPet, aPet, cDog, aDog; public bool petTreat; public byte dogCoat, dogCollar; public string dogName = "";
         public byte grip; public Vector3 gripR, gripL, gripAim, gripBody; public float gripYaw;
         public int cShop, aShop, cVote, aVote, cClock, aClock, cFuse, aFuse; public byte shopItem, shopKind; public bool voteYes;
-        public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; aFuse = cFuse; }
+        public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; aFuse = cFuse; aPet = cPet; aDog = cDog; }
     }
 
     public class Ping { public Vector3 pos; public int slot; public float t; }
@@ -96,6 +98,7 @@ namespace NightMaintenance
             LoadWallet();
             LoadUpgrades();
             LoadMine();
+            LoadDog();
             ApplyAtmosphere();
             ParseMap();
             if (levelRoot == null || cam == null || sceneVersion != SCENE_VERSION)
@@ -142,6 +145,7 @@ namespace NightMaintenance
 
             if (isHost && phase == Phase.Night && !paused && result == 0) SimStep(dt);
             if (isHost && phase == Phase.Day && !paused) DayStep(dt);
+            if (isHost) DogStep(dt);   // the office dog (NMDog.cs)
             BankTickets();
             for (int i = pings.Count - 1; i >= 0; i--) { pings[i].t -= dt; if (pings[i].t <= 0) pings.RemoveAt(i); }
             NetTick(dt);

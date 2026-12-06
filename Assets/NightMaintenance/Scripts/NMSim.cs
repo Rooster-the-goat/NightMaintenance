@@ -97,6 +97,7 @@ namespace NightMaintenance
             }
             if (p.cFuse != p.aFuse) { p.aFuse = p.cFuse; if (p.ko <= 0) HostFuse(i, p.actJob); }   // a spare fuse (NMFaults.cs)
             HostShopActions(i);   // the time clock, the shop computer, votes (NMShop.cs)
+            HostDogActions(i);    // petting the dog, its look (NMDog.cs)
         }
 
         bool CanUseDoor(int i, bool left)
@@ -136,6 +137,7 @@ namespace NightMaintenance
             w.Write((byte)weekNight); w.Write(weekDone);
             WriteDay(w);
             WriteShop(w);
+            WriteDog(w);
             w.Write(eventN); w.Write(lastEvent ?? "");
             for (int i = 0; i < MAXP; i++)
             {
@@ -173,6 +175,7 @@ namespace NightMaintenance
             weekNight = r.ReadByte(); weekDone = r.ReadBoolean();
             ReadDay(r);
             ReadShop(r);
+            ReadDog(r);
             int en = r.ReadInt32(); string ev = r.ReadString();
             for (int i = 0; i < MAXP; i++)
             {
@@ -247,6 +250,7 @@ namespace NightMaintenance
             w.Write(p.mgUid); w.Write(p.mgKind); w.Write(p.mgProg); w.Write(p.mgStatus ?? "");
             w.Write(p.cMgDone); w.Write(p.mgDoneUid); w.Write(p.mgScore); w.Write(p.cMistake);
             w.Write(myLook.Pack()); w.Write(p.cShop); w.Write(p.shopKind); w.Write(p.shopItem); w.Write(p.cVote); w.Write(p.voteYes); w.Write(p.cClock); w.Write(p.cFuse);
+            w.Write(p.cPet); w.Write(p.petTreat); w.Write(p.cDog); w.Write(p.dogCoat); w.Write(p.dogCollar); w.Write(p.dogName ?? "");
             w.Write(p.grip); if (p.grip != 0) { WV(w, p.gripR); WV(w, p.gripL); WV(w, p.gripAim); WV(w, p.gripBody); w.Write(p.gripYaw); }
             w.Flush();
             return ms.ToArray();
@@ -270,6 +274,7 @@ namespace NightMaintenance
             p.cMgDone = r.ReadInt32(); p.mgDoneUid = r.ReadInt32(); p.mgScore = r.ReadByte(); p.cMistake = r.ReadInt32();
             var lk = r.ReadBytes(GuardLook.PACKED); if (ReferenceEquals(p.look, myLook)) p.look = new GuardLook(); p.look.Unpack(lk);
             p.cShop = r.ReadInt32(); p.shopKind = r.ReadByte(); p.shopItem = r.ReadByte(); p.cVote = r.ReadInt32(); p.voteYes = r.ReadBoolean(); p.cClock = r.ReadInt32(); p.cFuse = r.ReadInt32();
+            p.cPet = r.ReadInt32(); p.petTreat = r.ReadBoolean(); p.cDog = r.ReadInt32(); p.dogCoat = r.ReadByte(); p.dogCollar = r.ReadByte(); p.dogName = r.ReadString();
             p.grip = r.ReadByte(); if (p.grip != 0) { p.gripR = RV(r); p.gripL = RV(r); p.gripAim = RV(r); p.gripBody = RV(r); p.gripYaw = r.ReadSingle(); }
             // only take their position once they've caught up with the last move the host gave them
             if (sn == p.spawnN || fresh) p.pos = pos;

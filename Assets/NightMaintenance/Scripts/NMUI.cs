@@ -185,7 +185,7 @@ namespace NightMaintenance
             {
                 if (prompt.Length > 0) GUI.Label(new Rect(0, h * 0.62f, w, 30), prompt, big);
                 if (p.hidden == false && !(seated && p.camsOpen)) GUI.Label(new Rect(w / 2 - 6, h / 2 - 14, 12, 26), "·", big);
-                if (!(seated && p.camsOpen)) { DrawNameTags(); DrawPings(); DrawJobMarkers(); }
+                if (!(seated && p.camsOpen)) { DrawNameTags(); DrawPings(); DrawJobMarkers(); DrawDogHud(w, h); }
                 if (mapOpen) DrawMap(w, h);
             }
 

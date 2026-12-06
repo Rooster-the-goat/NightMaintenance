@@ -31,6 +31,7 @@ namespace NightMaintenance
             new Supply { name = "Energy drinks", desc = "Every guard moves 10% faster.", price = 40 },
             new Supply { name = "Flash bulbs", desc = "The camera flash uses no power.", price = 50 },
             new Supply { name = "Spare fuses", desc = "Two fuses: R at a fault's panel fixes it on the spot.", price = 45 },
+            new Supply { name = "Dog treats", desc = "Each guard can give the office dog a treat: longer calm, and it warns you earlier.", price = 30 },
         };
         public const float VOTE_TIME = 30f;
 
@@ -235,7 +236,7 @@ namespace NightMaintenance
         // ---------------- this guard: using the computer and the clock ----------------
         [System.NonSerialized] public bool shopOpen, wardrobeOpen;
         int shopTab; bool wardrobeAtShop;
-        Vector2 wardScroll;
+        Vector2 wardScroll; string dogNameEdit;
 
         // (from Interact) true if the shop or the clock took the E key
         bool ShopInteract(PlayerState p)
@@ -425,7 +426,7 @@ namespace NightMaintenance
             // the options
             var area = new Rect(pr.xMax + 16, y + 68, x + pw - pr.xMax - 32, ph - 130);
             float rowH = 30, colW = area.width;
-            var view = new Rect(0, 0, colW - 20, 1180);
+            var view = new Rect(0, 0, colW - 20, 1340);
             wardScroll = GUI.BeginScrollView(area, wardScroll, view);
             float ry = 0;
             var L = myLook;
@@ -513,6 +514,22 @@ namespace NightMaintenance
             if (Toggle("Body camera", GuardLook.G_CAM, "g32")) g |= GuardLook.G_CAM;
             if (Toggle("Sunglasses", GuardLook.G_SHADES, "g64")) g |= GuardLook.G_SHADES;
             L.gear = g;
+            ry += 6;
+            Header("THE OFFICE DOG (shared by the team)");
+            GUI.Label(new Rect(0, ry + 4, 130, 22), "Name", small);
+            if (dogNameEdit == null) dogNameEdit = DogName;
+            dogNameEdit = GUI.TextField(new Rect(132, ry, 200, rowH - 4), dogNameEdit, 14);
+            ry += rowH + 2;
+            int coat = Swatches("Coat", DOG_COATS, dogCoat, "colDogCoat");
+            int collar = Swatches("Collar", DOG_COLLARS, dogCollar, "colDogCollar");
+            string nm = CleanDogName(dogNameEdit);
+            if (coat != dogCoat || collar != dogCollar || nm != DogName)
+            {
+                var me_ = players[me];
+                me_.dogCoat = (byte)coat; me_.dogCollar = (byte)collar; me_.dogName = nm; me_.cDog++;
+                if (isHost || phase == Phase.Menu) { dogCoat = (byte)coat; dogCollar = (byte)collar; dogName = nm; if (isHost) SaveDog(); }
+            }
+            ry += 6;
             GUI.EndScrollView();
             if (GUI.changed) SaveMine();
             if (GUI.Button(new Rect(x + pw / 2 - 90, y + ph - 52, 180, 38), "DONE") || Pressed(Key.Escape)) { wardrobeOpen = false; SaveMine(); }

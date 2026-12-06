@@ -114,6 +114,7 @@ namespace NightMaintenance
         {
             var p = players[me];
             prompt = "";
+            DogLocalTimers(dt);
             if (p.spawnN != seenSpawn) { seenSpawn = p.spawnN; TeleportLocal(p.spawnPos); }
             if (p.ko <= 0 && !menuOpen && MinigameLocal(p, dt)) { mapOpen = false; return; }   // playing a station: it has the mouse and keys
             if (p.ko > 0 && (mg != null || p.mgUid >= 0)) CloseMinigame(true);
@@ -217,7 +218,7 @@ namespace NightMaintenance
             cc.Move(move * dt);
             p.pos = body.position;
             p.yaw = lookYaw;
-            p.noise = !moving ? 0 : p.run ? 10f : p.crouch ? 0 : 3.2f;
+            p.noise = (!moving ? 0 : p.run ? 10f : p.crouch ? 0 : 3.2f) * NoiseMul;   // calm after petting the dog: quieter (NMDog.cs)
             if (Pressed(Key.F)) { p.flashlight = !p.flashlight; if (p.flashlight) p.mask = false; }
             if (Pressed(Key.V)) { p.mask = !p.mask; if (p.mask) p.flashlight = false; }
             if (Pressed(Key.G)) Ping(p);
@@ -256,6 +257,7 @@ namespace NightMaintenance
         {
             var pos = p.pos;
             if (ShopInteract(p)) return;   // the shop computer and the time clock (Day Shift, NMShop.cs)
+            if (DogInteract(p)) return;    // pet the office dog (NMDog.cs)
             if (seatedBy < 0 && (chairPos - pos).magnitude < 1.6f)
             {
                 prompt = "E · sit in the guard chair";
@@ -443,7 +445,8 @@ namespace NightMaintenance
 
             PoseSelf(working, dt);
             FirstPersonHands(working, dt);
-            FixWorldText(dt);   // 3D labels stop showing through walls (NMText3D.cs)   // your own view's floating hands (NMFirstPerson.cs)   // your own guard model (NMShop.cs)
+            FixWorldText(dt);
+            DogVisuals(dt);   // the office dog (NMDog.cs)   // 3D labels stop showing through walls (NMText3D.cs)   // your own view's floating hands (NMFirstPerson.cs)   // your own guard model (NMShop.cs)
             // the other guards
             for (int i = 0; i < avatars.Count && i < MAXP; i++)
             {
