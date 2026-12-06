@@ -117,6 +117,7 @@ namespace NightMaintenance
         bool MinigameLocal(PlayerState p, float dt)
         {
             p.grip = 0;   // set again below while your hands are on a hands-on task
+            if (cam != null) cam.nearClipPlane = 0.05f;
             if (p.mgUid < 0) { if (mg != null) CloseMinigame(true); return false; }
             var j = JobByUid(p.mgUid);
             if (p.ko > 0 || j == null || j.Cur == null || j.Cur.k != StepKind.Station) { CloseMinigame(true); return false; }
@@ -155,6 +156,8 @@ namespace NightMaintenance
                 float k3 = Mathf.Min(1, dt * 8);
                 camTf.position = Vector3.Lerp(camTf.position, eye3, k3);
                 camTf.rotation = Quaternion.Slerp(camTf.rotation, Quaternion.LookRotation(m3.Focus - eye3), k3);
+                // your own shoulders and sleeves are right by the camera in a close-up: clip what's nearer than half way to the task
+                if (cam != null) cam.nearClipPlane = Mathf.Clamp((m3.Focus - camTf.position).magnitude * 0.5f, 0.05f, 0.38f);
                 m3.PoseHand(inp.hitPos, inp.down, m3.WantsTool, camTf.position);
                 // your guard's body stands under your eyes, facing the way you look (behind the camera if it's low, so the chest
                 // never fills the view); the arms reach out to the hands (NMGuard leans in or steps closer if it's far)
