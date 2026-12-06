@@ -20,6 +20,7 @@ namespace NightMaintenance
 #endif
         }
 
+        Vector2 devScroll; const float DEV_H = 670f;
         void DrawDev(float w, float h)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -27,8 +28,12 @@ namespace NightMaintenance
             var r = new Rect(w - 300, 100, 284, Mathf.Min(760, h - 110));
             Fill(r, new Color(0.05f, 0.05f, 0.08f, 0.94f));
             GUI.Label(new Rect(r.x + 12, r.y + 8, 260, 24), "DEV MENU  ·  CTRL+SHIFT+D", Tint(label, new Color(0.4f, 1f, 0.6f)).Left());
-            float x = r.x + 12, y = r.y + 40, bw = 260, bh = 30;
-            if (!isHost) { GUI.Label(new Rect(x, y, bw, 60), "Only the host can use the dev menu in co-op.", small); return; }
+            float bw = 260, bh = 30;
+            if (!isHost) { GUI.Label(new Rect(r.x + 12, r.y + 40, bw, 60), "Only the host can use the dev menu in co-op.", small); return; }
+            // it scrolls (mouse wheel or the bar) when the screen is too short to fit it all
+            var view = new Rect(r.x, r.y + 36, r.width, r.height - 40);
+            devScroll = GUI.BeginScrollView(view, devScroll, new Rect(0, 0, r.width - 18, DEV_H));
+            float x = 12, y = 4;
             bool inShift = phase == Phase.Night || phase == Phase.Day;
 
             GUI.enabled = inShift;
@@ -62,7 +67,7 @@ namespace NightMaintenance
             GUI.enabled = true;
 
             GUI.enabled = phase == Phase.Night;
-            GUI.Label(new Rect(x, y, bw, 22), "Break something now (faults)", small); y += 24;
+            GUI.Label(new Rect(x, y, bw, 22), phase == Phase.Night ? "Break something now (faults)" : "Faults: nights only (jump to a night below)", small); y += 24;
             if (GUI.Button(new Rect(x, y, 84, bh), "W door")) DevFault(F_DOOR_L);
             if (GUI.Button(new Rect(x + 88, y, 84, bh), "E door")) DevFault(F_DOOR_R);
             if (GUI.Button(new Rect(x + 176, y, 84, bh), "Fan")) DevFault(F_FAN);
@@ -84,6 +89,7 @@ namespace NightMaintenance
 
             GUI.Label(new Rect(x, y, bw, 60), "Phase: " + phase + (phase == Phase.Night ? "  ·  " + ClockText() + "  ·  power " + Mathf.CeilToInt(power) + "%" : "") +
                 "\nWallet: $" + money + " · you " + myTickets + " tickets · " + stars.ToString("0.0") + " ★", small);
+            GUI.EndScrollView();
 #endif
         }
 
