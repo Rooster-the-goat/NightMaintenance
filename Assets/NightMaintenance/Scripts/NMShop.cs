@@ -382,9 +382,27 @@ namespace NightMaintenance
             prevRig.Pose(prevRig.root.position, false, false, false, GuardRig.Mode.Stand, Time.unscaledDeltaTime);
         }
 
+        // your studio guard is everyone's body. If the Cast slots are empty, the editor finds the models in Models/Guard
+        // (Rebuild Scene saves them into the Cast so a built game has them too).
         GameObject GuardModel(int gender)
         {
             if (cast == null) return null;
+#if UNITY_EDITOR
+            if (cast.guardMale == null || cast.guardFemale == null || cast.guardCapBadge == null)
+            {
+                const string G = "Assets/NightMaintenance/Models/Guard/";
+                T Load<T>(T cur, string path) where T : Object => cur != null ? cur : UnityEditor.AssetDatabase.LoadAssetAtPath<T>(path);
+                cast.guardMale = Load(cast.guardMale, G + "guard_male.glb");
+                cast.guardFemale = Load(cast.guardFemale, G + "guard_female.glb");
+                cast.guardCapBadge = Load(cast.guardCapBadge, G + "Decals/capBadge.png");
+                cast.guardNameTab = Load(cast.guardNameTab, G + "Decals/nameTab.png");
+                cast.guardShieldPatch = Load(cast.guardShieldPatch, G + "Decals/shieldPatch.png");
+                cast.guardFlag = Load(cast.guardFlag, G + "Decals/flag.png");
+                cast.guardIdCard = Load(cast.guardIdCard, G + "Decals/idCard.png");
+                cast.guardBackText = Load(cast.guardBackText, G + "Decals/backText.png");
+                if (cast.guardMale == null && !guardWarned) { guardWarned = true; Debug.LogWarning("Night Maintenance: no guard model found in " + G + " (is the glTFast package installed?). The capsule guards are used."); }
+            }
+#endif
             GuardRig.SetDecals(cast.guardCapBadge, cast.guardNameTab, cast.guardShieldPatch, cast.guardFlag, cast.guardIdCard, cast.guardBackText);
             return gender == 1 && cast.guardFemale != null ? cast.guardFemale : cast.guardMale;
         }
@@ -501,6 +519,7 @@ namespace NightMaintenance
         }
 
         // ---------------- the other guards' bodies ----------------
+        bool guardWarned;
         readonly GuardRig[] rigs = new GuardRig[MAXP];
         readonly int[] rigGender = { -1, -1, -1, -1 };
 

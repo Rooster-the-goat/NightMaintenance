@@ -24,7 +24,7 @@ namespace NightMaintenance
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!devOpen) return;
-            var r = new Rect(w - 300, 120, 284, 620);
+            var r = new Rect(w - 300, 100, 284, Mathf.Min(760, h - 110));
             Fill(r, new Color(0.05f, 0.05f, 0.08f, 0.94f));
             GUI.Label(new Rect(r.x + 12, r.y + 8, 260, 24), "DEV MENU  ·  CTRL+SHIFT+D", Tint(label, new Color(0.4f, 1f, 0.6f)).Left());
             float x = r.x + 12, y = r.y + 40, bw = 260, bh = 30;
@@ -58,6 +58,21 @@ namespace NightMaintenance
             y += bh + 4;
             GUI.enabled = inShift && phase == Phase.Night;
             if (GUI.Button(new Rect(x, y, 260, bh), "Bus + carry + wash (night version)")) DevSpawn(JobType.Bus, true);
+            y += bh + 10;
+            GUI.enabled = true;
+
+            GUI.enabled = phase == Phase.Night;
+            GUI.Label(new Rect(x, y, bw, 22), "Break something now (faults)", small); y += 24;
+            if (GUI.Button(new Rect(x, y, 84, bh), "W door")) DevFault(F_DOOR_L);
+            if (GUI.Button(new Rect(x + 88, y, 84, bh), "E door")) DevFault(F_DOOR_R);
+            if (GUI.Button(new Rect(x + 176, y, 84, bh), "Fan")) DevFault(F_FAN);
+            y += bh + 4;
+            if (GUI.Button(new Rect(x, y, 84, bh), "W cams")) DevFault(F_CAMS_W);
+            if (GUI.Button(new Rect(x + 88, y, 84, bh), "E cams")) DevFault(F_CAMS_E);
+            if (GUI.Button(new Rect(x + 176, y, 84, bh), "Lights")) DevFault(F_LIGHTS);
+            y += bh + 4;
+            if (GUI.Button(new Rect(x, y, 128, bh), "Fix all faults")) DevFixFaults();
+            if (GUI.Button(new Rect(x + 132, y, 128, bh), "+2 spare fuses")) fusesNow = (byte)Mathf.Min(255, fusesNow + 2);
             y += bh + 10;
             GUI.enabled = true;
 
@@ -104,6 +119,30 @@ namespace NightMaintenance
             // (it stays a "day" job even at night, so every computer builds the same single step; finishing it pays and removes it)
             jobs.Add(j);
             Announce("DEV: added " + JOB_NAMES[(int)ty]);
+        }
+
+        // a fault right now (lights: the hall nearest you), and fixing them all (NMFaults.cs)
+        void DevFault(int kind)
+        {
+            if (!isHost || phase != Phase.Night) return;
+            int hall = 0;
+            if (kind == F_LIGHTS)
+            {
+                float bd = float.MaxValue;
+                for (int i = 0; i < hallFuse.Count; i++) { float d = (hallFuse[i].s - players[me].pos).sqrMagnitude; if (d < bd) { bd = d; hall = i; } }
+            }
+            if (FaultOn(kind, kind == F_LIGHTS ? hall : -1)) { Announce("DEV: that's already broken"); return; }
+            var j = MakeJob(JobType.Fault, new[] { kind, hall });
+            jobs.Add(j);
+            Announce("DEV: FAULT · " + FaultName(j));
+        }
+
+        void DevFixFaults()
+        {
+            if (!isHost) return;
+            jobs.RemoveAll(j => j.ty == JobType.Fault);
+            foreach (var p in players) p.mgUid = -1;
+            Announce("DEV: every fault fixed");
         }
 
         int NearestOf(System.Collections.Generic.List<Vector3> pts)
