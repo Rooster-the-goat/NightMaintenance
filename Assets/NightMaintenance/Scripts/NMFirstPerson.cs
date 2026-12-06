@@ -64,11 +64,11 @@ namespace NightMaintenance
                 FpPrim(PrimitiveType.Cylinder, fpTorch, Vector3.zero, new Vector3(0.035f, 0.08f, 0.035f), new Color(0.12f, 0.12f, 0.13f)).localRotation = Quaternion.Euler(90, 0, 0);
                 FpPrim(PrimitiveType.Cylinder, fpTorch, new Vector3(0, 0, 0.085f), new Vector3(0.05f, 0.012f, 0.05f), new Color(1f, 0.95f, 0.7f)).localRotation = Quaternion.Euler(90, 0, 0);
             }
-            if (cam != null) cam.cullingMask |= 1 << FP_LAYER;
+            if (cam != null) cam.cullingMask |= (1 << FP_LAYER) | (1 << VIEW_LAYER);
             if ((fpMaskT -= dt) <= 0)   // no other camera (CCTV, TV, previews) draws them
             {
                 fpMaskT = 1f;
-                foreach (var c in Camera.allCameras) if (c != cam) c.cullingMask &= ~(1 << FP_LAYER);
+                foreach (var c in Camera.allCameras) if (c != cam) c.cullingMask &= ~((1 << FP_LAYER) | (1 << VIEW_LAYER));
             }
             fpR.gameObject.SetActive(false); fpL.gameObject.SetActive(false); fpTorch.gameObject.SetActive(false);
             var p = players[me];

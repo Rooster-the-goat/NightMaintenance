@@ -249,6 +249,12 @@ namespace NightMaintenance
             }
         }
 
+        // your own view's copy: no head (you'd see inside it) and no arms (your floating hands do the arm work)
+        public void HideForView()
+        {
+            foreach (var n in new[] { "head", "shoulder_L", "shoulder_R" }) { var b = Bone(n); if (b != null) b.localScale = Vector3.one * 0.0001f; }
+        }
+
         // ---- hands on a hands-on task: the arms reach the real grip points (two-bone IK after the pose) ----
         byte grip; Vector3 gR, gL, gAim;
         public void SetGrip(byte bits, Vector3 right, Vector3 left, Vector3 aim) { grip = bits; gR = right; gL = left; gAim = aim; }

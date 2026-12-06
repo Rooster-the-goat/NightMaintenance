@@ -576,7 +576,8 @@ namespace NightMaintenance
         // ---- your own body: the same guard. Only the head goes on a layer your own camera skips, so you
         //      see your arms, hands and legs like in real life, and the CCTV/TV/Scene view see all of you ----
         public const int SELF_LAYER = 31;
-        GuardRig myRig; int myRigGender = -1, myRigInTask = -1; Transform myBody;
+        GuardRig myRig, myViewRig; int myRigGender = -1, myRigInTask = -1; Transform myBody;
+        public const int VIEW_LAYER = 29;   // only your own camera: your body without head or arms (NMFirstPerson.cs hides it from the rest)
 
         void PoseSelf(bool working, float dt)
         {
@@ -590,7 +591,10 @@ namespace NightMaintenance
             if (myRig == null || myRigGender != myLook.gender)
             {
                 if (myRig != null) myRig.Destroy();
+                if (myViewRig != null) { myViewRig.Destroy(); myViewRig = null; }
                 myRig = GuardRig.Make(model, myLook.gender == 1, myBody, "Guard model");
+                myViewRig = GuardRig.Make(model, myLook.gender == 1, myBody, "Guard model (your view)");
+                if (myViewRig != null) myViewRig.SetLayers(VIEW_LAYER, VIEW_LAYER);
                 myRigGender = myLook.gender;
                 if (myRig == null) return;
                 myRigInTask = -1;
@@ -607,6 +611,18 @@ namespace NightMaintenance
             var hold = HoldFor(me, out var itemCol);
             myRig.SetGrip(seated ? (byte)0 : p.grip, p.gripR, p.gripL, p.gripAim);
             myRig.Pose(myBody.position, p.crouch, p.run, p.flashlight && p.ko <= 0, seated ? GuardRig.Mode.Sit : p.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt, hold, itemCol);
+            // what you see of yourself: legs and body when you look down (not in a task close-up, where the camera leaves your head)
+            if (myViewRig != null)
+            {
+                bool viewOn = p.grip == 0 && p.ko <= 0;
+                if (myViewRig.root.gameObject.activeSelf != viewOn) myViewRig.root.gameObject.SetActive(viewOn);
+                if (viewOn)
+                {
+                    myViewRig.Apply(myLook);
+                    myViewRig.Pose(myBody.position, p.crouch, p.run, false, seated ? GuardRig.Mode.Sit : GuardRig.Mode.Stand, dt);
+                    myViewRig.HideForView();
+                }
+            }
         }
 
         // (from UpdateVisuals, for each shown guard) returns false if there's no guard model (the capsule stays)
