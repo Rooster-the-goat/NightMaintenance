@@ -336,7 +336,7 @@ namespace NightMaintenance
                 float Far() { var sb = Bone("shoulder_R"); if (sb == null) return 0; float d = (gR - sb.position).magnitude; if ((grip & 2) != 0) d = Mathf.Max(d, (gL - Bone("shoulder_L").position).magnitude); return d; }
                 float over = Far() - reach * 0.95f;
                 if (over > 0) { S("sx", G("sx") + Mathf.Clamp(over * 1.6f, 0, 0.65f)); ApplyPose(P, bl); over = Far() - reach * 0.97f; }
-                if (over > 0 && !realTools)   // (your own guard doesn't step: the arm reaches instead, its shoulder is behind the camera)
+                if (over > 0)
                 {
                     var toward = (grip & 2) != 0 ? (gR + gL) * 0.5f - root.position : gR - root.position; toward.y = 0;
                     if (toward.sqrMagnitude > 1e-4f) root.position += toward.normalized * Mathf.Min(over, 0.45f);
@@ -532,11 +532,6 @@ namespace NightMaintenance
             // your own guard in a close-up: if the hand is out of reach, the shoulder slides towards it (that part is past the camera's near clip)
             if (!shoulderRest.TryGetValue(s, out var rest)) shoulderRest[s] = rest = s.localPosition;
             s.localPosition = rest; a = s.position;
-            if (realTools)
-            {
-                float short_ = (grip - s.position).magnitude - 0.07f - (l1 + l2 - 0.01f);
-                if (short_ > 0) { s.position += (grip - s.position).normalized * Mathf.Min(short_, 0.6f); a = s.position; }
-            }
             // the grip is in the palm: the wrist sits a hand's length back from it
             var target = grip - (grip - a).normalized * 0.07f;
             var to = target - a; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(l1 - l2) + 0.01f, l1 + l2 - 0.002f);

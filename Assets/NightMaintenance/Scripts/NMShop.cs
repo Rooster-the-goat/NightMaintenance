@@ -570,8 +570,8 @@ namespace NightMaintenance
         }
 
         // true while this guard's body is drawn holding the job item (so the old floating copy hides)
-        public bool MyArmsShown => myRig != null && myBody != null && myBody.gameObject.activeSelf;
-        public bool HandsShowItem(int slot) => slot == me ? myRig != null && myBody != null && myBody.gameObject.activeSelf : slot >= 0 && slot < MAXP && rigs[slot] != null;
+        public bool MyArmsShown => FloatingHands;   // the task's own floating glove steps aside for your floating hands
+        public bool HandsShowItem(int slot) => slot != me && slot >= 0 && slot < MAXP && rigs[slot] != null;   // (your own item floats in front of you, in your floating hands)
 
         // ---- your own body: the same guard. Only the head goes on a layer your own camera skips, so you
         //      see your arms, hands and legs like in real life, and the CCTV/TV/Scene view see all of you ----
@@ -595,8 +595,8 @@ namespace NightMaintenance
                 if (myRig == null) return;
                 myRigInTask = -1;
             }
-            // you see your body, arms and hands (in the task close-ups too: your real arm does the work), never the inside of your head
-            if (myRigInTask != 0) { myRig.SetHeadLayer(SELF_LAYER); myRig.realTools = true; myRigInTask = 0; }
+            // your body is for everyone else and the cameras; your own view has floating hands
+            if (myRigInTask != 0) { myRig.SetLayers(SELF_LAYER, SELF_LAYER); myRig.realTools = true; myRigInTask = 0; }   // your eyes get floating hands instead (NMFirstPerson.cs)
             myRig.root.localPosition = Vector3.zero;   // (a task can step it closer each frame)
             bool seated = seatedBy == me;
             var fwd = Quaternion.Euler(0, seated ? seatBaseShown : p.yaw, 0) * Vector3.forward;
