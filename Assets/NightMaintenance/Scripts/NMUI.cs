@@ -321,7 +321,7 @@ namespace NightMaintenance
                 GUI.DrawTextureWithTexCoords(full, StaticTex, new Rect(Random.value, Random.value, w / 192f, h / 128f));
                 GUI.color = o;
                 GUI.Label(new Rect(0, h / 2 - 40, w, 40), "NO SIGNAL", title);
-                GUI.Label(new Rect(0, h / 2 + 4, w, 26), "Fix it at the office's " + (cams[camIndex].eye.x < 0 ? "left" : "right") + " side monitor", Tint(label, Color.white).Center());
+                GUI.Label(new Rect(0, h / 2 + 4, w, 26), "Look at the " + (cams[camIndex].eye.x < 0 ? "left" : "right") + " side monitor from the chair and press E to fix it", Tint(label, Color.white).Center());
             }
             // timestamp, under the camera's name
             GUI.Label(new Rect(w - 420, 126, 400, 22), "NIGHT " + night + "  " + ClockText(), Tint(small, new Color(0.9f, 0.95f, 0.85f)).Right());

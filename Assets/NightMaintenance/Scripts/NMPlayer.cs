@@ -177,7 +177,15 @@ namespace NightMaintenance
                     seatYaw = Mathf.Clamp(seatYaw + md.x, -120f, 120f);
                     lookPitch = Mathf.Clamp(lookPitch - md.y, -40f, 40f);
                 }
-                if (Pressed(Key.Space) || Pressed(Key.E)) { p.cStand++; p.camsOpen = false; turnedRound = false; seatBase = 0; }
+                // a camera fault: look at its side monitor and press E to fix it right there on the screen, without getting up (NMFaults.cs)
+                var camFix = p.camsOpen ? null : SeatedCamFault();
+                if (camFix != null)
+                {
+                    prompt = "E · fix the cameras on this monitor   ·   SPACE · stand up";
+                    if (Pressed(Key.E)) { RequestStation(p, camFix); PlaceCamera(p, true); return; }
+                    if (Pressed(Key.Space)) { p.cStand++; p.camsOpen = false; turnedRound = false; seatBase = 0; }
+                }
+                else if (Pressed(Key.Space) || Pressed(Key.E)) { p.cStand++; p.camsOpen = false; turnedRound = false; seatBase = 0; }
                 p.pos = chairPos;
                 PlaceCamera(p, true);
                 return;

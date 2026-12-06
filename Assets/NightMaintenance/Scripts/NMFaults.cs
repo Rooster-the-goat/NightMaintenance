@@ -145,6 +145,19 @@ namespace NightMaintenance
             }
         }
 
+        // seated: the camera fault whose side monitor you're looking at (null if none)
+        Job SeatedCamFault()
+        {
+            foreach (var j in jobs)
+            {
+                if (j.Done || j.ty != JobType.Fault || (j.pa[0] != F_CAMS_W && j.pa[0] != F_CAMS_E)) continue;
+                var s = j.Cur; if (s == null || s.k != StepKind.Station || (j.lockBy >= 0 && j.lockBy != me)) continue;
+                var at = s.hasIp ? s.ip : s.at;
+                if (Vector3.Angle(camTf.forward, at - camTf.position) < 22f) return j;
+            }
+            return null;
+        }
+
         // is another unfinished task's station (or its 3D panel) within 1.6 m of this fault's panel?
         bool TaskNear(Spot sp)
         {
