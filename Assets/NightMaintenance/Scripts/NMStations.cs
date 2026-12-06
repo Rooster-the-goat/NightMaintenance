@@ -41,6 +41,7 @@ namespace NightMaintenance
             m = (Minigame3D)Minigame.Create(s.game);
             m.Init(s.game, j.uid * 7919 + j.si, !j.day, (night - 1) / 5f);
             m.onFloor = s.rot == Quaternion.identity;
+            if (j.ty == JobType.Fault) m.pushOut = 0.1f;   // fault panels hang on a wall: clear of it (and of where the fuse box was)
             if (jobRoot == null) jobRoot = Group("Jobs (runtime)", Vector3.zero, transform);
             var floorAt = s.at; floorAt.y = FloorY(s.at);
             m.Build(this, jobRoot, s.hasIp ? s.ip : s.at + Vector3.up * 0.9f, floorAt);

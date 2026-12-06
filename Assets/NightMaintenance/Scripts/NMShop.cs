@@ -344,7 +344,7 @@ namespace NightMaintenance
         }
 
         // ---- the wardrobe: from the main menu, the lobby, or the shop computer (only the shop sells) ----
-        Camera prevCam; RenderTexture prevRT; GuardRig prevRig; Transform prevRoot; int prevGender = -1; float prevYaw = 160f;
+        Camera prevCam; RenderTexture prevRT; GuardRig prevRig; Transform prevRoot; int prevGender = -1; float prevYaw = -20f;   // facing the camera, turned a little
         static readonly Vector3 PREVIEW_AT = new Vector3(0, -300, 0);
 
         void OpenWardrobe(bool atShop) { wardrobeOpen = true; wardrobeAtShop = atShop; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }

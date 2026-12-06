@@ -31,6 +31,7 @@ namespace NightMaintenance
         protected virtual Vector3 ViewDirLocal => Vector3.forward;   // where the camera sits, from the focus (panel frame)
         protected virtual bool AtFloor => false;           // built on the floor where the guard stands (a spill, a bin, a trash bag)
         public virtual bool CanTurn => AtFloor;            // may turn to face whoever starts it
+        public float pushOut;                              // set before Build: bring it further out (a panel on a wall, not a bench)
         public bool onFloor;                               // set before Build: the surface is flat (floor grime, not a wall)
 
 
@@ -47,7 +48,7 @@ namespace NightMaintenance
             if (toP.sqrMagnitude < 0.04f) { toP = g.LocalPlayerPos - anchor; toP.y = 0; }
             if (toP.sqrMagnitude < 1e-4f) toP = Vector3.back;
             var rot = Quaternion.LookRotation(toP.normalized, Vector3.up);
-            root.transform.SetPositionAndRotation(anchor + Vector3.up * AnchorLift + rot * Vector3.forward * AnchorOut + rot * Vector3.right * AnchorSide, rot);
+            root.transform.SetPositionAndRotation(anchor + Vector3.up * AnchorLift + rot * Vector3.forward * (AnchorOut + pushOut) + rot * Vector3.right * AnchorSide, rot);
             T = root.transform;
 
             var wl = new GameObject("Work light");
