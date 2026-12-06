@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NightMaintenance
 {
-    public enum MgKind : byte { Pizza, Wiring, Mop, Scrub, Trash, Busing, Arcade, Wash }
+    public enum MgKind : byte { Pizza, Wiring, Mop, Scrub, Trash, Busing, Arcade, Wash, CamLink }
 
     // what the player is doing with the pointer this frame, in the minigame's own 1000 x 600 space
     public struct MgInput
@@ -72,6 +72,7 @@ namespace NightMaintenance
                 case MgKind.Trash: return new MgTrash();
                 case MgKind.Busing: return new MgBusing();
                 case MgKind.Wash: return new MgWash();
+                case MgKind.CamLink: return new MgCamLink();
                 default: return new MgArcade();
             }
         }
@@ -87,6 +88,7 @@ namespace NightMaintenance
                 case MgKind.Trash: return "SORT THE TRASH";
                 case MgKind.Busing: return "BUS THE DISHES";
                 case MgKind.Wash: return "WASH THE DISHES";
+                case MgKind.CamLink: return "CAMERA RELINK";
                 default: return "ARCADE REPAIR";
             }
         }

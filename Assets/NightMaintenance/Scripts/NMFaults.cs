@@ -31,8 +31,8 @@ namespace NightMaintenance
             // old-coordinate rooms (the office and its passages never moved): V
             faultSpots[F_DOOR_L] = W(V(-5.0f, 1.0f, -1.17f), V(-5.0f, -0.3f));   // the west passage's north wall
             faultSpots[F_DOOR_R] = W(V(5.0f, 1.0f, -1.17f), V(5.0f, -0.3f));
-            faultSpots[F_CAMS_W] = W(V(-0.9f, 0.78f, 0.42f), V(-0.9f, 1.05f));    // in front of the left side monitor
-            faultSpots[F_CAMS_E] = W(V(0.9f, 0.78f, 0.42f), V(0.9f, 1.05f));
+            faultSpots[F_CAMS_W] = W(V(-0.9f, 1.05f, 0.12f), V(-0.9f, 1.05f));    // ON the left side monitor's screen (the task is the screen)
+            faultSpots[F_CAMS_E] = W(V(0.9f, 1.05f, 0.12f), V(0.9f, 1.05f));
             faultSpots[F_FAN] = W(V(2.0f, 0.95f, -2.33f), V(2.0f, -1.45f));       // the office's front wall, right of the desk
             hallFuse.Clear(); hallFuseRoom.Clear();
             void H(float dx, float dz, float sx, float sz, bool newCoords)

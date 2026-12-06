@@ -53,7 +53,12 @@ namespace NightMaintenance
         List<JobStep> JobSteps(JobType ty, int[] pa, bool day)
         {
             var S = new List<JobStep>();
-            if (ty == JobType.Fault) { S.Add(Station(MgKind.Wiring, FaultSpot(pa[0], pa.Length > 1 ? pa[1] : 0))); return S; }   // NMFaults.cs
+            if (ty == JobType.Fault)   // NMFaults.cs: cameras are fixed on the side monitor's own screen, the rest at a wiring panel
+            {
+                bool camF = pa[0] == F_CAMS_W || pa[0] == F_CAMS_E;
+                S.Add(Station(camF ? MgKind.CamLink : MgKind.Wiring, FaultSpot(pa[0], pa.Length > 1 ? pa[1] : 0)));
+                return S;
+            }
             var G = GameOf(ty);
             if (day)
             {
