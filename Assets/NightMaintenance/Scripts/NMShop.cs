@@ -593,6 +593,7 @@ namespace NightMaintenance
         // ---- your own body: the same guard. Only the head goes on a layer your own camera skips, so you
         //      see your arms, hands and legs like in real life, and the CCTV/TV/Scene view see all of you ----
         public const int SELF_LAYER = 31;
+        float viewBack;
         GuardRig myRig, myViewRig; int myRigGender = -1, myRigInTask = -1; Transform myBody;
         public const int VIEW_LAYER = 29;   // only your own camera: your body without head or arms (NMFirstPerson.cs hides it from the rest)
 
@@ -638,6 +639,9 @@ namespace NightMaintenance
                     myViewRig.Apply(myLook);
                     myViewRig.Pose(myBody.position, p.crouch, p.run, false, seated ? GuardRig.Mode.Sit : GuardRig.Mode.Stand, dt);
                     myViewRig.HideForView();
+                    // crouched, your eyes are at 0.95 m and the chest leans forward: the view copy steps back so it's under you, not around your eyes
+                    viewBack = Mathf.Lerp(viewBack, p.crouch && !seated ? 0.42f : 0f, Mathf.Min(1, dt * 10));
+                    myViewRig.root.localPosition = new Vector3(0, 0, -viewBack);
                 }
             }
         }

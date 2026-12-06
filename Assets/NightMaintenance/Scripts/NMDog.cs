@@ -23,6 +23,7 @@ namespace NightMaintenance
         [System.NonSerialized] public char dogSide = 'L';
         [System.NonSerialized] public bool dogTreated;   // had a treat tonight (extra alert)
         [System.NonSerialized] public byte dogCoat, dogCollar; [System.NonSerialized] public string dogName = "Biscuit";
+        [System.NonSerialized] public Vector3 dogBedAt;   // where its bed is tonight
         Vector3 dogTarget, dogVia; bool dogHasVia; float dogHappyT; int dogNightSeen = -1; bool dogPlaced;
 
         // ---- the team's dog look (the host keeps it) ----
@@ -44,11 +45,13 @@ namespace NightMaintenance
         {
             w.Write(dogPos.x); w.Write(dogPos.y); w.Write(dogPos.z); w.Write(dogYaw); w.Write(dogMode); w.Write((byte)dogSide); w.Write(dogTreated);
             w.Write(dogCoat); w.Write(dogCollar); w.Write(dogName ?? "");
+            w.Write(dogBedAt.x); w.Write(dogBedAt.y); w.Write(dogBedAt.z);
         }
         void ReadDog(System.IO.BinaryReader r)
         {
             dogPos = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); dogYaw = r.ReadSingle(); dogMode = r.ReadByte(); dogSide = (char)r.ReadByte(); dogTreated = r.ReadBoolean();
             dogCoat = r.ReadByte(); dogCollar = r.ReadByte(); dogName = r.ReadString();
+            dogBedAt = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             dogPlaced = true;
         }
 
@@ -76,7 +79,7 @@ namespace NightMaintenance
         // ---- host: every step (it's in the office the whole time) ----
         void DogStep(float dt)
         {
-            if (!dogPlaced) { dogPos = V(-2.4f, 1.9f); dogTarget = dogPos; dogPlaced = true; }
+            if (!dogPlaced) { dogPos = V(-2.4f, 1.9f); dogTarget = dogPos; dogBedAt = dogPos; dogPlaced = true; }
             if (phase == Phase.Night && dogNightSeen != nightId)
             {
                 // a new night: trot out from behind the chair to wherever there's space
@@ -90,6 +93,7 @@ namespace NightMaintenance
                     if (ok) free.Add(at);
                 }
                 dogTarget = free.Count > 0 ? free[Random.Range(0, free.Count)] : V(DOG_SPOTS[0].x, DOG_SPOTS[0].y);
+                dogBedAt = dogTarget;
                 dogVia = new Vector3(dogTarget.x, dogTarget.y, dogPos.z);   // along the back of the office first, then down the side (clear of the desk)
                 dogHasVia = true; dogMode = 1;
             }
@@ -160,6 +164,29 @@ namespace NightMaintenance
 
         void DogLocalTimers(float dt) { calmT = Mathf.Max(0, calmT - dt); petCD = Mathf.Max(0, petCD - dt); }
 
+        // ---- its bed: wherever it settles tonight (the bed's there before it arrives, so it trots to it) ----
+        Transform dogBed;
+        void DogBedVisual()
+        {
+            if (dogBed == null)
+            {
+                dogBed = new GameObject("Dog bed").transform; dogBed.SetParent(transform, false);
+                var cushion = new Color(0.55f, 0.18f, 0.2f), rim = new Color(0.42f, 0.12f, 0.14f);
+                DogPart(PrimitiveType.Cylinder, dogBed, new Vector3(0, 0.04f, 0), new Vector3(0.78f, 0.04f, 0.62f), cushion, "Cushion");
+                for (int k = 0; k < 10; k++)   // a soft raised rim, open at the front
+                {
+                    float a = (k / 10f) * Mathf.PI * 2f; if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 0)) < 30f) continue;
+                    var b = DogPart(PrimitiveType.Capsule, dogBed, new Vector3(Mathf.Sin(a) * 0.36f, 0.1f, Mathf.Cos(a) * 0.29f), new Vector3(0.12f, 0.11f, 0.12f), rim, "Rim");
+                    b.localRotation = Quaternion.Euler(0, a * Mathf.Rad2Deg, 90);
+                }
+                DogPart(PrimitiveType.Cube, dogBed, new Vector3(0.2f, 0.07f, -0.15f), new Vector3(0.1f, 0.03f, 0.06f), new Color(0.95f, 0.9f, 0.8f), "Bone toy").localRotation = Quaternion.Euler(0, 35, 0);
+            }
+            // the spot it's heading for (or lying on), facing out into the office
+            var spot = dogBedAt;
+            var into = V(0, 0.4f) - spot; into.y = 0;
+            dogBed.SetPositionAndRotation(new Vector3(spot.x, FloorY(spot) + 0.005f, spot.z), Quaternion.LookRotation(into.sqrMagnitude > 0.01f ? into.normalized : Vector3.forward, Vector3.up));
+        }
+
         // ---------------- the dog you see ----------------
         Transform dogRoot, dogBody, dogHead, dogTail, dogCollarTf; readonly Transform[] dogLegs = new Transform[4];
         Transform dogEarL, dogEarR; Vector3 dogShown; float dogShownYaw, dogWalkPh, dogGrowlT; byte dogLastMode; int dogLookKey = -1; bool dogIsModel;
@@ -223,6 +250,7 @@ namespace NightMaintenance
         {
             if (levelRoot == null) return;
             if (dogRoot == null) BuildDog();
+            DogBedVisual();
             int key = dogCoat * 16 + dogCollar;
             if (key != dogLookKey) { dogLookKey = key; ColourDog(); }
             if ((dogShown - dogPos).magnitude > 3f) dogShown = dogPos;
@@ -240,7 +268,7 @@ namespace NightMaintenance
             if (dogIsModel || dogBody == null) return;
             float t = Time.time;
             bool lying = dogMode == 0;
-            float bodyY = lying ? 0.13f + 0.006f * Mathf.Sin(t * 1.6f) : 0.3f + (dogMode == 3 ? 0.03f * Mathf.Abs(Mathf.Sin(t * 9f)) : 0);
+            float bodyY = lying ? 0.17f + 0.006f * Mathf.Sin(t * 1.6f) : 0.3f + (dogMode == 3 ? 0.03f * Mathf.Abs(Mathf.Sin(t * 9f)) : 0);
             dogBody.localPosition = Vector3.Lerp(dogBody.localPosition, new Vector3(0, bodyY, 0), Mathf.Min(1, dt * 6));
             dogBody.localRotation = Quaternion.Slerp(dogBody.localRotation, Quaternion.Euler(0, lying ? -10f : 0, lying ? 8f : 0), Mathf.Min(1, dt * 4));
             // head: down on its paws asleep, up and forward when alert, bobbing when licking
