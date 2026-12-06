@@ -207,3 +207,11 @@ The host sends the world state about 15 times a second. Everyone else sends inpu
 - HIDING IN A VENT: walk up to any wall grate and press E to crawl in (E again to climb out). Animatronics in the rooms can't see you, but a vent crawler that passes through (or sleeps at) that grate drags you out and knocks you out.
 - The office vent sits above the calendar (y 2.62); the corkboard frame no longer flickers. 3D labels that are far away or behind a wall are switched off, so no white specks through walls.
 - The dog growls at the vent when a crawler is there. Dev menu: "Vent crawler → office duct".
+
+## Main menu (NMMenu.cs)
+- Your own guard stands big on the left (the wardrobe's live preview; drag to spin them) with a name tag and colour under them.
+- A flickering neon NIGHT MAINTENANCE sign on a black stamp, a torch beam sweeping slowly across the room.
+- Slanted black tape buttons that branch: PLAY SOLO (continue / new week / overtime), CO-OP (host with a code, join with a code, DIRECT IP > host on port / join IP), WARDROBE, QUIT. Esc or BACK goes up a level.
+
+## Body shape (wardrobe > BODY)
+- Height (±8%), Build (shoulder width) and Weight (body depth) sliders, free, synced to everyone. A taller guard's camera sits higher too.

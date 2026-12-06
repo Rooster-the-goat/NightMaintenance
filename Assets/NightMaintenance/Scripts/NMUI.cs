@@ -39,7 +39,7 @@ namespace NightMaintenance
                 case Phase.Day: DrawDayHud(w, h); break;
                 case Phase.End: DrawEnd(w, h); break;
             }
-            if (phase == Phase.Menu || phase == Phase.Lobby)
+            if (phase == Phase.Lobby)   // (the main menu has its own WARDROBE tape, NMMenu.cs)
                 if (!wardrobeOpen && GUI.Button(new Rect(w - 200, 20, 180, 40), "WARDROBE")) OpenWardrobe(false);
             DrawShop(w, h);
             DrawWardrobe(w, h);
@@ -57,38 +57,7 @@ namespace NightMaintenance
         static void Fill(Rect r, Color c) { var o = GUI.color; GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = o; }
         void Dim(float a) => Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, a));
 
-        // ---- main menu ----
-        void DrawMenu(float w, float h)
-        {
-            Dim(0.55f);
-            GUI.Label(new Rect(0, 26, w, 56), "NIGHT MAINTENANCE", title);
-            GUI.Label(new Rect(0, 78, w, 24), "co-op · up to 4 guards · Unity", small.Center());
-            float x = w / 2 - 230, y = 115;
-            GUI.Label(new Rect(x, y, 460, 22), "Your name and colour", label);
-            var n = GUI.TextField(new Rect(x, y + 24, 300, 34), myName, 14);
-            if (n != myName) { myName = n; PlayerPrefs.SetString("nm_name", n); }
-            ColourPicker(x + 310, y + 26);
-            y += 74;
-            GUI.enabled = !busy;
-            GUI.Label(new Rect(x, y, 460, 22), "ONLINE WITH A JOIN CODE (anywhere)", label);
-            if (GUI.Button(new Rect(x, y + 24, 460, 38), "HOST - get a join code")) HostWithCode();
-            codeIn = GUI.TextField(new Rect(x, y + 68, 220, 38), codeIn, 12);
-            if (GUI.Button(new Rect(x + 230, y + 68, 230, 38), "JOIN WITH CODE")) JoinWithCode(codeIn);
-            y += 120;
-            GUI.Label(new Rect(x, y, 460, 22), "DIRECT IP (same network, or a forwarded port)", label);
-            if (GUI.Button(new Rect(x, y + 24, 320, 38), "HOST ON PORT")) HostDirect(ParsePort());
-            portIn = GUI.TextField(new Rect(x + 330, y + 24, 130, 38), portIn, 5);
-            ipIn = GUI.TextField(new Rect(x, y + 68, 320, 38), ipIn, 40);
-            if (GUI.Button(new Rect(x + 330, y + 68, 130, 38), "JOIN IP")) JoinDirect(ipIn, ParsePort());
-            y += 120;
-            GUI.Label(new Rect(x, y, 460, 22), "SOLO", label);
-            if (GUI.Button(new Rect(x, y + 24, 300, 38), "CONTINUE · DAY " + weekNight)) PlaySolo(weekNight);
-            if (GUI.Button(new Rect(x + 310, y + 24, 150, 38), "NEW WEEK")) { NewWeek(); PlaySolo(1); }
-            if (weekDone && GUI.Button(new Rect(x, y + 68, 460, 34), "★ NIGHT 6 · OVERTIME")) PlaySolo(6);
-            GUI.enabled = true;
-            if (status.Length > 0) GUI.Label(new Rect(x - 120, y + 108, 700, 50), status, label.Center());
-            GUI.Label(new Rect(0, h - 44, w, 30), "Survive 12 AM to 6 AM, finish the checklist, and keep each other alive. Co-op is about 20% harder.", small.Center());
-        }
+        // ---- main menu: NMMenu.cs ----
 
         void ColourPicker(float x, float y)
         {

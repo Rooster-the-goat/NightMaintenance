@@ -352,7 +352,7 @@ namespace NightMaintenance
 
         void UpdatePreview()
         {
-            if (!wardrobeOpen) { if (prevCam != null) prevCam.enabled = false; return; }
+            if (!wardrobeOpen && phase != Phase.Menu) { if (prevCam != null) prevCam.enabled = false; return; }   // (the main menu shows your guard too)
             if (prevRoot == null)
             {
                 prevRoot = new GameObject("Wardrobe preview").transform;
@@ -426,7 +426,7 @@ namespace NightMaintenance
             // the options
             var area = new Rect(pr.xMax + 16, y + 68, x + pw - pr.xMax - 32, ph - 130);
             float rowH = 30, colW = area.width;
-            var view = new Rect(0, 0, colW - 20, 1340);
+            var view = new Rect(0, 0, colW - 20, 1460);
             wardScroll = GUI.BeginScrollView(area, wardScroll, view);
             float ry = 0;
             var L = myLook;
@@ -489,6 +489,21 @@ namespace NightMaintenance
             L.cSkin = (byte)Swatches("Skin", GuardLook.SKIN, L.cSkin, null);
             L.cEyes = (byte)Swatches("Eyes", GuardLook.EYES, L.cEyes, null);
             if (L.gender == 0) L.beard = (byte)Choice("Beard", new[] { "None", "Stubble", "Goatee", "Chinstrap", "Full" }, L.beard, null);
+            ry += 6;
+            Header("BODY (free)");
+            sbyte Slider(string lab, sbyte cur, string lo, string hi)
+            {
+                GUI.Label(new Rect(0, ry + 4, 130, 22), lab, small);
+                GUI.Label(new Rect(132, ry + 4, 60, 22), lo, small);
+                float v = GUI.HorizontalSlider(new Rect(190, ry + 10, view.width - 300, 20), cur, -100, 100);
+                GUI.Label(new Rect(view.width - 104, ry + 4, 60, 22), hi, small);
+                if (GUI.Button(new Rect(view.width - 44, ry + 2, 40, rowH - 8), "↺")) v = 0;
+                ry += rowH + 2;
+                return (sbyte)Mathf.Clamp(Mathf.RoundToInt(v / 5f) * 5, -100, 100);
+            }
+            L.height = Slider("Height", L.height, "short", "tall");
+            L.build = Slider("Build", L.build, "slim", "broad");
+            L.weight = Slider("Weight", L.weight, "light", "heavy");
             ry += 6;
             Header("UNIFORM");
             L.head = (byte)Choice("Headwear", new[] { "None", "Cap", "Beanie", "Headset" }, L.head, "head");

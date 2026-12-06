@@ -39,15 +39,26 @@ namespace NightMaintenance
         public bool Has(byte g) => (gear & g) != 0;
         public string HairStyle => HAIR[gender % 2][hair % HAIR[gender % 2].Length];
 
-        public byte[] Pack() => new[] { gender, hair, beard, head, sleeves, vest, outer, trousers, belt, gear, cSkin, cHair, cEyes, cShirt, cTrousers, cCap, cOuter, (byte)0 };
-        public const int PACKED = 18;
+        // body shape: -100..100 each (0 = the model as made). Height scales the whole guard, build the shoulders' width,
+        // weight the body's depth (and a little width).
+        public sbyte height, build, weight;
+        public float HeightMul => 1f + height / 100f * 0.08f;                 // ±8%
+        public Vector3 BodyScale
+        {
+            get { float h = HeightMul, b = 1f + build / 100f * 0.14f, wt = 1f + weight / 100f * 0.16f; return new Vector3(h * b * (1f + (wt - 1f) * 0.4f), h, h * wt); }
+        }
+
+        public byte[] Pack() => new[] { gender, hair, beard, head, sleeves, vest, outer, trousers, belt, gear, cSkin, cHair, cEyes, cShirt, cTrousers, cCap, cOuter, (byte)0, (byte)height, (byte)build, (byte)weight };
+        public const int PACKED = 21;
         public void Unpack(byte[] b)
         {
-            if (b == null || b.Length < PACKED) return;
+            if (b == null || b.Length < 18) return;   // (saves from before the body sliders have 18 bytes)
+            if (b.Length >= 21) { height = Clamp100(b[18]); build = Clamp100(b[19]); weight = Clamp100(b[20]); } else height = build = weight = 0;
             gender = (byte)(b[0] % 2); hair = b[1]; beard = (byte)(b[2] % BEARDS.Length); head = (byte)(b[3] % HEADS.Length); sleeves = (byte)(b[4] % 2);
             vest = (byte)(b[5] % 3); outer = (byte)(b[6] % 3); trousers = (byte)(b[7] % 2); belt = (byte)(b[8] % 3); gear = b[9];
             cSkin = b[10]; cHair = b[11]; cEyes = b[12]; cShirt = b[13]; cTrousers = b[14]; cCap = b[15]; cOuter = b[16];
         }
+        static sbyte Clamp100(byte v) => (sbyte)Mathf.Clamp((sbyte)v, -100, 100);
         public GuardLook Clone() { var g = new GuardLook(); g.Unpack(Pack()); return g; }
         public bool Same(GuardLook o) { var a = Pack(); var b = o.Pack(); for (int i = 0; i < PACKED; i++) if (a[i] != b[i]) return false; return true; }
         public string Save() => System.Convert.ToBase64String(Pack());
@@ -119,6 +130,7 @@ namespace NightMaintenance
         {
             if (shown != null && shown.Same(L)) return;
             shown = L.Clone();
+            if (root != null) root.localScale = L.BodyScale;   // height / build / weight sliders
             bool fem = female, hat = L.head == 1 || L.head == 2;
             string hs = L.HairStyle;
             bool vestOn = L.vest != 0, outerJ = L.outer != 0;

@@ -364,7 +364,7 @@ namespace NightMaintenance
             if (seated)
             {
                 seatBaseShown = Mathf.MoveTowardsAngle(seatBaseShown, seatBase, Time.deltaTime * 540f);   // a quick swivel
-                camTf.position = chairPos + Vector3.up * 1.3f;
+                camTf.position = chairPos + Vector3.up * (1.3f + (myLook.HeightMul - 1f) * 0.9f);
                 camTf.rotation = Quaternion.Euler(lookPitch, seatBaseShown + seatYaw, 0);
                 TvFocusPose();   // scroll up to lean in on the TV, scroll down to sit back (NMTv.cs)
             }
@@ -376,7 +376,7 @@ namespace NightMaintenance
             }
             else
             {
-                camTf.position = body.position + Vector3.up * (p.crouch ? 0.95f : 1.6f);
+                camTf.position = body.position + Vector3.up * (p.crouch ? 0.95f : 1.6f) * myLook.HeightMul;   // taller guards see from higher up
                 camTf.rotation = Quaternion.Euler(lookPitch, lookYaw, 0);
             }
             flashlight.enabled = p.flashlight && hideIndex < 0;
