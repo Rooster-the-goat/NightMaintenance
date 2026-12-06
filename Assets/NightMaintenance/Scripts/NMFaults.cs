@@ -84,6 +84,7 @@ namespace NightMaintenance
             {
                 int kind = Random.Range(0, 6), hall = kind == F_LIGHTS ? Random.Range(0, hallFuse.Count) : 0;
                 if (FaultOn(kind, kind == F_LIGHTS ? hall : -1)) continue;
+                if (TaskNear(FaultSpot(kind, hall))) continue;   // never on top of another task's station
                 var j = MakeJob(JobType.Fault, new[] { kind, hall });
                 jobs.Add(j);
                 Announce("FAULT · " + FaultName(j) + " · fix it at its panel");
@@ -144,8 +145,55 @@ namespace NightMaintenance
             }
         }
 
+        // is another unfinished task's station (or its 3D panel) within 1.6 m of this fault's panel?
+        bool TaskNear(Spot sp)
+        {
+            foreach (var j in jobs)
+            {
+                if (j.Done || j.ty == JobType.Fault) continue;
+                foreach (var st in j.S)
+                {
+                    if (st.k != StepKind.Station) continue;
+                    var at = st.hasIp ? st.ip : st.at;
+                    var d = at - sp.d; d.y = 0; var d2 = st.at - sp.s; d2.y = 0;
+                    if (d.sqrMagnitude < 1.6f * 1.6f || d2.sqrMagnitude < 1.6f * 1.6f) return true;
+                }
+            }
+            return false;
+        }
+
+        // the fixed fuse boxes step aside while their fault's repair panel is out (so the two never sit inside each other)
+        readonly System.Collections.Generic.List<(Transform box, Transform sticker, int kind, int hall)> fuseBoxes = new System.Collections.Generic.List<(Transform, Transform, int, int)>();
+        bool fuseBoxesTried;
+        void FindFuseBoxes()
+        {
+            fuseBoxesTried = true; fuseBoxes.Clear();
+            Transform grp = null;
+            foreach (var t in levelRoot.GetComponentsInChildren<Transform>(true)) if (t.name == "Fault panels") { grp = t; break; }
+            if (grp == null) return;
+            foreach (Transform b in grp)
+            {
+                int kind = -1, hall = 0;
+                if (b.name == "Fuse box (west door)") kind = F_DOOR_L;
+                else if (b.name == "Fuse box (east door)") kind = F_DOOR_R;
+                else if (b.name == "Fan control box") kind = F_FAN;
+                else if (b.name.StartsWith("Fuse box (hall lights ")) { kind = F_LIGHTS; int.TryParse(b.name.Substring(22).TrimEnd(')'), out hall); hall -= 1; }
+                if (kind < 0) continue;
+                Transform sticker = null;   // the hazard sticker is the small box just above it
+                foreach (Transform o in grp) if (o != b && o.name != b.name && !o.name.StartsWith("Fuse") && !o.name.StartsWith("Fan") && (o.position - (b.position + Vector3.up * 0.18f)).magnitude < 0.12f) { sticker = o; break; }
+                fuseBoxes.Add((b, sticker, kind, hall));
+            }
+        }
+
         void FaultVisuals()
         {
+            if (!fuseBoxesTried && levelRoot != null) FindFuseBoxes();
+            foreach (var fb in fuseBoxes)
+            {
+                bool broken = phase == Phase.Night && FaultOn(fb.kind, fb.kind == F_LIGHTS ? fb.hall : -1);
+                if (fb.box != null && fb.box.gameObject.activeSelf == broken) fb.box.gameObject.SetActive(!broken);
+                if (fb.sticker != null && fb.sticker.gameObject.activeSelf == broken) fb.sticker.gameObject.SetActive(!broken);
+            }
             if (!faultLampTried && levelRoot != null)
             {
                 faultLampTried = true;

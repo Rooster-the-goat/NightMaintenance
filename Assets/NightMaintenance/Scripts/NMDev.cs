@@ -138,6 +138,7 @@ namespace NightMaintenance
                 for (int i = 0; i < hallFuse.Count; i++) { float d = (hallFuse[i].s - players[me].pos).sqrMagnitude; if (d < bd) { bd = d; hall = i; } }
             }
             if (FaultOn(kind, kind == F_LIGHTS ? hall : -1)) { Announce("DEV: that's already broken"); return; }
+            if (TaskNear(FaultSpot(kind, hall))) { Announce("DEV: another task is right by that panel, finish it first"); return; }
             var j = MakeJob(JobType.Fault, new[] { kind, hall });
             jobs.Add(j);
             Announce("DEV: FAULT · " + FaultName(j));
