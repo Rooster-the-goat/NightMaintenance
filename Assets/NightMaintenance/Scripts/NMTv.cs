@@ -88,6 +88,13 @@ namespace NightMaintenance
                 for (int i = 0; i < tvButtonR.Count; i++) tvButtonR[i].sharedMaterial = i == tvCam ? tvOn : tvOff;
                 if (tvLabel != null) tvLabel.text = "CAM " + (tvCam + 1).ToString("00") + " · " + CamName(tvCam);
             }
+            // a camera fault: static on the TV (NMFaults.cs)
+            bool down = CamDown(tvCam);
+            var tm = tvScreen.sharedMaterial;
+            Texture want = down ? (Texture)StaticTex : tvRT;
+            if (tm.mainTexture != want) { tm.mainTexture = want; if (tm.HasProperty("_BaseMap")) tm.SetTexture("_BaseMap", want); }
+            if (down) { tm.mainTextureOffset = new Vector2(Random.value, Random.value); tvCamera.enabled = false; return; }
+            tm.mainTextureOffset = Vector2.zero;
             var me_ = players[me];
             bool watching = phase == Phase.Night && (InOffice(me_.pos) || seatedBy == me) && !(seatedBy == me && me_.camsOpen);
             tvT -= dt;

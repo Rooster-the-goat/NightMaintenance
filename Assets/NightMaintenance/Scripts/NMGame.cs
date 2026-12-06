@@ -51,8 +51,8 @@ namespace NightMaintenance
         // and the shop: a proposal / purchase (shopKind 0 upgrade, 1 supply; shopItem) and a vote on someone's proposal (NMShop.cs)
         public GuardLook look = new GuardLook();
         public int tix; public bool clocked;
-        public int cShop, aShop, cVote, aVote, cClock, aClock; public byte shopItem, shopKind; public bool voteYes;
-        public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; }
+        public int cShop, aShop, cVote, aVote, cClock, aClock, cFuse, aFuse; public byte shopItem, shopKind; public bool voteYes;
+        public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; aFuse = cFuse; }
     }
 
     public class Ping { public Vector3 pos; public int slot; public float t; }
@@ -113,7 +113,7 @@ namespace NightMaintenance
             ShowMenuCamera();
         }
 
-        public const int SCENE_VERSION = 7;   // 6: the office TV · 7: the time clock
+        public const int SCENE_VERSION = 8;   // 6: the office TV · 7: the time clock · 8: fault panels
         [SerializeField] int sceneVersion;
 
         public void EditorBuild()
@@ -186,6 +186,7 @@ namespace NightMaintenance
                 if (p.active) { p.spawnPos = SpawnPoint(k++); p.spawnN++; p.pos = p.spawnPos; }
             }
             ShopNightStarts();   // tonight's supplies, everyone clocked out (NMShop.cs)
+            FaultsNightStart();  // (NMFaults.cs)
             GenJobs();
             StartBots();
             StartJunkers();

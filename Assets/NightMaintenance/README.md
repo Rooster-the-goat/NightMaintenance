@@ -105,6 +105,18 @@ The building follows your plan now (run **Night Maintenance > Rebuild Scene** af
 - **The time clock** is on the ticket booth's east wall. Once every guard has clocked in (**E**), the next night starts. Closing time no longer stops you, so you can shop first.
 - The code is in `NMShop.cs`.
 
+### Faults (night)
+- Now and then something breaks: a west or east door jams half open and can't be shut, the west or east cameras go to static, the office fan stops (power drains 20% faster), or a hall's lights go out.
+- Fix a fault at its panel with the hands-on wiring task (undo the cover's screws, then connect the wires):
+  - door faults: the fuse box in the passage outside that door,
+  - cameras: the office's left (west) or right (east) side monitor,
+  - the fan: the box under the vent on the office's front wall,
+  - lights: the fuse box in that hall.
+- Faults aren't on the checklist. Expect about one a night at first and three or four by night 6, with at most one at once (two from night 4).
+- The seated guard sees a blinking lamp on the desk and a warning under the power readout. Everyone sees faults in red on the map (TAB) and under the checklist.
+- The shop sells the Sturdy wiring upgrade (faults happen 25% less often per level) and Spare fuses (two per night; press **R** at a fault's panel to fix it on the spot).
+- The code is in `NMFaults.cs`.
+
 ## Controls
 
 | Key | Action |

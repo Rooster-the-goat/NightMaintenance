@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace NightMaintenance
 {
-    public enum JobType : byte { Mop, Scrub, Trash, Bus, Repair, Kitchen, Arcade, Sort, Patch }   // Trash = carry a bag out; Sort = the recycling by the dumpster or the freezer's stock; Patch = rewire the sound booth's mixing desk
+    public enum JobType : byte { Mop, Scrub, Trash, Bus, Repair, Kitchen, Arcade, Sort, Patch, Fault }   // Trash = carry a bag out; Sort = the recycling by the dumpster or the freezer's stock; Patch = rewire the sound booth's mixing desk
     public enum StepKind : byte { Hold, Pick, Drop, Wait, Station }   // Station = a minigame (NMStations.cs)
 
     public class JobStep
@@ -30,7 +30,7 @@ namespace NightMaintenance
     {
         [System.NonSerialized] public readonly List<Job> jobs = new List<Job>();
         readonly List<int> doneOrder = new List<int>();
-        static readonly string[] JOB_NAMES = { "Mop", "Scrub", "Trash run", "Bus a table", "Repair", "Kitchen order", "Arcade repair", "Sort (recycling / freezer stock)", "Patch the soundboard" };
+        static readonly string[] JOB_NAMES = { "Mop", "Scrub", "Trash run", "Bus a table", "Repair", "Kitchen order", "Arcade repair", "Sort (recycling / freezer stock)", "Patch the soundboard", "Fix a fault" };
         int nextUid = 1;
 
         static readonly string[] PART_NAMES = { "servo", "wire bundle", "glass eye" };
@@ -53,6 +53,7 @@ namespace NightMaintenance
         List<JobStep> JobSteps(JobType ty, int[] pa, bool day)
         {
             var S = new List<JobStep>();
+            if (ty == JobType.Fault) { S.Add(Station(MgKind.Wiring, FaultSpot(pa[0], pa.Length > 1 ? pa[1] : 0))); return S; }   // NMFaults.cs
             var G = GameOf(ty);
             if (day)
             {
@@ -130,8 +131,9 @@ namespace NightMaintenance
             if (jobs.Count > 8) jobs.RemoveRange(8, jobs.Count - 8);
         }
 
-        public int JobsDone() { int n = 0; foreach (var j in jobs) if (j.Done) n++; return n; }
-        public bool AllJobsDone() => jobs.Count > 0 && JobsDone() == jobs.Count;
+        public int JobsDone() { int n = 0; foreach (var j in jobs) if (j.Done && j.ty != JobType.Fault) n++; return n; }
+        public int ChecklistCount() { int n = 0; foreach (var j in jobs) if (j.ty != JobType.Fault) n++; return n; }   // (faults aren't on it)
+        public bool AllJobsDone() => ChecklistCount() > 0 && JobsDone() == ChecklistCount();
         public int CarriedBy(int slot) { for (int i = 0; i < jobs.Count; i++) if (jobs[i].cb == slot && !jobs[i].Done) return i; return -1; }
 
         // ---- host: the job steps ----
@@ -152,10 +154,11 @@ namespace NightMaintenance
         void JobAdvance(Job j, int ji)
         {
             j.hp = 0;
+            if (FaultFixed(j)) return;   // NMFaults.cs
             if (j.day && j.Done) { DayReward(j, 100); jobs.Remove(j); return; }   // a Day Shift ticket with no minigame (a trash run): paid when it's done
             var s = j.Cur;
             if (s != null && s.k == StepKind.Wait) j.wt = s.dur;
-            if (j.Done) { doneOrder.Add(ji); Announce(JOB_NAMES[(int)j.ty] + " - done · checklist " + JobsDone() + "/" + jobs.Count + (AllJobsDone() ? " · now survive till 6 AM" : "")); }
+            if (j.Done) { doneOrder.Add(ji); Announce(JOB_NAMES[(int)j.ty] + " - done · checklist " + JobsDone() + "/" + ChecklistCount() + (AllJobsDone() ? " · now survive till 6 AM" : "")); }
         }
 
         void JobsStep(float dt)

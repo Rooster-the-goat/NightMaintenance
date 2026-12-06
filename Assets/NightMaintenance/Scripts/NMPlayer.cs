@@ -276,7 +276,8 @@ namespace NightMaintenance
                 case StepKind.Wait: prompt = "Baking... " + Mathf.CeilToInt(jb.wt) + "s"; break;
                 case StepKind.Station:
                     if (jb.lockBy >= 0 && jb.lockBy != me) { prompt = "In use by " + players[jb.lockBy].name; break; }
-                    prompt = "E · " + Minigame.Name(st.game) + (jb.hp > 0.01f ? "  (" + Mathf.RoundToInt(jb.hp * 100) + "% done)" : "");
+                    prompt = "E · " + (jb.ty == JobType.Fault ? "fix: " + FaultName(jb) : Minigame.Name(st.game)) + (jb.hp > 0.01f ? "  (" + Mathf.RoundToInt(jb.hp * 100) + "% done)" : "");
+                    if (FuseKey(p, best)) prompt += "   ·   R · spare fuse (" + fusesNow + " left)";   // NMFaults.cs
                     if (Pressed(Key.E)) RequestStation(p, jb);
                     break;
                 case StepKind.Pick:
@@ -352,6 +353,7 @@ namespace NightMaintenance
         void UpdateVisuals(float dt)
         {
             TvUpdate(dt);
+            FaultVisuals();
             if (flashlight != null) { flashlight.range = 20f * (1f + 0.25f * upLv[3]); flashlight.spotAngle = 55f + 6f * upLv[3]; }   // Brighter flashlight (NMShop.cs)
             TaskToolVisuals(dt);
             bool isDay = phase == Phase.Day;
@@ -383,8 +385,8 @@ namespace NightMaintenance
             }
 
             // doors slide up into the ceiling when open
-            if (doorLTf != null) doorLTf.position = Vector3.Lerp(doorLTf.position, OfficeDoorPos(true) + Vector3.up * (doorL ? 1.5f : 4.45f), k);
-            if (doorRTf != null) doorRTf.position = Vector3.Lerp(doorRTf.position, OfficeDoorPos(false) + Vector3.up * (doorR ? 1.5f : 4.45f), k);
+            if (doorLTf != null) doorLTf.position = Vector3.Lerp(doorLTf.position, OfficeDoorPos(true) + Vector3.up * (doorL ? 1.5f : FaultOn(F_DOOR_L) ? 3.0f : 4.45f), k);   // jammed half open (NMFaults.cs)
+            if (doorRTf != null) doorRTf.position = Vector3.Lerp(doorRTf.position, OfficeDoorPos(false) + Vector3.up * (doorR ? 1.5f : FaultOn(F_DOOR_R) ? 3.0f : 4.45f), k);
 
             if (working) UpdateJobVisuals(); else ClearJobVisuals();
             UpdateThreatVisuals(dt, k, inNight);
@@ -403,6 +405,7 @@ namespace NightMaintenance
                 var l = roomLights[i];
                 if (l == null) continue;
                 if (isDay) { l.enabled = true; continue; }   // the lights are steady by day
+                if (inNight && i < roomLightRoom.Count && RoomDark(roomLightRoom[i])) { l.enabled = false; continue; }   // a lights fault (NMFaults.cs)
                 bool flick = flickRoom >= 0 && i < roomLightRoom.Count && roomLightRoom[i] == flickRoom;
                 bool unsteady = i < roomLightFlicker.Count && roomLightFlicker[i];
                 if (flick) l.enabled = Random.value < 0.5f;

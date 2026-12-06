@@ -161,6 +161,7 @@ namespace NightMaintenance
             safety.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
 
             BuildOfficeRoom(P);
+            BuildFaultPanels(P);   // NMFaults.cs
             BuildFurniture(P);
             BuildRoomSigns(Group("Room signs", Vector3.zero, P));
             BuildLights();
@@ -364,6 +365,34 @@ namespace NightMaintenance
         }
 
         // the guard's office: desk, monitors, the chair, and the two security doors
+        // the fault panels: a grey fuse box at each door passage and in each hall, the office fan's control box and vent,
+        // and the warning lamp on the desk (NMFaults.cs). The hands-on task builds its own open panel over the box.
+        void BuildFaultPanels(Transform P)
+        {
+            var g = Group("Fault panels", Vector3.zero, P);
+            void FuseBox(Spot sp, string label)
+            {
+                var to = sp.s - sp.d; to.y = 0;
+                float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                var b = Box(sp.d + Vector3.up * 0.3f, new Vector3(0.36f, 0.46f, 0.1f), new Color(.42f, .45f, .43f), false, g, PrimitiveType.Cube, false, yaw);
+                b.name = label;
+                var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+                Box(sp.d + Vector3.up * 0.48f + fwd * 0.055f, new Vector3(0.05f, 0.05f, 0.01f), new Color(1f, .8f, .2f), false, g, PrimitiveType.Cube, true, yaw);   // a hazard sticker
+            }
+            FuseBox(faultSpots[F_DOOR_L], "Fuse box (west door)");
+            FuseBox(faultSpots[F_DOOR_R], "Fuse box (east door)");
+            FuseBox(faultSpots[F_FAN], "Fan control box");
+            for (int i = 0; i < hallFuse.Count; i++) FuseBox(hallFuse[i], "Fuse box (hall lights " + (i + 1) + ")");
+            // the office's vent, high on the front wall above the fan's box
+            var v = faultSpots[F_FAN].d; v.y = 2.25f;
+            Box(v, new Vector3(0.7f, 0.45f, 0.06f), new Color(.6f, .62f, .64f), false, g);
+            for (int k = 0; k < 5; k++) Box(v + new Vector3(0, -0.16f + k * 0.08f, -0.035f), new Vector3(0.62f, 0.025f, 0.02f), new Color(.2f, .2f, .22f), false, g);
+            // the warning lamp on the desk, left of the camera map
+            var lamp = Box(V(-1.0f, 0.8f, 0.62f), new Vector3(0.07f, 0.06f, 0.07f), new Color(.25f, .06f, .05f), false, g, PrimitiveType.Sphere);
+            lamp.name = "Fault lamp";
+            Box(V(-1.0f, 0.775f, 0.62f), new Vector3(0.09f, 0.02f, 0.09f), new Color(.15f, .15f, .16f), false, g, PrimitiveType.Cylinder);
+        }
+
         void BuildOfficeRoom(Transform P)
         {
             var o = Group("Office", Vector3.zero, P);

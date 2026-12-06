@@ -22,6 +22,7 @@ namespace NightMaintenance
             new Upgrade { name = "Quick hands", desc = "Hold-E tasks go 15% faster, per level.", price = new[] { 120, 240 } },
             new Upgrade { name = "Brighter flashlight", desc = "A longer, wider beam that drives animatronics off 20% sooner, per level.", price = new[] { 100, 200 } },
             new Upgrade { name = "Camera tools", desc = "Lure, flicker and flash recharge 20% faster, per level.", price = new[] { 150, 300 } },
+            new Upgrade { name = "Sturdy wiring", desc = "Faults happen 25% less often, per level.", price = new[] { 150, 300 } },
         };
         public class Supply { public string name, desc; public int price; }
         public static readonly Supply[] SUPPLIES =
@@ -29,12 +30,13 @@ namespace NightMaintenance
             new Supply { name = "Spare battery", desc = "When the power runs out, it comes back at 20% (once).", price = 60 },
             new Supply { name = "Energy drinks", desc = "Every guard moves 10% faster.", price = 40 },
             new Supply { name = "Flash bulbs", desc = "The camera flash uses no power.", price = 50 },
+            new Supply { name = "Spare fuses", desc = "Two fuses: R at a fault's panel fixes it on the spot.", price = 45 },
         };
         public const float VOTE_TIME = 30f;
 
         // the team's upgrades (levels) and supplies (bits: bought for the next night / in use tonight). The host's, sent to everyone.
-        [System.NonSerialized] public byte[] upLv = new byte[5];
-        [System.NonSerialized] public byte supplyNext, supplyNow;
+        [System.NonSerialized] public byte[] upLv = new byte[6];
+        [System.NonSerialized] public byte supplyNext, supplyNow, fusesNow;
         [System.NonSerialized] public sbyte voteItem = -1, voteBy = -1;
         [System.NonSerialized] public float voteT;
         [System.NonSerialized] public byte voteMask;
@@ -61,14 +63,14 @@ namespace NightMaintenance
 
         void WriteShop(System.IO.BinaryWriter w)
         {
-            w.Write(upLv); w.Write(supplyNext); w.Write(supplyNow);
+            w.Write(upLv); w.Write(supplyNext); w.Write(supplyNow); w.Write(fusesNow);
             w.Write(voteItem); w.Write(voteBy); w.Write(voteT); w.Write(voteMask);
         }
 
         void ReadShop(System.IO.BinaryReader r)
         {
             var u = r.ReadBytes(upLv.Length); System.Array.Copy(u, upLv, Mathf.Min(u.Length, upLv.Length));
-            supplyNext = r.ReadByte(); supplyNow = r.ReadByte();
+            supplyNext = r.ReadByte(); supplyNow = r.ReadByte(); fusesNow = r.ReadByte();
             voteItem = r.ReadSByte(); voteBy = r.ReadSByte(); voteT = r.ReadSingle(); voteMask = r.ReadByte();
         }
 
@@ -289,7 +291,7 @@ namespace NightMaintenance
             if (!shopOpen) return;
             if (phase != Phase.Day) { shopOpen = false; return; }
             Dim(0.6f);
-            float pw = 720, ph = 480, x = w / 2 - pw / 2, y = h / 2 - ph / 2;
+            float pw = 720, ph = 560, x = w / 2 - pw / 2, y = h / 2 - ph / 2;
             Fill(new Rect(x, y, pw, ph), new Color(0.06f, 0.1f, 0.07f, 0.96f));
             GUI.Label(new Rect(x, y + 8, pw, 34), "PIZZERIA SUPPLY CO.", Tint(big, new Color(0.4f, 1f, 0.55f)).Center());
             GUI.Label(new Rect(x + 16, y + 40, pw - 32, 22), "Team money $" + money + "   ·   your tickets " + myTickets, Tint(small, new Color(0.6f, 1f, 0.6f)).Center());
@@ -321,7 +323,7 @@ namespace NightMaintenance
                     if (GUI.Button(new Rect(r.xMax - 170, r.y + 9, 160, 34), btn)) { p.shopKind = 0; p.shopItem = (byte)i; p.cShop++; }
                     GUI.enabled = true;
                 }
-                GUI.Label(new Rect(x + 16, ry + 5 * 58 + 4, pw - 32, 22), ActivePlayers() > 1 ? "Upgrades are for good, so every guard has to agree (Y) within 30 seconds." : "Upgrades are for good.", small.Center());
+                GUI.Label(new Rect(x + 16, ry + UPGRADES.Length * 58 + 4, pw - 32, 22), ActivePlayers() > 1 ? "Upgrades are for good, so every guard has to agree (Y) within 30 seconds." : "Upgrades are for good.", small.Center());
             }
             else
             {
@@ -336,7 +338,7 @@ namespace NightMaintenance
                     if (GUI.Button(new Rect(r.xMax - 170, r.y + 9, 160, 34), got ? "READY FOR TONIGHT" : "BUY $" + s.price)) { p.shopKind = 1; p.shopItem = (byte)i; p.cShop++; }
                     GUI.enabled = true;
                 }
-                GUI.Label(new Rect(x + 16, ry + 3 * 58 + 4, pw - 32, 22), "Supplies last one night. Anyone can buy them with the team's money.", small.Center());
+                GUI.Label(new Rect(x + 16, ry + SUPPLIES.Length * 58 + 4, pw - 32, 22), "Supplies last one night. Anyone can buy them with the team's money.", small.Center());
             }
             if (GUI.Button(new Rect(x + pw / 2 - 90, y + ph - 50, 180, 36), "LOG OFF (Esc)") || Pressed(Key.Escape)) shopOpen = false;
         }

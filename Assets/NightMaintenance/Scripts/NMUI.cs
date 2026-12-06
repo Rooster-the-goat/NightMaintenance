@@ -162,6 +162,7 @@ namespace NightMaintenance
             GUI.Label(new Rect(w - 280, 82, 260, 22), "DOORS  W " + (doorL ? "SHUT" : "open") + "  ·  E " + (doorR ? "SHUT" : "open") + "  ·  BLIND " + (blind ? "DOWN" : "up"), small.Right());
             if (GeneratorHit && (int)(Time.time * 2) % 2 == 0) GUI.Label(new Rect(w - 280, 102, 260, 22), "GENERATOR ×2 DRAIN", Tint(small, new Color(1f, 0.55f, 0.2f)).Right());
             DrawChecklist(16, seated && p.camsOpen ? 80 : 16);
+            DrawFaultWarning(w);
             // bottom left: the team
             float ty = h - 24;
             for (int i = MAXP - 1; i >= 0; i--)
@@ -213,14 +214,21 @@ namespace NightMaintenance
         void DrawChecklist(float x, float y)
         {
             Fill(new Rect(x, y, 270, 26 + jobs.Count * 20), new Color(0, 0, 0, 0.55f));
-            GUI.Label(new Rect(x + 10, y + 3, 250, 20), "CHECKLIST " + JobsDone() + "/" + jobs.Count, Tint(small, new Color(1f, 0.81f, 0.25f)));
+            GUI.Label(new Rect(x + 10, y + 3, 250, 20), "CHECKLIST " + JobsDone() + "/" + ChecklistCount(), Tint(small, new Color(1f, 0.81f, 0.25f)));
+            int row = 0;
             for (int i = 0; i < jobs.Count; i++)
             {
                 var j = jobs[i]; var s = j.Cur;
+                if (j.ty == JobType.Fault) continue;
                 string line = JOB_NAMES[(int)j.ty] + (j.Done ? "  ✓" : j.cb >= 0 ? "  (" + players[j.cb].name + " is carrying)"
                     : s != null && s.k == StepKind.Station && j.lockBy >= 0 ? "  (" + players[j.lockBy].name + " " + Mathf.RoundToInt(j.hp * 100) + "%)"
                     : s != null && j.S.Count > 1 ? "  " + j.si + "/" + j.S.Count : "");
-                GUI.Label(new Rect(x + 10, y + 23 + i * 20, 260, 20), line, j.Done ? Tint(small, new Color(0.5f, 0.9f, 0.5f)) : small);
+                GUI.Label(new Rect(x + 10, y + 23 + row++ * 20, 260, 20), line, j.Done ? Tint(small, new Color(0.5f, 0.9f, 0.5f)) : small);
+            }
+            foreach (var j in jobs)   // faults: under the checklist, in red (NMFaults.cs)
+            {
+                if (j.ty != JobType.Fault || j.Done) continue;
+                GUI.Label(new Rect(x + 10, y + 23 + row++ * 20, 260, 20), "⚠ " + FaultName(j) + (j.lockBy >= 0 ? "  (" + players[j.lockBy].name + ")" : ""), Tint(small, new Color(1f, 0.4f, 0.35f)));
             }
         }
 
@@ -307,6 +315,14 @@ namespace NightMaintenance
             GUI.DrawTexture(full, vignetteTex, ScaleMode.StretchToFill);
             GUI.color = o;
             if (Random.value < 0.04f) Fill(new Rect(0, Random.Range(0f, h), w, Random.Range(2f, 10f)), new Color(1, 1, 1, 0.06f));   // a rolling glitch line
+            if (BodyCamSlot(camIndex) < 0 && CamDown(camIndex))   // a camera fault: no picture (NMFaults.cs)
+            {
+                GUI.color = new Color(1, 1, 1, 0.92f);
+                GUI.DrawTextureWithTexCoords(full, StaticTex, new Rect(Random.value, Random.value, w / 192f, h / 128f));
+                GUI.color = o;
+                GUI.Label(new Rect(0, h / 2 - 40, w, 40), "NO SIGNAL", title);
+                GUI.Label(new Rect(0, h / 2 + 4, w, 26), "Fix it at the office's " + (cams[camIndex].eye.x < 0 ? "left" : "right") + " side monitor", Tint(label, Color.white).Center());
+            }
             // timestamp, under the camera's name
             GUI.Label(new Rect(w - 420, 126, 400, 22), "NIGHT " + night + "  " + ClockText(), Tint(small, new Color(0.9f, 0.95f, 0.85f)).Right());
         }
@@ -400,6 +416,7 @@ namespace NightMaintenance
                 var s = j.Cur;
                 if (s == null) continue;
                 var q = M(s.at);
+                if (j.ty == JobType.Fault) { if ((int)(Time.time * 3) % 2 == 0) Fill(new Rect(q.x - 7, q.y - 7, 14, 14), new Color(1f, 0.2f, 0.15f)); GUI.Label(new Rect(q.x + 8, q.y - 10, 200, 20), FaultName(j), Tint(small, new Color(1f, 0.45f, 0.4f))); continue; }   // a fault (NMFaults.cs)
                 Fill(new Rect(q.x - 4, q.y - 4, 8, 8), new Color(1f, 0.85f, 0.3f));
             }
             foreach (var g in pings) { var q = M(g.pos); Fill(new Rect(q.x - 7, q.y - 7, 14, 14), COLORS[players[g.slot].color % COLORS.Length] * new Color(1, 1, 1, 0.6f)); }

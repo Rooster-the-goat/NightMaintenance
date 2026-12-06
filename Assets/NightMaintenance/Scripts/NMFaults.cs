@@ -1,0 +1,176 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace NightMaintenance
+{
+    // Faults (night): now and then something in the building breaks, and someone has to go and fix it at the panel
+    // beside what broke, with the hands-on wiring task (the cover's screws, then the wires).
+    //   - West / east door jams half open: it can't be shut until it's fixed (panel in the passage outside it).
+    //   - West / east cameras drop to static: fixed at the office's left / right side monitor.
+    //   - The office vent fan stops: power drains 20% faster (panel on the office's front wall).
+    //   - A hall's lights black out (the fuse box in that hall).
+    // A fault is a Job (JobType.Fault, pa = { kind, hall }), so it's synced, locked and played like any station,
+    // but it isn't on the checklist. Not often: about one a night at first, a few by night 6, at most one or two at once.
+    // The seated guard gets the desk's warning lamp; everyone sees faults on the map (red). Spare fuses (a supply)
+    // fix one on the spot (R at the panel). Sturdy wiring (an upgrade) makes them rarer.
+    public partial class NMGame
+    {
+        public const int F_DOOR_L = 0, F_DOOR_R = 1, F_CAMS_W = 2, F_CAMS_E = 3, F_FAN = 4, F_LIGHTS = 5;
+        static readonly string[] FAULT_NAMES = { "West door jammed", "East door jammed", "West cameras down", "East cameras down", "Office fan stopped", "Lights out" };
+
+        // where each fault is fixed: [kind] for 0..4, and one fuse box per hall for the lights
+        [System.NonSerialized] public Spot[] faultSpots = new Spot[5];
+        [System.NonSerialized] public readonly System.Collections.Generic.List<Spot> hallFuse = new System.Collections.Generic.List<Spot>();
+        readonly System.Collections.Generic.List<int> hallFuseRoom = new System.Collections.Generic.List<int>();
+        float faultT;
+
+        // (from ParseJobSpots) the panels. Spot.d is the panel (the task's box is built there), Spot.s where you stand.
+        void ParseFaultSpots()
+        {
+            Spot W(Vector3 d, Vector3 s) => new Spot { d = d, s = s };
+            // old-coordinate rooms (the office and its passages never moved): V
+            faultSpots[F_DOOR_L] = W(V(-5.0f, 1.0f, -1.17f), V(-5.0f, -0.3f));   // the west passage's north wall
+            faultSpots[F_DOOR_R] = W(V(5.0f, 1.0f, -1.17f), V(5.0f, -0.3f));
+            faultSpots[F_CAMS_W] = W(V(-0.9f, 0.78f, 0.42f), V(-0.9f, 1.05f));    // in front of the left side monitor
+            faultSpots[F_CAMS_E] = W(V(0.9f, 0.78f, 0.42f), V(0.9f, 1.05f));
+            faultSpots[F_FAN] = W(V(2.0f, 0.95f, -2.33f), V(2.0f, -1.45f));       // the office's front wall, right of the desk
+            hallFuse.Clear(); hallFuseRoom.Clear();
+            void H(float dx, float dz, float sx, float sz, bool newCoords)
+            {
+                var d = newCoords ? VR(dx, 1.0f, dz) : V(dx, 1.0f, dz);
+                var s = newCoords ? VR(sx, sz) : V(sx, sz);
+                hallFuse.Add(W(d, s)); hallFuseRoom.Add(RoomAt(s));
+            }
+            H(2.0f, -14.33f, 2.0f, -15.18f, true);        // MAIN HALL, south wall
+            H(-28.27f, -37.1f, -27.42f, -37.1f, true);    // NORTH HALL WEST, west wall
+            H(3.0f, -38.67f, 3.0f, -37.82f, true);        // NORTH HALL EAST, north wall
+            H(-18.43f, -25f, -19.28f, -25f, true);        // STAGE HALL, east wall
+            H(.17f, -23f, -.68f, -23f, true);             // KITCHEN HALL, east wall
+            H(-18.43f, -3f, -19.28f, -3f, true);          // PARTY HALL, east wall
+            H(-29.03f, -11f, -29.88f, -11f, true);        // ARCADE HALL, east wall
+            H(-6.73f, -8f, -7.58f, -8f, false);           // WEST HALL, east wall
+            H(6.73f, -8f, 7.58f, -8f, false);             // EAST HALL, west wall
+        }
+
+        Spot FaultSpot(int kind, int hall) => kind == F_LIGHTS ? hallFuse[Mathf.Clamp(hall, 0, hallFuse.Count - 1)] : faultSpots[Mathf.Clamp(kind, 0, 4)];
+        public string FaultName(Job j) => j.pa[0] == F_LIGHTS ? "Lights out · " + RoomName(hallFuseRoom[Mathf.Clamp(j.pa[1], 0, hallFuseRoom.Count - 1)]) : FAULT_NAMES[Mathf.Clamp(j.pa[0], 0, 4)];
+        string RoomName(int r) => r >= 0 && r < rooms.Count ? rooms[r].name : "a hall";
+
+        public bool FaultOn(int kind, int hall = -1)
+        {
+            foreach (var j in jobs) if (j.ty == JobType.Fault && !j.Done && j.pa[0] == kind && (hall < 0 || j.pa[1] == hall)) return true;
+            return false;
+        }
+        public int FaultCount() { int n = 0; foreach (var j in jobs) if (j.ty == JobType.Fault && !j.Done) n++; return n; }
+        public bool CamDown(int c) => c >= 0 && c < CamCount && FaultOn(cams[c].eye.x < 0 ? F_CAMS_W : F_CAMS_E);
+        public bool RoomDark(int room)
+        {
+            foreach (var j in jobs) if (j.ty == JobType.Fault && !j.Done && j.pa[0] == F_LIGHTS && j.pa[1] < hallFuseRoom.Count && hallFuseRoom[j.pa[1]] == room) return true;
+            return false;
+        }
+        public float FaultDrainMul => FaultOn(F_FAN) ? 1.2f : 1f;
+
+        // ---- host: when the next one breaks ----
+        void FaultsNightStart() { faultT = Random.Range(70f, 110f); fusesNow = (byte)(Supplied(3) ? 2 : 0); }
+
+        void FaultsStep(float dt)
+        {
+            faultT -= dt;
+            if (faultT > 0) return;
+            float k = (night - 1) / 5f;
+            faultT = Mathf.Lerp(260f, 120f, k) * (1f + 0.25f * upLv[5]) * Random.Range(0.8f, 1.2f);   // ~1 a night on night 1, 3-4 by night 6
+            if (FaultCount() >= (night >= 4 ? 2 : 1)) return;
+            for (int tries = 0; tries < 10; tries++)
+            {
+                int kind = Random.Range(0, 6), hall = kind == F_LIGHTS ? Random.Range(0, hallFuse.Count) : 0;
+                if (FaultOn(kind, kind == F_LIGHTS ? hall : -1)) continue;
+                var j = MakeJob(JobType.Fault, new[] { kind, hall });
+                jobs.Add(j);
+                Announce("FAULT · " + FaultName(j) + " · fix it at its panel");
+                return;
+            }
+        }
+
+        // ---- host: the effects that are the host's to apply (every night step) ----
+        void FaultEffects()
+        {
+            if (FaultOn(F_DOOR_L)) doorL = false;   // jammed open
+            if (FaultOn(F_DOOR_R)) doorR = false;
+        }
+
+        // ---- host: a spare fuse swapped in (R at a fault's panel) ----
+        void HostFuse(int slot, int ji)
+        {
+            if (fusesNow == 0 || ji < 0 || ji >= jobs.Count) return;
+            var j = jobs[ji]; var p = players[slot];
+            if (j.ty != JobType.Fault || j.Done || (j.lockBy >= 0 && j.lockBy != slot)) return;
+            if ((j.Cur.at - p.pos).magnitude > j.Cur.r + 1f) return;
+            fusesNow--;
+            j.lockBy = -1; j.si = j.S.Count; jobs.RemoveAt(ji);
+            Announce("Fixed with a spare fuse · " + FaultName(j) + " (" + fusesNow + " left)");
+        }
+
+        // a fault finished (from JobAdvance): off the list, it's working again
+        bool FaultFixed(Job j)
+        {
+            if (j.ty != JobType.Fault || !j.Done) return false;
+            jobs.Remove(j);
+            Announce("Fixed · " + FaultName(j));
+            return true;
+        }
+
+        // ---- this guard: R at a fault's panel ----
+        bool FuseKey(PlayerState p, int ji)
+        {
+            if (fusesNow == 0 || ji < 0 || ji >= jobs.Count || jobs[ji].ty != JobType.Fault) return false;
+            if (Pressed(Key.R)) { p.actJob = ji; p.cFuse++; }
+            return true;
+        }
+
+        // ---- visuals (every computer) ----
+        Renderer faultLamp; bool faultLampTried;
+        static Texture2D staticTex;
+
+        public static Texture2D StaticTex
+        {
+            get
+            {
+                if (staticTex != null) return staticTex;
+                staticTex = new Texture2D(96, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point, name = "Static" };
+                var px = new Color32[96 * 64];
+                for (int i = 0; i < px.Length; i++) { byte v = (byte)Random.Range(20, 235); px[i] = new Color32(v, v, v, 255); }
+                staticTex.SetPixels32(px); staticTex.Apply();
+                return staticTex;
+            }
+        }
+
+        void FaultVisuals()
+        {
+            if (!faultLampTried && levelRoot != null)
+            {
+                faultLampTried = true;
+                foreach (var t in levelRoot.GetComponentsInChildren<Transform>(true)) if (t.name == "Fault lamp") { faultLamp = t.GetComponent<Renderer>(); break; }
+            }
+            if (faultLamp != null)
+            {
+                bool on = phase == Phase.Night && FaultCount() > 0 && (int)(Time.time * 2.5f) % 2 == 0;
+                faultLamp.sharedMaterial = Mat(on ? new Color(1f, 0.12f, 0.08f) : new Color(0.25f, 0.06f, 0.05f), on);
+            }
+        }
+
+        // the seated guard's warning (under the power readout)
+        void DrawFaultWarning(float w)
+        {
+            if (seatedBy != me || FaultCount() == 0) return;
+            float y = 124;
+            foreach (var j in jobs)
+            {
+                if (j.ty != JobType.Fault || j.Done) continue;
+                bool blink = (int)(Time.time * 2.5f) % 2 == 0;
+                GUI.Label(new Rect(w - 420, y, 400, 22), "⚠ FAULT · " + FaultName(j), Tint(small, blink ? new Color(1f, 0.35f, 0.3f) : new Color(0.75f, 0.2f, 0.18f)).Right());
+                y += 20;
+            }
+            if (fusesNow > 0) GUI.Label(new Rect(w - 420, y, 400, 22), "Spare fuses: " + fusesNow + " (R at a fault's panel)", small.Right());
+        }
+    }
+}
