@@ -225,6 +225,26 @@ namespace NightMaintenance
             PlaceCamera(p, false);
         }
 
+        Transform doorLBot, doorRBot;
+        // the scene's door slab becomes the top half; a copy of it becomes the bottom half (made once, at runtime)
+        void DoorHalves(Transform top, ref Transform bot, Vector3 at, bool closed, bool jammed, float k)
+        {
+            if (top == null) return;
+            if (bot == null)
+            {
+                var sc = top.localScale; sc.y = 1.5f; top.localScale = sc;
+                bot = Instantiate(top.gameObject, top.parent).transform;
+                bot.name = top.name + " (bottom half)";
+                var ts = top.childCount > 0 ? top.GetChild(0) : null; var bs = bot.childCount > 0 ? bot.GetChild(0) : null;   // the hazard stripe sits on the meeting edges
+                if (ts != null) ts.localPosition = new Vector3(0, -0.47f, 0);
+                if (bs != null) bs.localPosition = new Vector3(0, 0.47f, 0);
+            }
+            float topY = closed ? 2.25f : jammed ? 3.0f : 3.85f;
+            float botY = closed ? 0.75f : jammed ? -0.05f : -0.85f;
+            top.position = Vector3.Lerp(top.position, at + Vector3.up * topY, k);
+            bot.position = Vector3.Lerp(bot.position, at + Vector3.up * botY, k);
+        }
+
         void Ping(PlayerState p)
         {
             var at = Physics.Raycast(camTf.position, camTf.forward, out var hit, 40f) ? hit.point : camTf.position + camTf.forward * 10f;
@@ -392,9 +412,9 @@ namespace NightMaintenance
                 foreach (var e in b.eyes) if (e != null) e.sharedMaterial = Mat(eye, true);
             }
 
-            // doors slide up into the ceiling when open
-            if (doorLTf != null) doorLTf.position = Vector3.Lerp(doorLTf.position, OfficeDoorPos(true) + Vector3.up * (doorL ? 1.5f : FaultOn(F_DOOR_L) ? 3.0f : 4.45f), k);   // jammed half open (NMFaults.cs)
-            if (doorRTf != null) doorRTf.position = Vector3.Lerp(doorRTf.position, OfficeDoorPos(false) + Vector3.up * (doorR ? 1.5f : FaultOn(F_DOOR_R) ? 3.0f : 4.45f), k);
+            // the doors close from the top and the bottom at once, meeting in the middle (open: into the ceiling and the floor)
+            DoorHalves(doorLTf, ref doorLBot, OfficeDoorPos(true), doorL, FaultOn(F_DOOR_L), k);   // jammed: stuck part-way (NMFaults.cs)
+            DoorHalves(doorRTf, ref doorRBot, OfficeDoorPos(false), doorR, FaultOn(F_DOOR_R), k);
 
             if (working) UpdateJobVisuals(); else ClearJobVisuals();
             UpdateThreatVisuals(dt, k, inNight);
