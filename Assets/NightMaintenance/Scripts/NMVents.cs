@@ -315,6 +315,7 @@ namespace NightMaintenance
             if (levelRoot == null) return;
             if (vents.Count == 0) ParseVents();
             if (!ventGratesBuilt) VentGrates();
+            VentRadarScreen(dt);   // the radar on the right-hand side monitor
             if (crawlers.Count == 0) foreach (var d in VENT_DEFS) crawlers.Add(new Crawler { def = d });
             var ov = vents[VENT_OFFICE].p;
             var into = (V(0, 0) - ov); into.y = 0; var rot = Quaternion.LookRotation(into.sqrMagnitude > 0.01f ? into.normalized : Vector3.forward);
@@ -380,54 +381,105 @@ namespace NightMaintenance
             c.tell.minDistance = 1.5f; c.tell.maxDistance = 12f; c.tell.playOnAwake = false;
         }
 
-        // ---------------- the vent radar (the seated guard) ----------------
+        // ---------------- the vent radar: on the office's right-hand side monitor ----------------
+        // (it used to be a box over the seated guard's view; now it's on the desk, for everyone in the office)
+        const float RADAR_PERIOD = 1.6f;
         float radarT; readonly Vector3[] blips = new Vector3[4]; readonly bool[] blipOn = new bool[4];
-        void DrawVentRadar(float w, float h)
+        Transform radarRoot, radarSweep; readonly Transform[] radarBlip = new Transform[4];
+        Renderer radarOffice; TextMesh radarDoor, radarSeal; Material radarRed, radarAmber, radarBlue;
+        Vector3 rC, rR, rU, rN; float rx0, rx1, rz0, rz1;
+
+        Vector3 RadarAt(float u, float v, float lift) => rC + rR * u + rU * v + rN * lift;
+        Vector2 RadarMap(Vector3 p) => new Vector2(-0.28f + (p.x - rx0) / Mathf.Max(1, rx1 - rx0) * 0.56f, -0.15f + (p.z - rz0) / Mathf.Max(1, rz1 - rz0) * 0.26f);
+
+        GameObject RadarBox(Vector2 a, Vector2 size, float lift, Material m, float angle = 0)
         {
-            if (vents.Count == 0 || phase != Phase.Night) return;
-            const float PERIOD = 1.6f;
-            bool rp = Event.current.type == EventType.Repaint;   // (OnGUI runs more than once a frame)
-            if (rp) radarT += Time.deltaTime;
-            if (rp && radarT >= PERIOD)
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(g.GetComponent<Collider>());
+            g.transform.SetParent(radarRoot, true);
+            g.transform.SetPositionAndRotation(RadarAt(a.x, a.y, lift), Quaternion.LookRotation(-rN, Vector3.up) * Quaternion.Euler(0, 0, angle));
+            g.transform.localScale = new Vector3(size.x, size.y, 0.002f);
+            var r = g.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return g;
+        }
+
+        TextMesh RadarText(string t, Vector2 a, float size, Color c, TextAnchor anchor)
+        {
+            var go = new GameObject("Radar text"); go.transform.SetParent(radarRoot, true);
+            go.transform.SetPositionAndRotation(RadarAt(a.x, a.y, 0.012f), Quaternion.LookRotation(-rN, Vector3.up));
+            var tm = go.AddComponent<TextMesh>();
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font != null) { tm.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = TextMat(font); }
+            tm.text = t; tm.fontSize = 48; tm.characterSize = size; tm.anchor = anchor; tm.color = c;
+            return tm;
+        }
+
+        void BuildRadarScreen()
+        {
+            rC = V(0.9f, 1.05f, 0.11f);                                   // the right-hand side monitor's screen (NMBuild)
+            rN = V(0.9f, 1.05f, 1f) - V(0.9f, 1.05f, 0f); rN.y = 0; rN.Normalize();   // out of the screen, towards the chair
+            rU = Vector3.up; rR = Vector3.Cross(Vector3.up, -rN);
+            rC += rN * 0.005f;                                            // the screen's front face
+            rx0 = rz0 = float.MaxValue; rx1 = rz1 = float.MinValue;
+            foreach (var n in vents) { rx0 = Mathf.Min(rx0, n.p.x); rx1 = Mathf.Max(rx1, n.p.x); rz0 = Mathf.Min(rz0, n.p.z); rz1 = Mathf.Max(rz1, n.p.z); }
+            radarRoot = new GameObject("Vent radar (side monitor)").transform; radarRoot.SetParent(transform, false);
+            var bg = Mat(new Color(0.02f, 0.07f, 0.04f), true); var line = Mat(new Color(0.18f, 0.55f, 0.32f), true);
+            var node = Mat(new Color(0.3f, 0.8f, 0.45f), true);
+            radarRed = Mat(new Color(0.95f, 0.3f, 0.25f), true); radarAmber = Mat(new Color(1f, 0.8f, 0.3f), true); radarBlue = Mat(new Color(0.6f, 0.8f, 1f), true);
+            RadarBox(Vector2.zero, new Vector2(0.655f, 0.415f), 0.002f, bg);
+            for (int a = 0; a < vents.Count; a++) foreach (var b in vents[a].links) if (b > a)
+            {
+                var pa = RadarMap(vents[a].p); var pb = RadarMap(vents[b].p); var d = pb - pa;
+                RadarBox((pa + pb) / 2, new Vector2(d.magnitude, 0.004f), 0.006f, line, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            }
+            foreach (var n in vents)
+            {
+                if (!n.grate) continue;
+                var q = RadarMap(n.p); bool office = n.name == "OFFICE";
+                var bx = RadarBox(q, new Vector2(0.016f, 0.016f), 0.008f, office ? radarRed : node);
+                if (office) radarOffice = bx.GetComponent<Renderer>();
+                RadarText(n.name, q + new Vector2(0, -0.011f), 0.0034f, new Color(0.6f, 0.9f, 0.7f), TextAnchor.UpperCenter);
+            }
+            RadarText("VENT RADAR", new Vector2(-0.31f, 0.198f), 0.0048f, new Color(0.4f, 1f, 0.55f), TextAnchor.UpperLeft);
+            radarDoor = RadarText("", new Vector2(0.31f, 0.198f), 0.0042f, new Color(0.7f, 0.85f, 0.75f), TextAnchor.UpperRight);
+            radarSeal = RadarText("", new Vector2(0, -0.198f), 0.0042f, new Color(0.6f, 0.8f, 1f), TextAnchor.LowerCenter);
+            radarSweep = RadarBox(Vector2.zero, new Vector2(0.003f, 0.38f), 0.01f, Mat(new Color(0.4f, 1f, 0.55f), true)).transform;
+            for (int i = 0; i < radarBlip.Length; i++)
+                radarBlip[i] = RadarBox(Vector2.zero, new Vector2(0.024f, 0.024f), 0.014f, Mat(new Color(1f, 0.85f, 0.1f), true), 45f).transform;
+        }
+
+        // (from VentVisuals) every 1.6 s the sweep refreshes the blips and beeps from the monitor if a crawler is about
+        void VentRadarScreen(float dt)
+        {
+            if (radarRoot == null) BuildRadarScreen();
+            bool on = phase == Phase.Night;
+            if (radarRoot.gameObject.activeSelf != on) radarRoot.gameObject.SetActive(on);
+            if (!on) return;
+            radarT += dt;
+            if (radarT >= RADAR_PERIOD)
             {
                 radarT = 0;
                 bool any = false; float nearest = 999f;
-                for (int i = 0; i < crawlers.Count && i < blips.Length; i++)
+                for (int i = 0; i < blips.Length; i++)
                 {
-                    var c = crawlers[i]; blipOn[i] = c.woke && c.ai > 0; blips[i] = c.pos;
-                    if (blipOn[i]) { any = true; nearest = Mathf.Min(nearest, (c.pos - vents[VENT_OFFICE].p).magnitude); }
+                    blipOn[i] = i < crawlers.Count && crawlers[i].woke && crawlers[i].ai > 0;
+                    if (!blipOn[i]) continue;
+                    blips[i] = crawlers[i].pos; any = true; nearest = Mathf.Min(nearest, (blips[i] - vents[VENT_OFFICE].p).magnitude);
                 }
-                if (any && cast != null && cast.ventBeep != null) AudioSource.PlayClipAtPoint(cast.ventBeep, camTf.position + camTf.forward * 0.3f, nearest < 10f ? 1f : 0.5f);
+                if (any && cast != null && cast.ventBeep != null) OneShotAt(rC, cast.ventBeep, nearest < 10f ? 1f : 0.5f);
             }
-            var box = new Rect(w - 336, h - 330, 320, 236);
-            Fill(box, new Color(0.02f, 0.06f, 0.04f, 0.9f));
-            GUI.Label(new Rect(box.x + 10, box.y + 4, 300, 20), "VENT RADAR", Tint(small, new Color(0.4f, 1f, 0.55f)));
-            GUI.Label(new Rect(box.x + 10, box.y + 4, 300, 20), "V · vent door: " + (ventDoor ? "SHUT" : "open"), Tint(small, ventDoor ? new Color(1f, 0.8f, 0.3f) : new Color(0.7f, 0.85f, 0.75f)).Right());
-            var area = new Rect(box.x + 10, box.y + 28, 300, 180);
-            // fit the network into the box (the map's top is the far end of the building)
-            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
-            foreach (var n in vents) { x0 = Mathf.Min(x0, n.p.x); x1 = Mathf.Max(x1, n.p.x); z0 = Mathf.Min(z0, n.p.z); z1 = Mathf.Max(z1, n.p.z); }
-            var g = new MgGfx(area);
-            Vector2 M(Vector3 p) => new Vector2(40 + (p.x - x0) / Mathf.Max(1, x1 - x0) * 920, 40 + (1 - (p.z - z0) / Mathf.Max(1, z1 - z0)) * 520);
-            var lineC = new Color(0.2f, 0.6f, 0.35f);
-            for (int a = 0; a < vents.Count; a++) foreach (var b in vents[a].links) if (b > a) { var pa = M(vents[a].p); var pb = M(vents[b].p); g.Line(pa.x, pa.y, pb.x, pb.y, 10, lineC); }
-            foreach (var n in vents)
+            float fade = 1f - radarT / RADAR_PERIOD;
+            radarSweep.position = RadarAt(-0.28f + radarT / RADAR_PERIOD * 0.56f, -0.02f, 0.01f);
+            for (int i = 0; i < radarBlip.Length; i++)
             {
-                var q = M(n.p);
-                if (n.grate) { g.Box(q.x - 14, q.y - 14, 28, 28, n.name == "OFFICE" ? (ventSealT > 0 ? new Color(0.6f, 0.8f, 1f) : ventDoor ? new Color(1f, 0.8f, 0.3f) : new Color(0.9f, 0.3f, 0.25f)) : new Color(0.3f, 0.75f, 0.45f)); g.Text(n.name, q.x, q.y + 34, 26, new Color(0.6f, 0.9f, 0.7f), TextAnchor.MiddleCenter, 300, 40); }
-            }
-            // the sweep line and the hazard blips (bright on the sweep, fading till the next)
-            float fade = 1f - radarT / PERIOD;
-            for (int i = 0; i < blips.Length; i++)
-            {
+                radarBlip[i].gameObject.SetActive(blipOn[i]);
                 if (!blipOn[i]) continue;
-                var q = M(blips[i]);
-                g.Disc(q.x, q.y, 34 + 20 * fade, 34 + 20 * fade, new Color(1f, 0.85f, 0.1f, 0.25f * fade));
-                g.Text("⚠", q.x, q.y, 52, new Color(1f, 0.85f, 0.1f, 0.35f + 0.65f * fade), TextAnchor.MiddleCenter, 120, 70);
+                var q = RadarMap(blips[i]);
+                radarBlip[i].position = RadarAt(q.x, q.y, 0.014f);
+                float sz = 0.016f + 0.018f * fade; radarBlip[i].localScale = new Vector3(sz, sz, 0.002f);   // bright and big on the sweep, shrinking till the next
             }
-            float sx = 40 + radarT / PERIOD * 920;
-            g.Line(sx, 20, sx, 580, 4, new Color(0.4f, 1f, 0.55f, 0.5f));
-            if (ventSealT > 0) GUI.Label(new Rect(box.x + 10, box.yMax - 24, 300, 20), "Vent sealed · " + Mathf.CeilToInt(ventSealT) + "s", Tint(small, new Color(0.6f, 0.8f, 1f)));
+            if (radarOffice != null) { var want = ventSealT > 0 ? radarBlue : ventDoor ? radarAmber : radarRed; if (radarOffice.sharedMaterial != want) radarOffice.sharedMaterial = want; }
+            string door = "vent door: " + (ventDoor ? "SHUT" : "open"); if (radarDoor.text != door) { radarDoor.text = door; radarDoor.color = ventDoor ? new Color(1f, 0.8f, 0.3f) : new Color(0.7f, 0.85f, 0.75f); }
+            string seal = ventSealT > 0 ? "sealed · " + Mathf.CeilToInt(ventSealT) + "s" : ""; if (radarSeal.text != seal) radarSeal.text = seal;
         }
     }
 }
