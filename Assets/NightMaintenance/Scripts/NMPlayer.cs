@@ -442,7 +442,8 @@ namespace NightMaintenance
             }
 
             PoseSelf(working, dt);
-            FirstPersonHands(working, dt);   // your own view's floating hands (NMFirstPerson.cs)   // your own guard model (NMShop.cs)
+            FirstPersonHands(working, dt);
+            FixWorldText(dt);   // 3D labels stop showing through walls (NMText3D.cs)   // your own view's floating hands (NMFirstPerson.cs)   // your own guard model (NMShop.cs)
             // the other guards
             for (int i = 0; i < avatars.Count && i < MAXP; i++)
             {

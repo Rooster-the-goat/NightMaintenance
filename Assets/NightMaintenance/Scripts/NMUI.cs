@@ -159,7 +159,7 @@ namespace NightMaintenance
             GUI.Label(new Rect(w - 280, 12, 260, 32), ClockText(), big.Right());
             GUI.Label(new Rect(w - 280, 42, 260, 22), "NIGHT " + night + (night == 6 ? " · OVERTIME" : ""), small.Right());
             GUI.Label(new Rect(w - 280, 62, 260, 22), "POWER " + Mathf.CeilToInt(power) + "%", (power < 20 ? Tint(small, new Color(1f, 0.4f, 0.35f)) : small).Right());
-            GUI.Label(new Rect(w - 280, 82, 260, 22), "DOORS  W " + (doorL ? "SHUT" : "open") + "  ·  E " + (doorR ? "SHUT" : "open") + "  ·  BLIND " + (blind ? "DOWN" : "up"), small.Right());
+            GUI.Label(new Rect(w - 420, 82, 400, 22), "DOORS  W " + (doorL ? "SHUT" : "open") + "  ·  E " + (doorR ? "SHUT" : "open") + "  ·  BLIND " + (blind ? "DOWN" : "up"), small.Right());
             if (GeneratorHit && (int)(Time.time * 2) % 2 == 0) GUI.Label(new Rect(w - 280, 102, 260, 22), "GENERATOR ×2 DRAIN", Tint(small, new Color(1f, 0.55f, 0.2f)).Right());
             DrawChecklist(16, seated && p.camsOpen ? 80 : 16);
             DrawFaultWarning(w);
@@ -174,7 +174,12 @@ namespace NightMaintenance
                 ty -= 22;
             }
             if (overtime) GUI.Label(new Rect(0, 108, w, 30), "OVERTIME - finish the checklist!", Tint(big, new Color(1f, 0.4f, 0.35f)));
-            if (seated && !p.camsOpen) GUI.Label(new Rect(0, h - 64, w, 24), "Q west door · R east door · W blind · T turn " + (turnedRound ? "back to the desk" : "round to the window") + " · scroll: lean in on the TV · C or click the TV: full screen · click a desk button: change the TV · SPACE stand up · TAB map", label.Center());
+            if (seated && !p.camsOpen)   // the chair's controls: two short lines on a dark strip
+            {
+                Fill(new Rect(0, h - 74, w, 50), new Color(0, 0, 0, 0.55f));
+                GUI.Label(new Rect(0, h - 72, w, 22), "Q west door  ·  R east door  ·  W blind  ·  T turn " + (turnedRound ? "back to the desk" : "to the window") + "  ·  SPACE stand up  ·  TAB map", small.Center());
+                GUI.Label(new Rect(0, h - 50, w, 22), "TV:  scroll to lean in  ·  C or click it for full screen  ·  click a desk button to change camera", small.Center());
+            }
             if (InMinigame) DrawMinigame();
             else
             {

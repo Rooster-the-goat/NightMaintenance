@@ -178,7 +178,7 @@ namespace NightMaintenance
             g.transform.SetParent(parent, false); g.transform.localPosition = lp;
             g.transform.localRotation = Quaternion.Euler(0, 180, 0);   // TextMesh reads along +X facing -Z: turn it to face the guard
             var tm = g.AddComponent<TextMesh>();
-            tm.font = G.TaskFont; tm.GetComponent<MeshRenderer>().sharedMaterial = tm.font != null ? tm.font.material : null;
+            tm.font = G.TaskFont; tm.GetComponent<MeshRenderer>().sharedMaterial = G.TextMat(tm.font);
             tm.text = text; tm.color = c; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
             tm.fontSize = 64; tm.characterSize = size / 64f * 10f; tm.richText = true;
             return tm;
