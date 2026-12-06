@@ -24,7 +24,9 @@ namespace NightMaintenance
         static readonly int[,] VENT_AI = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 4, 0 }, { 6, 0 }, { 9, 6 }, { 13, 12 } };
         static readonly float[,] VENT_WAKE = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 2, 0 }, { 1.5f, 0 }, { 1, 2 }, { 1, 1 } };
 
-        public class VentNode { public Vector3 p; public string name; public bool grate; public readonly List<int> links = new List<int>(); }
+        public class VentNode { public Vector3 p, facing; public string name; public bool grate; public readonly List<int> links = new List<int>(); }
+        public const float OFFICE_VENT_Y = 2.62f;   // above the calendar
+        readonly Dictionary<int, int> ventHides = new Dictionary<int, int>();   // hide index -> vent node
         [System.NonSerialized] public readonly List<VentNode> vents = new List<VentNode>();
         public const int VENT_OFFICE = 0;
 
@@ -45,7 +47,7 @@ namespace NightMaintenance
         {
             vents.Clear();
             int N(Vector3 p, string name, bool grate = false) { vents.Add(new VentNode { p = p, name = name, grate = grate }); return vents.Count - 1; }
-            var ov = faultSpots[F_FAN].d; ov.y = 2.25f;
+            var ov = faultSpots[F_FAN].d; ov.y = OFFICE_VENT_Y;
             N(ov, "OFFICE", true);                                   // 0
             N(VR(2.0f, 2.6f, -8f), "office duct");                   // 1  (through the void between the halls)
             N(VR(2.0f, 2.7f, -15.9f), "main hall");                  // 2
@@ -55,14 +57,26 @@ namespace NightMaintenance
             N(VR(-1.05f, 2.7f, -26f), "kitchen hall");               // 6
             N(VR(-10f, 2.7f, -37f), "north hall");                   // 7
             N(VR(12f, 2.7f, -37f), "north hall east");               // 8
-            N(VR(5f, 2.97f, -31f), "KITCHEN", true);                 // 9
-            N(VR(-10f, 3.97f, -28f), "DINING", true);                // 10
-            N(VR(-10f, 4.47f, -43f), "STAGE", true);                 // 11
-            N(VR(12f, 2.97f, -43f), "PARTS", true);                  // 12
-            N(VR(-25f, 3.17f, -7f), "PARTY", true);                  // 13
-            N(VR(-36f, 3.17f, -7f), "ARCADE", true);                 // 14
-            N(VR(13f, 3.17f, -10f), "GENERATOR", true);              // 15
+            // the rooms' vents: low on a wall (the ducts drop down inside the walls). Guards can crawl in to hide.
+            N(VR(7.5f, 0.35f, -35.45f), "KITCHEN", true);            // 9   north wall
+            N(VR(-18.3f, 0.35f, -30f), "DINING", true);              // 10  west wall
+            N(VR(-2.4f, 0.35f, -44f), "STAGE", true);                // 11  east wall (beside the stage, not behind it)
+            N(VR(14f, 0.35f, -47.2f), "PARTS", true);                // 12  north wall
+            N(VR(-27f, 0.35f, 1.2f), "PARTY", true);                 // 13  south wall
+            N(VR(-41.5f, 0.35f, -5f), "ARCADE", true);               // 14  west wall
+            N(VR(15f, 0.35f, -5.3f), "GENERATOR", true);             // 15  south wall
             void E(int a, int b) { vents[a].links.Add(b); vents[b].links.Add(a); }
+            // each room vent is also a hiding place: crawl in and watch the room through the grate (a crawler passing through finds you)
+            ventHides.Clear();
+            for (int i = 1; i < vents.Count; i++)
+            {
+                if (!vents[i].grate) continue;
+                var vp = vents[i].p; int room = RoomAt(new Vector3(vp.x, 0, vp.z));
+                var c = room >= 0 ? rooms[room].center : vp; var f = c - vp; f.y = 0; f = f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward;
+                vents[i].facing = f;
+                var h = new Hide { kind = "vent", room = room, at = new Vector3(vp.x, 0, vp.z) + f * 0.75f, eye = vp - f * 0.2f + Vector3.up * 0.05f, look = vp + f * 4f + Vector3.up * 0.4f };
+                hides.Add(h); ventHides[hides.Count - 1] = i;
+            }
             E(0, 1); E(1, 2); E(2, 3); E(3, 4); E(2, 5); E(2, 6); E(6, 9); E(6, 10); E(10, 7); E(7, 11); E(7, 8); E(8, 12); E(4, 13); E(4, 14); E(5, 15);
         }
 
@@ -119,6 +133,7 @@ namespace NightMaintenance
                 if (c.ai <= 0 || result != 0) continue;
                 if (clock < c.wake) continue;
                 if (!c.woke) { c.woke = true; c.st = 0; c.t = Random.Range(1f, 5f); }
+                if ((c.st == 0 || c.st == 2) || c.u < 0.05f) VentFindsHider(c, c.node);
                 switch (c.st)
                 {
                     case 0:   // resting at a junction (or its home grate), then picks a way
@@ -173,6 +188,23 @@ namespace NightMaintenance
             }
         }
 
+        // a guard hiding in this vent: caught
+        void VentFindsHider(Crawler c, int node)
+        {
+            if (node < 0 || !vents[node].grate) return;
+            foreach (var kv in ventHides)
+            {
+                if (kv.Value != node) continue;
+                var at = hides[kv.Key].at;
+                for (int i = 0; i < MAXP; i++)
+                {
+                    var p = players[i];
+                    if (!p.active || !p.hidden || p.ko > 0) continue;
+                    if ((p.pos - at).magnitude < 0.4f) VentKnockOut(i, VentName(c.def));
+                }
+            }
+        }
+
         void VentRetreat(Crawler c)
         {
             int h = VentHop(c.node, c.def.home);
@@ -187,7 +219,7 @@ namespace NightMaintenance
             p.ko = KO_TIME; p.work = -1; p.camsOpen = false;
             if (seatedBy == i) seatedBy = -1;
             JobsOnKO(i);
-            Announce((p.name.Length > 0 ? p.name : "A guard") + " was grabbed through the vent by " + who + "!");
+            Announce((p.name.Length > 0 ? p.name : "A guard") + (p.hidden ? " was found hiding in a vent by " : " was grabbed through the vent by ") + who + "!");
         }
 
         // dev: one crawler straight to the duct outside the office
@@ -248,11 +280,41 @@ namespace NightMaintenance
         }
 
         // ---------------- what you see and hear ----------------
-        Transform ventDoorTf, ventSealTf;
+        Transform ventDoorTf, ventSealTf; bool ventGratesBuilt;
+        void VentGrates()
+        {
+            ventGratesBuilt = true;
+            var root = new GameObject("Vents (runtime)").transform; root.SetParent(transform, false);
+            var frame = new Color(0.55f, 0.57f, 0.6f); var slat = new Color(0.18f, 0.18f, 0.2f); var dark = new Color(0.02f, 0.02f, 0.025f);
+            void Bx(Transform par, Vector3 lp, Vector3 s, Color col) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(g.GetComponent<Collider>()); g.transform.SetParent(par, false); g.transform.localPosition = lp; g.transform.localScale = s; g.GetComponent<Renderer>().sharedMaterial = Mat(col); }
+            for (int i = 1; i < vents.Count; i++)
+            {
+                var n = vents[i]; if (!n.grate) continue;
+                var t = new GameObject("Vent: " + n.name).transform; t.SetParent(root, false);
+                t.SetPositionAndRotation(n.p, Quaternion.LookRotation(n.facing));
+                Bx(t, new Vector3(0, 0, -0.02f), new Vector3(0.74f, 0.52f, 0.02f), dark);          // the dark duct behind
+                Bx(t, new Vector3(0, 0.24f, 0), new Vector3(0.78f, 0.04f, 0.04f), frame);          // the frame
+                Bx(t, new Vector3(0, -0.24f, 0), new Vector3(0.78f, 0.04f, 0.04f), frame);
+                Bx(t, new Vector3(-0.37f, 0, 0), new Vector3(0.04f, 0.52f, 0.04f), frame);
+                Bx(t, new Vector3(0.37f, 0, 0), new Vector3(0.04f, 0.52f, 0.04f), frame);
+                for (int k = 0; k < 5; k++) Bx(t, new Vector3(0, -0.16f + k * 0.08f, 0.005f), new Vector3(0.7f, 0.02f, 0.012f), slat);   // slats you can see through
+            }
+            // scenes built before the office vent moved up: lift it clear of the calendar
+            Transform grp = null;
+            foreach (var tr in levelRoot.GetComponentsInChildren<Transform>(true)) if (tr.name == "Fault panels") { grp = tr; break; }
+            var ov = vents[VENT_OFFICE].p;
+            if (grp != null) foreach (Transform ch in grp)
+                {
+                    var d = ch.position - new Vector3(ov.x, 2.25f, ov.z); d.y *= 2f;
+                    if (Mathf.Abs(ch.position.y - 2.25f) < 0.2f && new Vector2(d.x, d.z).magnitude < 0.5f) ch.position += Vector3.up * (OFFICE_VENT_Y - 2.25f);
+                }
+        }
+
         void VentVisuals(float dt)
         {
             if (levelRoot == null) return;
             if (vents.Count == 0) ParseVents();
+            if (!ventGratesBuilt) VentGrates();
             if (crawlers.Count == 0) foreach (var d in VENT_DEFS) crawlers.Add(new Crawler { def = d });
             var ov = vents[VENT_OFFICE].p;
             var into = (V(0, 0) - ov); into.y = 0; var rot = Quaternion.LookRotation(into.sqrMagnitude > 0.01f ? into.normalized : Vector3.forward);

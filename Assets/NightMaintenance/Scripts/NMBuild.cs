@@ -327,7 +327,7 @@ namespace NightMaintenance
 
             // front wall (behind the monitors): corkboard with notes, a clock, a calendar, and kids' drawings
             const float FW = -2.38f;
-            WB(o, "#8a6a4a", 0, 1.95f, FW, 1.5f, .9f, .03f); WB(o, "#5a3a2a", 0, 1.95f, FW + .005f, 1.58f, .98f, .02f);
+            WB(o, "#8a6a4a", 0, 1.95f, FW, 1.5f, .9f, .03f); WB(o, "#5a3a2a", 0, 1.95f, FW - .006f, 1.58f, .98f, .02f);   // the frame sits just behind the cork (they used to share a face and flicker)
             string[] notes = { "#f8f0a0", "#f8c8d8", "#c8e8f8", "#f0f0f0", "#c8f0c0" };
             for (int i = 0; i < 9; i++) WB(o, notes[i % 5], -.55f + (i % 4) * .37f + (i / 4) * .05f, 2.2f - (i / 4) * .27f, FW + .02f, .22f, .2f, .005f);
             var clk = Box(V(-1.9f, 2.35f, FW + .02f), new Vector3(.36f, .02f, .36f), Hex("#f0f0ea"), false, o, PrimitiveType.Cylinder); clk.transform.localRotation = Quaternion.Euler(90, 0, 0);
@@ -384,7 +384,7 @@ namespace NightMaintenance
             FuseBox(faultSpots[F_FAN], "Fan control box");
             for (int i = 0; i < hallFuse.Count; i++) FuseBox(hallFuse[i], "Fuse box (hall lights " + (i + 1) + ")");
             // the office's vent, high on the front wall above the fan's box
-            var v = faultSpots[F_FAN].d; v.y = 2.25f;
+            var v = faultSpots[F_FAN].d; v.y = OFFICE_VENT_Y;   // up above the calendar
             Box(v, new Vector3(0.7f, 0.45f, 0.06f), new Color(.6f, .62f, .64f), false, g);
             for (int k = 0; k < 5; k++) Box(v + new Vector3(0, -0.16f + k * 0.08f, -0.035f), new Vector3(0.62f, 0.025f, 0.02f), new Color(.2f, .2f, .22f), false, g);
             // the warning lamp on the desk, left of the camera map

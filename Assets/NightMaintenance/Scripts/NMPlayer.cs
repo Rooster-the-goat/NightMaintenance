@@ -142,6 +142,7 @@ namespace NightMaintenance
 
             if (p.ko > 0)
             {
+                if (hideIndex >= 0) LeaveHide(p);   // dragged out of the vent / locker
                 p.camsOpen = false; p.flashlight = false;
                 camTf.position = p.pos + Vector3.up * 0.3f;
                 camTf.rotation = Quaternion.Euler(-20f, lookYaw, 70f);
