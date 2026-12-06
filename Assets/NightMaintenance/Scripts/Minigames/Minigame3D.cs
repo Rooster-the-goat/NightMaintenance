@@ -128,10 +128,15 @@ namespace NightMaintenance
         }
 
         // the hand (or the tool) hovers just in front of the point you're aiming at, reaching in from the camera
+        // where the guard's own hands go (world), so their body's arms line up with the task (NMGuard.cs IK)
+        public Vector3 gripR, gripL, gripAim; public bool gripTwo, gripTool;
+
         public void PoseHand(Vector3 at, bool pressing, bool useTool, Vector3 eye)
         {
             var reach = (at - eye).normalized;
             var pos = at - reach * (pressing ? 0.015f : 0.05f);
+            gripAim = at; gripTwo = false; gripTool = useTool;
+            gripR = useTool ? pos - reach * 0.13f : pos - reach * 0.06f;   // the palm on the screwdriver's handle, or behind the fingers
             var upHint = Mathf.Abs(Vector3.Dot(reach, T.up)) > 0.9f ? T.forward : T.up;
             var look = Quaternion.LookRotation(-reach, upHint);
             if (hand != null)

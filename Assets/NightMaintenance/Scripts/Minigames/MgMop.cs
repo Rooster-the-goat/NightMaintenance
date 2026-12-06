@@ -114,6 +114,9 @@ namespace NightMaintenance
             var lp = T.InverseTransformPoint(at);
             heldTf.localPosition = Flat ? new Vector3(lp.x, pressing ? 0 : 0.03f, lp.z) : new Vector3(lp.x, lp.y, pressing ? 0.005f : 0.03f);
             heldTf.localRotation = Flat ? Quaternion.Euler(0, Mathf.Sin(t * 9f) * (pressing ? 12f : 0), 0) : Quaternion.Euler(0, 0, Mathf.Sin(t * 14f) * (pressing ? 15f : 0));
+            // the guard's hands: both on the mop handle (top and middle), or one on the sponge
+            if (scrub) gripR = heldTf.TransformPoint(0, 0, 0.04f);
+            else { gripR = heldTf.TransformPoint(0, 1.1f, 0.45f); gripL = heldTf.TransformPoint(0, 0.8f, 0.33f); gripTwo = true; }
         }
 
         public override void Animate(float dt)

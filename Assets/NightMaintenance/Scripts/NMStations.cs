@@ -116,6 +116,7 @@ namespace NightMaintenance
         // true while a minigame (or waiting for one) has the controls
         bool MinigameLocal(PlayerState p, float dt)
         {
+            p.grip = 0;   // set again below while your hands are on a hands-on task
             if (p.mgUid < 0) { if (mg != null) CloseMinigame(true); return false; }
             var j = JobByUid(p.mgUid);
             if (p.ko > 0 || j == null || j.Cur == null || j.Cur.k != StepKind.Station) { CloseMinigame(true); return false; }
@@ -155,6 +156,12 @@ namespace NightMaintenance
                 camTf.position = Vector3.Lerp(camTf.position, eye3, k3);
                 camTf.rotation = Quaternion.Slerp(camTf.rotation, Quaternion.LookRotation(m3.Focus - eye3), k3);
                 m3.PoseHand(inp.hitPos, inp.down, m3.WantsTool, camTf.position);
+                // your guard's body stands just behind where your hands are, facing the way you look, so the arms reach it
+                var fw = m3.Focus - camTf.position; fw.y = 0; fw = fw.sqrMagnitude > 1e-4f ? fw.normalized : Vector3.forward;
+                var mid = m3.gripTwo ? (m3.gripR + m3.gripL) * 0.5f : m3.gripR;
+                p.grip = (byte)(1 | (m3.gripTwo ? 2 : 0) | (inp.down ? 4 : 0) | (m3.gripTool ? 8 : 0));
+                p.gripR = m3.gripR; p.gripL = m3.gripL; p.gripAim = m3.gripAim;
+                p.gripBody = new Vector3(mid.x, p.pos.y, mid.z) - fw * (m3.gripTwo ? 0.3f : 0.42f); p.gripYaw = Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg;
                 flashlight.enabled = false;
                 return true;
             }

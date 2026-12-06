@@ -548,7 +548,7 @@ namespace NightMaintenance
                     default: item = new Color(0.6f, 0.6f, 0.6f); return GuardRig.Hold.Item;
                 }
             }
-            if (p.mgUid >= 0)
+            if (p.mgUid >= 0 && p.grip != 0)   // hands on the task right now (waiting for the station or looking up: hands free)
             {
                 switch ((MgKind)p.mgKind)
                 {
@@ -575,7 +575,7 @@ namespace NightMaintenance
         // ---- your own body: the same guard. Only the head goes on a layer your own camera skips, so you
         //      see your arms, hands and legs like in real life, and the CCTV/TV/Scene view see all of you ----
         public const int SELF_LAYER = 31;
-        GuardRig myRig; int myRigGender = -1; Transform myBody;
+        GuardRig myRig; int myRigGender = -1, myRigInTask = -1; Transform myBody;
 
         void PoseSelf(bool working, float dt)
         {
@@ -592,14 +592,20 @@ namespace NightMaintenance
                 myRig = GuardRig.Make(model, myLook.gender == 1, myBody, "Guard model");
                 myRigGender = myLook.gender;
                 if (myRig == null) return;
-                myRig.SetHeadLayer(SELF_LAYER);   // you see your body, arms and hands, but never the inside of your own head
+                myRigInTask = -1;
             }
+            // you see your body, arms and hands, but never the inside of your own head. In a hands-on task the camera leaves
+            // your head for a close-up, so your body steps out of your own view there (the task's hand and tools are yours)
+            int inTask = p.grip != 0 ? 1 : 0;
+            if (inTask != myRigInTask) { myRig.SetLayers(SELF_LAYER, inTask == 1 ? SELF_LAYER : 0); myRigInTask = inTask; }
             bool seated = seatedBy == me;
             var fwd = Quaternion.Euler(0, seated ? seatBaseShown : p.yaw, 0) * Vector3.forward;
             myBody.position = (seated ? chairPos : p.pos) - (p.ko > 0 ? Vector3.zero : fwd * (seated ? 0.06f : 0.15f));   // body sits a little behind the eyes, like a real neck
             myBody.rotation = p.ko > 0 ? Quaternion.Euler(-90f, p.yaw, 0) : Quaternion.Euler(0, seated ? seatBaseShown : p.yaw, 0);
+            if (p.grip != 0 && !seated && p.ko <= 0) { myBody.position = p.gripBody; myBody.rotation = Quaternion.Euler(0, p.gripYaw, 0); }   // stand at the task
             myRig.Apply(myLook);
             var hold = HoldFor(me, out var itemCol);
+            myRig.SetGrip(seated ? (byte)0 : p.grip, p.gripR, p.gripL, p.gripAim);
             myRig.Pose(myBody.position, p.crouch, p.run, p.flashlight && p.ko <= 0, seated ? GuardRig.Mode.Sit : p.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt, hold, itemCol);
         }
 
@@ -619,7 +625,12 @@ namespace NightMaintenance
             var g = rigs[i];
             g.Apply(o.look);
             var hold = HoldFor(i, out var itemCol);
-            g.Pose(a.position, o.crouch, o.run, o.flashlight && o.ko <= 0, seatedBy == i ? GuardRig.Mode.Sit : o.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt, hold, itemCol);
+            // on a hands-on task the body stands where their hands can reach it (sent with their input), otherwise on their spot
+            bool gr = o.grip != 0 && seatedBy != i && o.ko <= 0;
+            if (gr) g.root.SetPositionAndRotation(o.gripBody, Quaternion.Euler(0, o.gripYaw, 0));
+            else { g.root.localPosition = Vector3.zero; g.root.localRotation = Quaternion.identity; }
+            g.SetGrip(gr ? o.grip : (byte)0, o.gripR, o.gripL, o.gripAim);
+            g.Pose(g.root.position, o.crouch, o.run, o.flashlight && o.ko <= 0, seatedBy == i ? GuardRig.Mode.Sit : o.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt, hold, itemCol);
             return true;
         }
     }

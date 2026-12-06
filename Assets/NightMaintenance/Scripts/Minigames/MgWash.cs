@@ -199,6 +199,7 @@ namespace NightMaintenance
             bool scrubbing = Plate1() >= 0 && drag < 0 && Mathf.Abs(lp.x - WASH.x) < BASIN && Mathf.Abs(lp.z - WASH.z) < BASIN;
             if (scrubbing) { sponge.localPosition = new Vector3(lp.x, pressing ? 0.075f : 0.1f, lp.z); sponge.localRotation = Quaternion.Euler(0, Mathf.Sin(t * 12f) * (pressing ? 15f : 0), 0); }
             else { sponge.localPosition = new Vector3(0, 0.02f, 0.12f); sponge.localRotation = Quaternion.identity; }
+            if (scrubbing) gripR = sponge.position + T.up * 0.03f;   // the guard's hand is on the sponge
         }
 
         public override void Animate(float dt)

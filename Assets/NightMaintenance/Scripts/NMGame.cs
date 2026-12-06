@@ -51,6 +51,9 @@ namespace NightMaintenance
         // and the shop: a proposal / purchase (shopKind 0 upgrade, 1 supply; shopItem) and a vote on someone's proposal (NMShop.cs)
         public GuardLook look = new GuardLook();
         public int tix; public bool clocked;
+        // hands on a hands-on task (so everyone sees the guard's arms line up with it): grip bits 1 on, 2 both hands, 4 pressing,
+        // 8 screwdriver; the right/left hand targets, what the tool points at, and where the body stands (world) and faces
+        public byte grip; public Vector3 gripR, gripL, gripAim, gripBody; public float gripYaw;
         public int cShop, aShop, cVote, aVote, cClock, aClock, cFuse, aFuse; public byte shopItem, shopKind; public bool voteYes;
         public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; aFuse = cFuse; }
     }

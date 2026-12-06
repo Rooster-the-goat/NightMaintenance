@@ -146,6 +146,7 @@ namespace NightMaintenance
                 w.Write(Flags(p)); w.Write(p.ko); w.Write(p.inv); w.Write(p.spawnN); w.Write(p.spawnPos.x); w.Write(p.spawnPos.y); w.Write(p.spawnPos.z);
                 w.Write(p.mgUid); w.Write(p.mgKind); w.Write(p.mgProg); w.Write(p.mgStatus ?? "");
                 w.Write(p.look.Pack()); w.Write(p.tix); w.Write(p.clocked);
+                w.Write(p.grip); if (p.grip != 0) { WV(w, p.gripR); WV(w, p.gripL); WV(w, p.gripAim); WV(w, p.gripBody); w.Write(p.gripYaw); }
             }
             WriteJobs(w);
             w.Write((byte)bots.Count);
@@ -184,6 +185,9 @@ namespace NightMaintenance
                 var sp = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                 int mu = r.ReadInt32(); byte mk = r.ReadByte(), mp = r.ReadByte(); string ms = r.ReadString();
                 var lk = r.ReadBytes(GuardLook.PACKED); p.tix = r.ReadInt32(); p.clocked = r.ReadBoolean();
+                byte gr = r.ReadByte(); Vector3 gR = default, gL = default, gA = default, gB = default; float gY = 0;
+                if (gr != 0) { gR = RV(r); gL = RV(r); gA = RV(r); gB = RV(r); gY = r.ReadSingle(); }
+                if (i != me) { p.grip = gr; p.gripR = gR; p.gripL = gL; p.gripAim = gA; p.gripBody = gB; p.gripYaw = gY; }
                 if (i != me) { if (ReferenceEquals(p.look, myLook)) p.look = new GuardLook(); p.look.Unpack(lk); }
                 p.ko = ko; p.inv = inv; p.spawnPos = sp;
                 if (i == me) { p.active = true; p.spawnN = sn; continue; }   // my own movement is mine (a new spawnN moves me, in NMPlayer)
@@ -223,6 +227,9 @@ namespace NightMaintenance
         static byte Flags(PlayerState p) => (byte)((p.crouch ? 1 : 0) | (p.hidden ? 2 : 0) | (p.flashlight ? 4 : 0) | (p.camsOpen ? 8 : 0) | (p.mask ? 16 : 0) | (p.run ? 32 : 0));
         static void SetFlags(PlayerState p, byte f) { p.crouch = (f & 1) != 0; p.hidden = (f & 2) != 0; p.flashlight = (f & 4) != 0; p.camsOpen = (f & 8) != 0; p.mask = (f & 16) != 0; p.run = (f & 32) != 0; }
 
+        static void WV(BinaryWriter w, Vector3 v) { w.Write(v.x); w.Write(v.y); w.Write(v.z); }
+        static Vector3 RV(BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+
         // ---- what every other player sends ~20 times a second ----
         public byte[] PackInput()
         {
@@ -240,6 +247,7 @@ namespace NightMaintenance
             w.Write(p.mgUid); w.Write(p.mgKind); w.Write(p.mgProg); w.Write(p.mgStatus ?? "");
             w.Write(p.cMgDone); w.Write(p.mgDoneUid); w.Write(p.mgScore); w.Write(p.cMistake);
             w.Write(myLook.Pack()); w.Write(p.cShop); w.Write(p.shopKind); w.Write(p.shopItem); w.Write(p.cVote); w.Write(p.voteYes); w.Write(p.cClock); w.Write(p.cFuse);
+            w.Write(p.grip); if (p.grip != 0) { WV(w, p.gripR); WV(w, p.gripL); WV(w, p.gripAim); WV(w, p.gripBody); w.Write(p.gripYaw); }
             w.Flush();
             return ms.ToArray();
         }
@@ -262,6 +270,7 @@ namespace NightMaintenance
             p.cMgDone = r.ReadInt32(); p.mgDoneUid = r.ReadInt32(); p.mgScore = r.ReadByte(); p.cMistake = r.ReadInt32();
             var lk = r.ReadBytes(GuardLook.PACKED); if (ReferenceEquals(p.look, myLook)) p.look = new GuardLook(); p.look.Unpack(lk);
             p.cShop = r.ReadInt32(); p.shopKind = r.ReadByte(); p.shopItem = r.ReadByte(); p.cVote = r.ReadInt32(); p.voteYes = r.ReadBoolean(); p.cClock = r.ReadInt32(); p.cFuse = r.ReadInt32();
+            p.grip = r.ReadByte(); if (p.grip != 0) { p.gripR = RV(r); p.gripL = RV(r); p.gripAim = RV(r); p.gripBody = RV(r); p.gripYaw = r.ReadSingle(); }
             // only take their position once they've caught up with the last move the host gave them
             if (sn == p.spawnN || fresh) p.pos = pos;
             if (fresh) { p.SyncApplied(); p.spawnN = sn; if (phase == Phase.Night || phase == Phase.Day) { p.spawnPos = SpawnPoint(slot); p.spawnN++; p.pos = p.spawnPos; } }

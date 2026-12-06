@@ -232,17 +232,26 @@ namespace NightMaintenance
         readonly Dictionary<string, Transform> props = new Dictionary<string, Transform>();
 
         // your own guard: the head (hair, hats, face) goes on a layer your camera skips, so you see your body but never the inside of your head
-        public void SetHeadLayer(int layer)
+        int propLayer;
+        public void SetHeadLayer(int layer) => SetLayers(layer, 0);
+        // head and body separately (in a hands-on task your camera leaves your head, so your whole body steps out of your own view)
+        public void SetLayers(int layer, int bodyLayer)
         {
+            propLayer = bodyLayer;
+            foreach (var p in props.Values) if (p != null) p.gameObject.layer = bodyLayer;
             foreach (var kv in parts)
             {
                 string n = kv.Key;
                 bool head = n == "head_mesh" || n.StartsWith("hair_") || n.StartsWith("beard_") || n.StartsWith("eye") || n.StartsWith("iris_") || n.StartsWith("pupil_")
                     || n.StartsWith("lowerlid_") || n.StartsWith("lashes_") || n.StartsWith("cap") || n.StartsWith("beanie") || n == "headset" || n.StartsWith("sunglasses_")
                     || n == "mouth_inside" || n == "teeth" || n == "tongue";
-                foreach (var r in kv.Value) r.gameObject.layer = head ? layer : 0;
+                foreach (var r in kv.Value) r.gameObject.layer = head ? layer : bodyLayer;
             }
         }
+
+        // ---- hands on a hands-on task: the arms reach the real grip points (two-bone IK after the pose) ----
+        byte grip; Vector3 gR, gL, gAim;
+        public void SetGrip(byte bits, Vector3 right, Vector3 left, Vector3 aim) { grip = bits; gR = right; gL = left; gAim = aim; }
 
         // worldPos: where this guard is now (its speed is measured from it). crouch / run / torch from the player's state.
         public void Pose(Vector3 worldPos, bool crouch, bool run, bool torch, Mode mode, float dt, Hold hold = Hold.None, Color item = default)
@@ -304,6 +313,8 @@ namespace NightMaintenance
                 S("shRx", -1.3f); S("shRz", -0.12f); S("elR", -0.12f); S("wrRx", 0.08f); S("cuR", 1.3f);
             }
             if (hold != Hold.None && mode == Mode.Stand) HoldPose(P, hold, t);
+            bool gripping = grip != 0 && mode == Mode.Stand;
+            if (gripping) { S("sy", 0); S("cuR", 1.15f); if ((grip & 2) != 0) S("cuL", 1.15f); }   // the arms follow the task, not a loop
             // feet stay flat on the floor
             S("anLz", -(G("thLz") + G("hrz"))); S("anRz", -(G("thRz") + G("hrz")));
             S("anLx", -(G("thLx") + G("knL") + G("hrx"))); S("anRx", -(G("thRx") + G("knR") + G("hrx")));
@@ -312,7 +323,20 @@ namespace NightMaintenance
             blink = Mathf.Max(0, blink - dt / 0.16f);
             float bl = blink > 0 ? Mathf.Sin((1 - blink) * Mathf.PI) : 0;
             ApplyPose(P, bl);
-            Props(mode == Mode.Stand ? hold : Hold.None, t);
+            if (gripping)
+            {
+                // lean in if the hands are lower than the shoulders can reach
+                var shR = Bone("shoulder_R");
+                if (shR != null)
+                {
+                    float drop = shR.position.y - Mathf.Min(gR.y, (grip & 2) != 0 ? gL.y : gR.y);
+                    if (drop > 0.45f) { S("sx", G("sx") + Mathf.Clamp((drop - 0.45f) * 1.4f, 0, 0.7f)); ApplyPose(P, bl); }
+                }
+                ReachIK("R", gR);
+                if ((grip & 2) != 0) ReachIK("L", gL);
+                GripProps(hold);
+            }
+            else Props(mode == Mode.Stand ? hold : Hold.None, t);
         }
 
         // ---- the arms for each job (radians, the studio's convention: shoulder x < 0 raises the arm forward) ----
@@ -370,7 +394,7 @@ namespace NightMaintenance
         {
             if (props.TryGetValue(key, out var t) && t != null) return t;
             var g = GameObject.CreatePrimitive(type);
-            g.name = "Prop " + key;
+            g.name = "Prop " + key; g.layer = propLayer;
             var c = g.GetComponent<Collider>(); if (c != null) Object.Destroy(c);
             g.transform.SetParent(parent != null ? parent : root, false);
             var key2 = "prop#" + ColorUtility.ToHtmlStringRGB(col);
@@ -471,6 +495,62 @@ namespace NightMaintenance
                     {
                         var it = On("sort item", PrimitiveType.Cube, itemCol, wr);
                         it.localPosition = new Vector3(0, -0.1f, 0.03f); it.localRotation = Quaternion.Euler(0, 0, 30f * a); it.localScale = new Vector3(0.09f, 0.12f, 0.06f);
+                        break;
+                    }
+            }
+        }
+
+        // two-bone IK: the wrist goes to the grip, the elbow bends out and down
+        void ReachIK(string S, Vector3 grip)
+        {
+            Transform s = Bone("shoulder_" + S), e = Bone("elbow_" + S), w = Bone("wrist_" + S);
+            if (s == null || e == null || w == null) return;
+            Vector3 a = s.position;
+            float l1 = (e.position - a).magnitude, l2 = (w.position - e.position).magnitude;
+            if (l1 < 1e-4f || l2 < 1e-4f) return;
+            // the grip is in the palm: the wrist sits a hand's length back from it
+            var target = grip - (grip - a).normalized * 0.07f;
+            var to = target - a; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(l1 - l2) + 0.01f, l1 + l2 - 0.002f);
+            var dir = to.sqrMagnitude > 1e-6f ? to.normalized : root.forward;
+            float side = S == "R" ? 1 : -1;
+            var pole = Vector3.ProjectOnPlane(root.right * side * 0.6f - Vector3.up - root.forward * 0.3f, dir);
+            if (pole.sqrMagnitude < 1e-6f) pole = Vector3.ProjectOnPlane(-Vector3.up, dir);
+            pole.Normalize();
+            float x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Mathf.Sqrt(Mathf.Max(0, l1 * l1 - x * x));
+            var elbowAt = a + dir * x + pole * h;
+            s.rotation = Quaternion.FromToRotation(e.position - a, elbowAt - a) * s.rotation;
+            e.rotation = Quaternion.FromToRotation(w.position - e.position, a + dir * d - e.position) * e.rotation;
+        }
+
+        // the stand-in tool, lined up with the grip (what other guards and the cameras see; your own task tools are the real ones)
+        Vector3 Loc(Vector3 world) => root.InverseTransformPoint(world);
+        void GripProps(Hold h)
+        {
+            PropsOff();
+            if ((grip & 8) != 0)
+            {
+                var dir = (gAim - gR); dir = dir.sqrMagnitude > 1e-6f ? dir.normalized : root.forward;
+                Stick(On("screwdriver grip", PrimitiveType.Cylinder, new Color(.95f, .75f, .1f)), Loc(gR - dir * 0.04f), Loc(gR + dir * 0.06f), 0.03f);
+                Stick(On("screwdriver shaft", PrimitiveType.Cylinder, new Color(.7f, .72f, .75f)), Loc(gR + dir * 0.06f), Loc(gR + dir * 0.14f), 0.008f);
+                return;
+            }
+            switch (h)
+            {
+                case Hold.Mop:
+                    {
+                        var head = new Vector3(gAim.x, root.position.y + 0.03f, gAim.z);
+                        var up = (gR - head); up = up.sqrMagnitude > 1e-6f ? up.normalized : Vector3.up;
+                        Stick(On("mop handle", PrimitiveType.Cylinder, new Color(.75f, .6f, .35f)), Loc(head), Loc(gR + up * 0.08f), 0.03f);
+                        var hd = On("mop head", PrimitiveType.Cube, new Color(.85f, .85f, .8f));
+                        var flat = Vector3.ProjectOnPlane(up, Vector3.up);
+                        hd.position = head; hd.rotation = Quaternion.LookRotation(flat.sqrMagnitude > 1e-6f ? flat.normalized : root.forward, Vector3.up);
+                        hd.localScale = new Vector3(0.32f, 0.05f, 0.1f);
+                        break;
+                    }
+                case Hold.Scrub: case Hold.Wash:
+                    {
+                        var sp = On("sponge", PrimitiveType.Cube, new Color(1f, .85f, .2f));
+                        sp.position = gR; sp.rotation = root.rotation; sp.localScale = new Vector3(0.1f, 0.05f, 0.07f);
                         break;
                     }
             }
