@@ -38,11 +38,11 @@ namespace NightMaintenance
         [SerializeField, HideInInspector] Texture2D[] surfTex = new Texture2D[0], surfNrm = new Texture2D[0];
         readonly Dictionary<(int, Color), Material> surfMats = new Dictionary<(int, Color), Material>();
         readonly Dictionary<Vector3Int, Mesh> uvCubes = new Dictionary<Vector3Int, Mesh>();
-        Mesh cube01;
+        Mesh cube01, cabSide, cabTrim, cabArtL, cabArtR;
         const string GEN_DIR = "Assets/NightMaintenance/Materials/Generated";
 
         // (BuildGeometry) start the building's materials and meshes afresh
-        void LookReset() { surfMats.Clear(); picMats.Clear(); uvCubes.Clear(); cube01 = null; }
+        void LookReset() { surfMats.Clear(); picMats.Clear(); uvCubes.Clear(); cube01 = null; cabSide = cabTrim = cabArtL = cabArtR = null; }
 
         // what the scene was built with (a different texture in NMCast's SURFACES builds it again)
         string LookStamp()
@@ -725,14 +725,16 @@ namespace NightMaintenance
             var C = Group("Arcade cabinet", V(x, z), par, Yaw(ry));
             var s = Group("Stand-in", Vector3.zero, C);
             var trim = NEON[i % NEON.Length]; var body = new Color(.09f, .07f, .12f); var black = new Color(.02f, .02f, .03f);
+            if (cabSide == null) BuildCabMeshes();
             foreach (int sg in new[] { -1, 1 })
             {
-                Box(new Vector3(sg * .385f, .95f, 0), new Vector3(.03f, 1.9f, .76f), body, false, s);                                  // the sides
-                PicBox(new Vector3(sg * .401f, 1.05f, -.02f), new Vector3(.004f, 1.3f, .6f), PIC_SIDE, Color.white, false, s);          // their art
-                Box(new Vector3(sg * .385f, .95f, .385f), new Vector3(.036f, 1.9f, .012f), trim, false, s, PrimitiveType.Cube, true);   // the glowing edge
+                var at = new Vector3(sg * .385f, 0, 0);
+                MeshPart("Side", at, cabSide, Mat(body), s);                                                    // the sides: the classic profile, corners rounded
+                MeshPart("Side art", at, sg > 0 ? cabArtR : cabArtL, PicMat(PIC_SIDE, Color.white, false), s);   // their art, cut to the same shape
+                MeshPart("T-molding", at, cabTrim, Mat(trim, true), s, false);                                   // the glowing edge all the way round
             }
-            Box(new Vector3(0, .95f, -.36f), new Vector3(.74f, 1.9f, .04f), body, false, s);   // the back
-            Box(new Vector3(0, 1.885f, 0), new Vector3(.74f, .03f, .76f), body, false, s);   // the top
+            Box(new Vector3(0, .91f, -.36f), new Vector3(.74f, 1.82f, .04f), body, false, s);   // the back
+            Box(new Vector3(0, 1.885f, -.01f), new Vector3(.74f, .03f, .64f), body, false, s);   // the top
             Box(new Vector3(0, .45f, .3f), new Vector3(.74f, .9f, .12f), body, false, s);   // the lower front, with the coin door
             Box(new Vector3(0, .52f, .362f), new Vector3(.3f, .34f, .01f), new Color(.2f, .2f, .24f), false, s);
             foreach (float cx in new[] { -.06f, .06f }) Box(new Vector3(cx, .6f, .368f), new Vector3(.035f, .06f, .006f), new Color(1f, .45f, .1f), false, s, PrimitiveType.Cube, true);
@@ -740,21 +742,153 @@ namespace NightMaintenance
             // the control panel, sloping towards you: a stick and four buttons
             var cp = Group("Controls", new Vector3(0, .96f, .33f), s); cp.localRotation = Quaternion.Euler(15, 0, 0);
             Box(Vector3.zero, new Vector3(.74f, .08f, .3f), new Color(.14f, .12f, .18f), false, cp);
+            Box(new Vector3(0, 0, .15f), new Vector3(.08f, .37f, .08f), new Color(.14f, .12f, .18f), false, cp, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(0, 0, 90);   // a rounded front edge
+            Box(new Vector3(0, .041f, .02f), new Vector3(.7f, .002f, .24f), PIC_PANEL_TINT(trim), false, cp);   // a coloured overlay on the panel
             Box(new Vector3(-.17f, .045f, 0), new Vector3(.08f, .01f, .08f), black, false, cp, PrimitiveType.Cylinder);
             Box(new Vector3(-.17f, .09f, 0), new Vector3(.018f, .05f, .018f), new Color(.7f, .7f, .7f), false, cp, PrimitiveType.Cylinder);
             Box(new Vector3(-.17f, .15f, 0), new Vector3(.06f, .06f, .06f), new Color(.9f, .1f, .15f), false, cp, PrimitiveType.Sphere);
             for (int b = 0; b < 4; b++)
-                Box(new Vector3(.02f + (b % 2) * .08f + (b / 2) * .03f, .045f, .04f - (b / 2) * .08f), new Vector3(.05f, .012f, .05f), NEON[(b + i) % NEON.Length], false, cp, PrimitiveType.Cylinder, true);
+            {
+                var bp = new Vector3(.02f + (b % 2) * .08f + (b / 2) * .03f, .045f, .04f - (b / 2) * .08f);
+                Box(bp, new Vector3(.06f, .006f, .06f), black, false, cp, PrimitiveType.Cylinder);   // the button's bezel
+                Box(bp + Vector3.up * .008f, new Vector3(.045f, .025f, .045f), NEON[(b + i) % NEON.Length], false, cp, PrimitiveType.Sphere, true);   // a domed cap
+            }
+            foreach (float px in new[] { .28f, .33f }) Box(new Vector3(px, .045f, -.08f), new Vector3(.03f, .006f, .03f), Color.white, false, cp, PrimitiveType.Cylinder, true);   // 1P / 2P start
             // the screen, in a black bezel, tipped back towards you
             Box(new Vector3(0, 1.3f, .06f), new Vector3(.74f, .62f, .02f), body, false, s);
             var sc = Group("Screen", new Vector3(0, 1.3f, .2f), s); sc.localRotation = Quaternion.Euler(-12, 0, 0);
             Box(Vector3.zero, new Vector3(.68f, .56f, .03f), black, false, sc);
+            Box(new Vector3(0, 0, -.06f), new Vector3(.6f, .48f, .12f), black, false, sc, PrimitiveType.Sphere);   // the tube bulging out behind the bezel
             PicBox(new Vector3(0, 0, .017f), new Vector3(.58f, .44f, .005f), PIC_SCREEN + i % 4, Color.white, true, sc);
             // the speaker grille and the lit marquee up top
             Box(new Vector3(0, 1.62f, .3f), new Vector3(.66f, .06f, .02f), black, false, s);
             Box(new Vector3(0, 1.76f, .29f), new Vector3(.74f, .22f, .14f), body, false, s);
             PicBox(new Vector3(0, 1.76f, .362f), new Vector3(.7f, .18f, .005f), PIC_MARQUEE + i % 4, Color.white, true, s);
             return C;
+        }
+
+        static Color PIC_PANEL_TINT(Color trim) { var c = Color.Lerp(new Color(.14f, .12f, .18f), trim, .35f); c.a = 1; return c; }
+
+        // a mesh object (no collider), like Box but with a mesh of its own
+        GameObject MeshPart(string name, Vector3 pos, Mesh mesh, Material mat, Transform par, bool shadows = true)
+        {
+            var g = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            g.transform.SetParent(par, false); g.transform.localPosition = pos;
+            g.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = mat;
+            if (!shadows) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return g;
+        }
+
+        // the cabinet's side, seen from the side: (z forward, y up, corner radius). Feet, the lower front, the control
+        // panel's lip jutting out, the screen's slope back, the marquee's overhang and the top.
+        static readonly Vector3[] CAB_PROFILE =
+        {
+            new Vector3(-.38f, 0, 0), new Vector3(.38f, 0, 0), new Vector3(.38f, .88f, .02f), new Vector3(.49f, .9f, .03f), new Vector3(.49f, .99f, .03f),
+            new Vector3(.2f, 1.08f, .03f), new Vector3(.13f, 1.6f, .02f), new Vector3(.37f, 1.62f, .02f), new Vector3(.37f, 1.9f, .07f), new Vector3(-.38f, 1.9f, .07f),
+        };
+        const float CAB_SIDE_T = .03f;
+
+        // the profile with its corners rounded off, counter-clockwise in (z, y)
+        static List<Vector2> CabOutline()
+        {
+            var o = new List<Vector2>(); int n = CAB_PROFILE.Length;
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 p = CAB_PROFILE[i], a = CAB_PROFILE[(i + n - 1) % n], b = CAB_PROFILE[(i + 1) % n]; float r = CAB_PROFILE[i].z;
+                if (r <= 0) { o.Add(p); continue; }
+                r = Mathf.Min(r, (a - p).magnitude * .45f, (b - p).magnitude * .45f);
+                Vector2 st = p + (a - p).normalized * r, en = p + (b - p).normalized * r;
+                for (int k = 0; k <= 4; k++) { float t = k / 4f; o.Add((1 - t) * (1 - t) * st + 2 * (1 - t) * t * p + t * t * en); }
+            }
+            float area = 0; for (int i = 0; i < o.Count; i++) { var a = o[i]; var b = o[(i + 1) % o.Count]; area += a.x * b.y - b.x * a.y; }
+            if (area < 0) o.Reverse();
+            return o;
+        }
+
+        // ear clipping (a simple polygon, counter-clockwise): the triangles as indices into pts
+        static List<int> Triangulate(List<Vector2> pts)
+        {
+            var idx = new List<int>(); for (int i = 0; i < pts.Count; i++) idx.Add(i);
+            var tris = new List<int>();
+            float Cross(Vector2 a, Vector2 b, Vector2 c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+            int guard = 0;
+            while (idx.Count > 3 && guard++ < 10000)
+            {
+                int cut = -1;
+                for (int i = 0; i < idx.Count && cut < 0; i++)
+                {
+                    int ia = idx[(i + idx.Count - 1) % idx.Count], ib = idx[i], ic = idx[(i + 1) % idx.Count];
+                    Vector2 a = pts[ia], b = pts[ib], c = pts[ic];
+                    if (Cross(a, b, c) <= 1e-8f) continue;   // a dent, not an ear
+                    bool inside = false;
+                    foreach (int j in idx)
+                    {
+                        if (j == ia || j == ib || j == ic) continue;
+                        var q = pts[j];
+                        if (Cross(a, b, q) >= 0 && Cross(b, c, q) >= 0 && Cross(c, a, q) >= 0) { inside = true; break; }
+                    }
+                    if (!inside) cut = i;
+                }
+                if (cut < 0) cut = 0;   // (only flat bits left: clip one anyway)
+                tris.Add(idx[(cut + idx.Count - 1) % idx.Count]); tris.Add(idx[cut]); tris.Add(idx[(cut + 1) % idx.Count]);
+                idx.RemoveAt(cut);
+            }
+            if (idx.Count == 3) tris.AddRange(idx);
+            return tris;
+        }
+
+        // the side (a slab cut to the profile), its art (one face, its picture stretched over the shape and reading the
+        // right way round from outside) and the T-molding (a glowing band round every edge but the floor)
+        void BuildCabMeshes()
+        {
+            var pts = CabOutline(); var tri = Triangulate(pts); int n = pts.Count;
+            float zMin = float.MaxValue, zMax = float.MinValue, yMax = 0;
+            foreach (var p in pts) { zMin = Mathf.Min(zMin, p.x); zMax = Mathf.Max(zMax, p.x); yMax = Mathf.Max(yMax, p.y); }
+            Mesh Make(string name, bool caps, bool walls, float side, float grow, float half, int artSign)
+            {
+                var v = new List<Vector3>(); var nr = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+                void Tri(int a, int b, int c, Vector3 want)
+                {
+                    if (Vector3.Dot(Vector3.Cross(v[b] - v[a], v[c] - v[a]), want) < 0) { t.Add(a); t.Add(c); t.Add(b); } else { t.Add(a); t.Add(b); t.Add(c); }
+                }
+                if (caps)
+                    foreach (int sg in new[] { -1, 1 })
+                    {
+                        if (artSign != 0 && sg != artSign) continue;
+                        int o = v.Count; var nrm = new Vector3(sg, 0, 0);
+                        foreach (var p in pts)
+                        {
+                            v.Add(new Vector3(sg * (half + side), p.y, p.x)); nr.Add(nrm);
+                            uv.Add(artSign == 0 ? new Vector2(p.x, p.y) : new Vector2(artSign > 0 ? (p.x - zMin) / (zMax - zMin) : (zMax - p.x) / (zMax - zMin), p.y / yMax));
+                        }
+                        for (int k = 0; k < tri.Count; k += 3) Tri(o + tri[k], o + tri[k + 1], o + tri[k + 2], nrm);
+                    }
+                if (walls)
+                    for (int i = 0; i < n; i++)
+                    {
+                        Vector2 a = pts[i], b = pts[(i + 1) % n];
+                        if (grow > 0 && a.y < .001f && b.y < .001f) continue;   // (no trim along the floor)
+                        var d = (b - a).normalized; var out2 = new Vector2(d.y, -d.x);   // outward, for a counter-clockwise outline
+                        var nrm = new Vector3(0, out2.y, out2.x);
+                        a += out2 * grow; b += out2 * grow;
+                        int o = v.Count; float w = half + grow;
+                        v.Add(new Vector3(-w, a.y, a.x)); v.Add(new Vector3(w, a.y, a.x)); v.Add(new Vector3(w, b.y, b.x)); v.Add(new Vector3(-w, b.y, b.x));
+                        float len = (b - a).magnitude;
+                        uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(2 * w, 0)); uv.Add(new Vector2(2 * w, len)); uv.Add(new Vector2(0, len));
+                        for (int k = 0; k < 4; k++) nr.Add(nrm);
+                        Tri(o, o + 1, o + 2, nrm); Tri(o, o + 2, o + 3, nrm);
+                    }
+                var m = new Mesh { name = name };
+                m.SetVertices(v); m.SetNormals(nr); m.SetUVs(0, uv); m.SetTriangles(t, 0);
+                m.RecalculateBounds(); m.RecalculateTangents();
+                return m;
+            }
+            float h = CAB_SIDE_T / 2;
+            cabSide = Make("Cabinet side", true, true, 0, 0, h, 0);
+            cabArtR = Make("Cabinet side art R", true, false, .0015f, 0, h, 1);
+            cabArtL = Make("Cabinet side art L", true, false, .0015f, 0, h, -1);
+            cabTrim = Make("Cabinet T-molding", false, true, 0, .004f, h + .003f, 0);
         }
 
         // an office monitor's casing (a CRT): the screens are the game's own, in front of it. Pivot at the screen's middle,

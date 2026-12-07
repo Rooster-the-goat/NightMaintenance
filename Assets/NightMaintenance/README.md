@@ -261,6 +261,7 @@ Every Night Shift starts on the **Choose Your Role** cards (the clock waits unti
   - **The band:** fingers and thumbs, heavy eyelids, cheek fluff, top teeth and a lower lip, knee pads, buckled boots with a star, belly seams, rivets on the pads, and a speaker pack on each back. Each member also gets its own extras: tails, whiskers, fins, spikes, feathers, a bow tie or a light-up belly meter.
   - **The office:** the guard chair has a five-star base on casters, a gas lift, armrests, a lumbar pad and a headrest. The desk has side panels, edge trim and drawers. The security doors are riveted, with a raised panel and chevrons on the hazard stripe where the two halves meet. The door panels have buttons.
   - **The dining hall:** party tables stand on trestle legs, and each has six chrome chairs that face it in the party colours. The booths have tufted backs, gold caps, bench bases, a mustard and a napkin holder.
+  - **Arcade cabinets (scene version 14):** the sides are cut to a classic profile (control panel lip, sloped screen, marquee overhang) with rounded corners. The side art is cut to the same shape, with glowing T-molding round every edge. The panel has a rounded front, domed buttons and 1P/2P start buttons, and the screen's tube bulges out behind the bezel.
   - **Lockers:** a handle, a padlock, a number plate, hinges, low vents, a top lip and feet.
 
 ## MAP EDITOR (NMMapData.cs, NMMapEdits.cs, NMMapEdit.cs, Editor/NMMapEditorWindow.cs)
