@@ -11,9 +11,18 @@ namespace NightMaintenance
     //  4. Click the box to put the pizza in, click again to close the lid.
     //  5. By day, some orders want a soda: hold the lever to fill the cup to between the lines, then click the cup.
     //     Overfilling it is a mistake.
+    // At night the COOK's tickets (NMRush.cs) set spec = { topping, pizzarito, side, soda }, which adds:
+    //  - PIZZARITO: when it comes out of the oven, click it 4 times to roll it up.
+    //  - A SIDE: after the box, click the right pot (BEANS or CORN). The wrong one is a mistake.
+    //  - A SODA, at night too.
     public class MgPizza : Minigame3D
     {
-        enum Ph { Dough, Top, Oven, Box, Drink, Bell }
+        enum Ph { Dough, Top, Oven, Roll, Box, Side, Drink, Bell }
+        public int[] spec;   // set before Init: the kitchen's ticket (topping, pizzarito, side 0/1 beans/2 corn, soda)
+        static readonly string[] SIDE_NAME = { "", "BEANS", "CORN" };
+        const int ID_POT = 60;
+        static readonly Vector3 POT0 = new Vector3(-0.9f, 0, -0.24f), POT1 = new Vector3(-0.9f, 0, 0.0f), SIDECUP = new Vector3(-0.8f, 0, 0.32f);
+        bool roll, sided; int side, rolls, sideWrong; GameObject potSet, sideCup;
         static readonly string[] KINDS = { "CHEESE", "PEPPERONI", "SAUSAGE" };
         static readonly Color[] TUB = { new Color(.71f, .2f, .12f), new Color(.96f, .85f, .44f), new Color(.65f, .16f, .13f), new Color(.43f, .26f, .15f) };
         static readonly string[] TUB_NAME = { "SAUCE", "CHEESE", "PEPPERONI", "SAUSAGE" };
@@ -32,9 +41,9 @@ namespace NightMaintenance
         readonly List<GameObject>[] bits = { null, new List<GameObject>(), new List<GameObject>() };
         GameObject drinkSet;
 
-        public override string Title => "PIZZA STATION · " + KINDS[order] + (drink ? " + SODA" : "");
-        public override float Progress => ph == Ph.Dough ? taps / 5f * .2f : ph == Ph.Top ? .3f : ph == Ph.Oven ? .4f + Mathf.Min(cook / DONE, 1) * .3f : ph == Ph.Box ? .8f + box * .05f : ph == Ph.Bell ? (drink ? .99f : .95f) : .9f + Mathf.Min(fill, 1f) * .09f;
-        public override Vector3 FocusLocal => new Vector3(ph == Ph.Drink ? 0.45f : 0.12f, 0.05f, -0.02f);   // slide over to the soda machine for the drink
+        public override string Title => "PIZZA STATION · " + KINDS[order] + (roll ? " PIZZARITO" : "") + (side > 0 ? " + " + SIDE_NAME[side] : "") + (drink ? " + SODA" : "");
+        public override float Progress => ph == Ph.Dough ? taps / 5f * .2f : ph == Ph.Top ? .3f : ph == Ph.Oven ? .4f + Mathf.Min(cook / DONE, 1) * .3f : ph == Ph.Roll ? .7f + rolls * .02f : ph == Ph.Side ? .9f : ph == Ph.Box ? .8f + box * .05f : ph == Ph.Bell ? (drink ? .99f : .95f) : .9f + Mathf.Min(fill, 1f) * .09f;
+        public override Vector3 FocusLocal => new Vector3(ph == Ph.Drink ? 0.45f : ph == Ph.Side ? -0.45f : 0.12f, 0.05f, -0.02f);   // slide over to the soda machine for the drink
         protected override Vector3 ViewDirLocal => new Vector3(0, 1.25f, 1f);
         public override float ViewDist => 1.7f;
         protected override float AnchorLift => -0.035f;   // sit on the counter top
@@ -46,7 +55,8 @@ namespace NightMaintenance
         protected override void Setup()
         {
             order = RI(0, 2); drink = !night && rng.NextDouble() < .4;
-            status = "Order: " + KINDS[order].ToLower() + " pizza" + (drink ? " and a soda" : "") + ". Click the dough to flatten it";
+            if (spec != null && spec.Length >= 4) { order = Mathf.Clamp(spec[0], 0, 2); roll = spec[1] == 1; side = Mathf.Clamp(spec[2], 0, 2); drink = spec[3] == 1; }
+            status = "Ticket: " + KINDS[order].ToLower() + (roll ? " pizzarito" : " pizza") + (side > 0 ? " + " + SIDE_NAME[side].ToLower() : "") + (drink ? " + a soda" : "") + ". Click the dough to flatten it";
         }
 
         Vector3 Bit(int k, int n, float r)
@@ -110,6 +120,19 @@ namespace NightMaintenance
             sodaStream = Prim(PrimitiveType.Cylinder, drinkSet.transform, CUP + new Vector3(0, 0.15f, 0), new Vector3(0.012f, 0.05f, 0.012f), new Color(.35f, .16f, .06f)); sodaStream.SetActive(false);
             drinkSet.SetActive(drink);
 
+            // the side pots (a ticket with a side): beans and corn, and the cup the scoop goes in
+            potSet = new GameObject("Sides"); potSet.transform.SetParent(T, false);
+            for (int k = 0; k < 2; k++)
+            {
+                var pp = k == 0 ? POT0 : POT1;
+                var pot = Prim(PrimitiveType.Cylinder, potSet.transform, pp + new Vector3(0, 0.06f, 0), new Vector3(0.17f, 0.06f, 0.17f), new Color(.3f, .3f, .32f));
+                Prim(PrimitiveType.Cylinder, potSet.transform, pp + new Vector3(0, 0.121f, 0), new Vector3(0.15f, 0.002f, 0.15f), k == 0 ? new Color(.48f, .29f, .16f) : new Color(.9f, .75f, .2f));
+                AddPart(pot.transform, ID_POT + k, 1.3f);
+                Label(potSet.transform, pp + new Vector3(0, 0.13f, 0.1f), SIDE_NAME[k + 1], 0.02f, Color.white);
+            }
+            sideCup = Prim(PrimitiveType.Cylinder, potSet.transform, SIDECUP + new Vector3(0, 0.035f, 0), new Vector3(0.08f, 0.035f, 0.08f), new Color(.95f, .95f, .95f));
+            potSet.SetActive(side > 0);
+
             // the order-up bell: click it when the order's ready
             Prim(PrimitiveType.Cylinder, T, BELL + new Vector3(0, 0.006f, 0), new Vector3(0.11f, 0.006f, 0.11f), new Color(.15f, .12f, .1f));
             var dome = Prim(PrimitiveType.Sphere, T, BELL + new Vector3(0, 0.03f, 0), new Vector3(0.09f, 0.06f, 0.09f), new Color(.95f, .78f, .3f));
@@ -148,15 +171,34 @@ namespace NightMaintenance
                 case Ph.Oven:
                     cook = Mathf.Min(MAX, cook + dt / (6f - 1.5f * difficulty));
                     if (cook >= BURN && !burnWarned) { burnWarned = true; Sfx(ZapSfx); Mistake("It's burning! The smoke alarm's going off!"); }
-                    if ((i.pressed && i.hit == ID_OVEN) || i.space) { ph = Ph.Box; slide = 0; Sfx(ClickSfx); status = "Click the box to put it in"; }
+                    if ((i.pressed && i.hit == ID_OVEN) || i.space)
+                    {
+                        slide = 0; Sfx(ClickSfx);
+                        if (roll) { ph = Ph.Roll; status = "Pizzarito! Click it 4 times to roll it up (or SPACE)"; }
+                        else { ph = Ph.Box; status = "Click the box to put it in"; }
+                    }
+                    break;
+                case Ph.Roll:
+                    if ((i.pressed && i.hit == ID_DOUGH) || i.space)
+                    {
+                        rolls++; squish = 1; Sfx(ClickSfx, .5f);
+                        if (rolls >= 4) { ph = Ph.Box; status = "Rolled! Click the box to put it in"; }
+                    }
                     break;
                 case Ph.Box:
                     if ((i.pressed && (i.hit == ID_BOX || i.hit == ID_DOUGH)) || i.space)   // the pizza sits in the box, so clicking it counts too (or SPACE)
                     {
                         box++; Sfx(ClickSfx, .6f);
                         if (box == 1) status = "Click the box again to close the lid (or SPACE)";
-                        else if (drink) { ph = Ph.Drink; status = "Hold the lever (or hold SPACE) to fill the cup to 72-97%, then ring the bell"; }
-                        else { ph = Ph.Bell; status = "Order up! Ring the bell"; }
+                        else AfterBox();
+                    }
+                    break;
+                case Ph.Side:
+                    if (i.pressed && i.hit >= ID_POT && i.hit < ID_POT + 2)
+                    {
+                        int k = i.hit - ID_POT + 1;
+                        if (k == side) { sided = true; Sfx(ClickSfx); status = SIDE_NAME[side].ToLower() + " in the cup"; AfterSide(); }
+                        else { sideWrong++; Sfx(ZapSfx); Mistake("That's " + SIDE_NAME[k].ToLower() + "! The ticket says " + SIDE_NAME[side].ToLower() + "."); }
                     }
                     break;
                 case Ph.Drink:
@@ -170,6 +212,18 @@ namespace NightMaintenance
                     if (i.pressed && i.hit == ID_BELL) RingBell();
                     break;
             }
+        }
+
+        // after the box: the side (if the ticket has one), then the soda, then the bell
+        void AfterBox()
+        {
+            if (side > 0 && !sided) { ph = Ph.Side; status = "Scoop the side: click the " + SIDE_NAME[side] + " pot"; return; }
+            AfterSide();
+        }
+        void AfterSide()
+        {
+            if (drink) { ph = Ph.Drink; status = "Hold the lever (or hold SPACE) to fill the cup to 72-97%, then ring the bell"; }
+            else { ph = Ph.Bell; status = "Order up! Ring the bell"; }
         }
 
         void RingBell()
@@ -200,6 +254,7 @@ namespace NightMaintenance
             s += cook < DONE ? cook / DONE * 15 : cook <= BURN ? 35 : Mathf.Max(0, 35 - (cook - BURN) / (MAX - BURN) * 35);
             s += 15;
             if (drink && (spilled || fill < .72f || fill > .97f)) s -= 15;
+            s -= sideWrong * 15;
             return Mathf.RoundToInt(Mathf.Clamp(s, 0, 100));
         }
 
@@ -227,9 +282,12 @@ namespace NightMaintenance
             Vector3 at = PIZZA;
             if (ph == Ph.Oven) at = Vector3.Lerp(PIZZA, OVEN + new Vector3(0, 0.06f, 0), slide);
             else if (ph >= Ph.Box && box >= 1) at = BOX + new Vector3(0, 0.02f, 0);
-            else if (ph == Ph.Box) at = OUT;
+            else if (ph == Ph.Box || ph == Ph.Roll) at = OUT;
             pizza.localPosition = Vector3.Lerp(pizza.localPosition, at, Mathf.Min(1, dt * 10));
-            pizza.localScale = ph == Ph.Oven && slide >= 1 ? Vector3.one * 0.9f : Vector3.one;
+            float rf = roll ? Mathf.Clamp01(rolls / 4f) : 0f;   // rolled up into a pizzarito: a log
+            pizza.localScale = (ph == Ph.Oven && slide >= 1 ? Vector3.one * 0.9f : Vector3.one);
+            if (rf > 0) pizza.localScale = new Vector3(1f - 0.62f * rf, 1f + 3.5f * rf, 1f);
+            if (sideCup != null) Paint(sideCup, sided ? (side == 1 ? new Color(.48f, .29f, .16f) : new Color(.9f, .75f, .2f)) : new Color(.95f, .95f, .95f));
             Paint(ovenMouth, ph == Ph.Oven ? new Color(1f, .45f, .1f) : new Color(.15f, .05f, .02f), true);
             needle.transform.localPosition = OVEN + new Vector3(-0.14f + 0.28f * cook / MAX, 0.27f, 0.132f);
             lid.localRotation = Quaternion.Slerp(lid.localRotation, Quaternion.Euler(box >= 2 ? 0 : -110, 0, 0), Mathf.Min(1, dt * 8));
@@ -243,13 +301,17 @@ namespace NightMaintenance
 
         protected override void ApplyProgress(float p)
         {
-            tops.Clear(); sauce = cheese = false; cook = 0; box = 0; fill = 0; dragTub = -1;
+            tops.Clear(); sauce = cheese = false; cook = 0; box = 0; fill = 0; dragTub = -1; rolls = 0; sided = false;
             if (p < .2f) { ph = Ph.Dough; taps = Mathf.Clamp(Mathf.RoundToInt(p / .2f * 5), 0, 4); return; }
             taps = 5; sauce = cheese = true; if (order > 0) tops.Add(order);
             if (p < .4f) { ph = Ph.Top; return; }
+            if (p < .7f) { ph = Ph.Oven; cook = (p - .4f) / .3f * DONE; slide = 1; return; }
+            if (roll && p < .8f) { ph = Ph.Roll; cook = DONE; rolls = Mathf.Clamp(Mathf.RoundToInt((p - .7f) / .02f), 0, 3); return; }
             if (p < .8f) { ph = Ph.Oven; cook = (p - .4f) / .3f * DONE; slide = 1; return; }
+            if (roll) rolls = 4;
             if (p < .9f) { ph = Ph.Box; cook = DONE; box = Mathf.Clamp(Mathf.RoundToInt((p - .8f) / .05f), 0, 2); return; }
-            cook = DONE; box = 2;
+            cook = DONE; box = 2; sided = side > 0 && p > .9f;
+            if (side > 0 && !sided) { ph = Ph.Side; return; }
             if (drink && p < .985f) { ph = Ph.Drink; fill = (p - .9f) / .09f; } else { ph = Ph.Bell; fill = drink ? .85f : 0; }
         }
 

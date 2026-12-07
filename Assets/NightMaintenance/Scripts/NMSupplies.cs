@@ -4,8 +4,9 @@ using UnityEngine.InputSystem;
 namespace NightMaintenance
 {
     // SUPPLIES and FREE ROAM: each role has its own stock, and it runs out.
-    //  - COOK (the kitchen's stations): dough, cups, burrito and nachos boxes, beans and corn. Grab a crate at the FREEZER
-    //    SHELF (dough, boxes) or the DRY STORE in the kitchen hall (cups, cans), carry it, and click the station to refill it.
+    //  - COOK (the pizza station): dough, cups, beans and corn. Grab a crate at the FREEZER SHELF (dough) or the DRY STORE
+    //    in the kitchen hall (cups, cans), carry it to the PIZZA STATION and press E to stock it. Each order uses a dough,
+    //    and a cup / a scoop if the ticket has a soda / a side. (The burrito / nachos boxes aren't used for now.)
     //  - JANITOR: bin liners (one per trash run) from the JANITOR CLOSET, and mop water (one per mop / scrub) from the
     //    MOP SINK in the men's room. Both go straight on the cart.
     //  - MAINTENANCE: wire spools (one per wiring repair: faults, the soundboard, the bench, the broken animatronic) from
@@ -21,14 +22,14 @@ namespace NightMaintenance
         static readonly string[] K_NAMES = { "", "dough", "cups", "burrito boxes", "nachos boxes", "beans", "corn", "bin liners", "mop water", "wire spools", "spare fuses" };
         static readonly int[] K_MAX = { 0, 6, 8, 4, 4, 6, 6, 4, 3, 4, 4 };
         static readonly int[] K_ROLE = { -1, R_COOK, R_COOK, R_COOK, R_COOK, R_COOK, R_COOK, R_JANITOR, R_JANITOR, R_MAINT, R_MAINT };
-        static readonly int[] K_STATION = { -1, S_DOUGH, S_CUPS, S_BOX_B, S_BOX_N, S_BEANS, S_CORN, -1, -1, -1, -1 };
+        static bool Crate(int k) => k >= K_DOUGH && k <= K_CORN;   // the kitchen's stock comes in crates you carry to the pizza station
         const int A_TAKE = 22, A_READY = 23;
 
         // where the stock comes from (new map coordinates, VR): name, role, the kinds it has
         struct SupSrc { public string name; public int role; public float x, z; public int[] kinds; }
         static readonly SupSrc[] SOURCES =
         {
-            new SupSrc { name = "FREEZER SHELF", role = R_COOK, x = 5.25f, z = -18.3f, kinds = new[] { K_DOUGH, K_BOXB, K_BOXN } },
+            new SupSrc { name = "FREEZER SHELF", role = R_COOK, x = 5.25f, z = -18.3f, kinds = new[] { K_DOUGH } },
             new SupSrc { name = "DRY STORE", role = R_COOK, x = -1.95f, z = -30f, kinds = new[] { K_CUPS, K_BEANS, K_CORN } },
             new SupSrc { name = "JANITOR CLOSET", role = R_JANITOR, x = -19.65f, z = -13.6f, kinds = new[] { K_LINERS } },
             new SupSrc { name = "MOP SINK", role = R_JANITOR, x = -27.8f, z = -43f, kinds = new[] { K_WATER } },
@@ -66,10 +67,10 @@ namespace NightMaintenance
                 int src = -1; for (int s = 0; s < SOURCES.Length; s++) if (System.Array.IndexOf(SOURCES[s].kinds, arg) >= 0 && (SrcAt(s) - p.pos).magnitude < 2.4f) src = s;
                 if (src < 0) return true;
                 if (!MayRole(i, K_ROLE[arg])) { RushSay(i, SOURCES[src].name + " is " + ROLE_NAMES[K_ROLE[arg]] + "'s"); return true; }
-                if (K_STATION[arg] >= 0)   // a kitchen crate: carry it to its station
+                if (Crate(arg))   // a kitchen crate: carry it to the pizza station
                 {
-                    if (supHand[i] != 0 || rushHand[i] != 0) { RushSay(i, "Your hands are full."); return true; }
-                    supHand[i] = (byte)arg; RushSay(i, "A crate of " + K_NAMES[arg] + ": click the " + RDef(K_STATION[arg]).name + " to stock it");
+                    if (supHand[i] != 0 || CarriedBy(i) >= 0) { RushSay(i, "Your hands are full."); return true; }
+                    supHand[i] = (byte)arg; RushSay(i, "A crate of " + K_NAMES[arg] + ": take it to the PIZZA STATION");
                     return true;
                 }
                 int add = arg == K_FUSES ? 2 : K_MAX[arg];
@@ -78,25 +79,15 @@ namespace NightMaintenance
                 RushSay(i, K_NAMES[arg] + ": " + Stock(arg) + "/" + K_MAX[arg]);
                 return true;
             }
-            // clicking a kitchen station with a crate
-            if (act < S_COUNT && supHand[i] != 0)
+            // stocking the pizza station with a crate
+            if (act == A_STOCK && supHand[i] != 0 && (prepAt - p.pos).magnitude < 2.6f)
             {
                 int k = supHand[i];
-                if (K_STATION[k] != act) { RushSay(i, "That's " + K_NAMES[k] + ": it goes in the " + RDef(K_STATION[k]).name + "."); return true; }
                 SetStock(k, K_MAX[k]); supHand[i] = 0;
-                RushSay(i, RDef(act).name + " stocked: " + K_MAX[k] + "/" + K_MAX[k]);
+                RushSay(i, K_NAMES[k] + " stocked: " + K_MAX[k] + "/" + K_MAX[k]);
                 return true;
             }
             return false;
-        }
-
-        // (host, from RushAct) a kitchen station hands something out: is there any left? (uses one)
-        bool KitchenTake(int i, int station)
-        {
-            int k = System.Array.IndexOf(K_STATION, station);
-            if (k <= 0 || !SuppliesOn) return true;
-            if (stock[k] == 0) { RushSay(i, "Out of " + K_NAMES[k] + "! Grab a crate at the " + SrcOf(k) + "."); return false; }
-            stock[k]--; return true;
         }
 
         // (host) the free roam: everyone ready = the night starts
@@ -111,6 +102,17 @@ namespace NightMaintenance
         }
 
         // ---- the night's jobs use stock (host) ----
+        // the pizza station: a dough every order, a cup for a soda, a scoop for a side; and clean plates
+        string CookShort(Job j)
+        {
+            if (dishes >= DISH_FULL) return "No clean plates! Wash the dishes at the sink";
+            if (stock[K_DOUGH] == 0) return "Out of dough: restock at the " + SrcOf(K_DOUGH);
+            if (j.pa.Length > 3 && j.pa[3] == 1 && stock[K_CUPS] == 0) return "Out of cups: restock at the " + SrcOf(K_CUPS);
+            if (j.pa.Length > 2 && j.pa[2] == 1 && stock[K_BEANS] == 0) return "Out of beans: restock at the " + SrcOf(K_BEANS);
+            if (j.pa.Length > 2 && j.pa[2] == 2 && stock[K_CORN] == 0) return "Out of corn: restock at the " + SrcOf(K_CORN);
+            return null;
+        }
+
         int JobSupply(Job j)
         {
             var s = j.Cur; if (s == null || j.day) return 0;
@@ -119,9 +121,26 @@ namespace NightMaintenance
             if (s.k == StepKind.Pick && j.ty == JobType.Trash) return K_LINERS;
             return 0;
         }
-        public bool SupplyOk(Job j) { int k = JobSupply(j); return k == 0 || !SuppliesOn || Stock(k) > 0; }
-        void SupplyUse(Job j) { int k = JobSupply(j); if (k != 0 && SuppliesOn) SetStock(k, Stock(k) - 1); }
-        string SupplyMsg(Job j) { int k = JobSupply(j); return "Out of " + K_NAMES[k] + ": restock at the " + SrcOf(k); }
+        public bool SupplyOk(Job j)
+        {
+            if (!SuppliesOn) return true;
+            if (j.ty == JobType.Cook) return CookShort(j) == null;
+            int k = JobSupply(j); return k == 0 || Stock(k) > 0;
+        }
+        void SupplyUse(Job j)
+        {
+            if (!SuppliesOn) return;
+            if (j.ty == JobType.Cook)
+            {
+                SetStock(K_DOUGH, stock[K_DOUGH] - 1);
+                if (j.pa.Length > 3 && j.pa[3] == 1) SetStock(K_CUPS, stock[K_CUPS] - 1);
+                if (j.pa.Length > 2 && j.pa[2] == 1) SetStock(K_BEANS, stock[K_BEANS] - 1);
+                if (j.pa.Length > 2 && j.pa[2] == 2) SetStock(K_CORN, stock[K_CORN] - 1);
+                return;
+            }
+            int k = JobSupply(j); if (k != 0) SetStock(k, Stock(k) - 1);
+        }
+        string SupplyMsg(Job j) { if (j.ty == JobType.Cook) return CookShort(j) ?? ""; int k = JobSupply(j); return "Out of " + K_NAMES[k] + ": restock at the " + SrcOf(k); }
 
         // ---- local ----
         // (from Interact) a supply source close by: digits / E take from it; ENTER readies up in the free roam
@@ -129,6 +148,12 @@ namespace NightMaintenance
         {
             if (phase == Phase.Night && prepOn && Pressed(Key.Enter)) RushSend(p, A_READY);
             if (phase != Phase.Night && phase != Phase.Day) return false;
+            if (supHand[me] != 0 && (prepAt - p.pos).magnitude < 1.9f)   // carrying a crate to the pizza station
+            {
+                prompt = "E · stock the pizza station with " + K_NAMES[supHand[me]];
+                if (Pressed(Key.E)) RushSend(p, A_STOCK);
+                return true;
+            }
             for (int s = 0; s < SOURCES.Length; s++)
             {
                 if ((SrcAt(s) - p.pos).magnitude > 1.8f) continue;
@@ -160,10 +185,11 @@ namespace NightMaintenance
             {
                 if (r != R_ALL && K_ROLE[k] != r) continue;
                 if (K_ROLE[k] == R_COOK && !kitchenOn) continue;
+                if (SrcOf(k) == "?") continue;   // (not used for now)
                 line += (line.Length > 0 ? "  ·  " : "") + (Stock(k) == 0 ? "⚠ " : "") + K_NAMES[k] + " " + Stock(k) + "/" + K_MAX[k];
             }
             if (line.Length > 0) GUI.Label(new Rect(w - 620, 142, 600, 22), "STOCK  " + line, Tint(small, new Color(1f, 0.85f, 0.45f)).Right());
-            if (supHand[me] != 0) GUI.Label(new Rect(0, h - 96, w, 24), "Carrying a crate of " + K_NAMES[supHand[me]] + ": click the " + RDef(K_STATION[supHand[me]]).name, small.Center());
+            if (supHand[me] != 0) GUI.Label(new Rect(0, h - 96, w, 24), "Carrying a crate of " + K_NAMES[supHand[me]] + ": take it to the PIZZA STATION (E)", small.Center());
             if (!prepOn) return;
             int n = 0, ready = 0; for (int i = 0; i < MAXP; i++) if (players[i].active) { n++; if (prepReady[i]) ready++; }
             Fill(new Rect(0, 96, w, 40), new Color(0, 0, 0, 0.6f));

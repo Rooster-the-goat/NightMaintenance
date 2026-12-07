@@ -39,6 +39,7 @@ namespace NightMaintenance
             int key = j.uid * 64 + j.si;
             if (tasks3d.TryGetValue(key, out var m) && m.root != null) return m;
             m = (Minigame3D)Minigame.Create(s.game);
+            if (m is MgPizza pz && j.ty == JobType.Cook) pz.spec = j.pa;   // the kitchen's ticket (NMRush.cs)
             m.Init(s.game, j.uid * 7919 + j.si, !j.day, (night - 1) / 5f);
             m.onFloor = s.rot == Quaternion.identity;
             if (j.ty == JobType.Fault && s.game == MgKind.Wiring) m.pushOut = 0.1f;   // fault panels hang on a wall: clear of it (and of where the fuse box was)
@@ -112,7 +113,9 @@ namespace NightMaintenance
             if (j == null || j.lockBy != slot || j.Cur == null || j.Cur.k != StepKind.Station) return;
             j.lockBy = -1; j.hp = 0;
             dayActor = slot;
-            SupplyUse(j);   // a bucket of mop water / a wire spool (NMSupplies.cs)
+            SupplyUse(j);   // a bucket of mop water / a wire spool / the order's dough, cup and side (NMSupplies.cs)
+            if (j.ty == JobType.Cook) { dayActor = -1; CookDone(j, slot, score); return; }      // the kitchen (NMRush.cs)
+            if (j.ty == JobType.Dishes) { dayActor = -1; DishesDone(j, slot); return; }
             if (j.day) { DayReward(j, score); jobs.Remove(j); return; }
             j.si++; JobAdvance(j, jobs.IndexOf(j));
         }

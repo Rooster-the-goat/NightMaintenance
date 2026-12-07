@@ -260,7 +260,6 @@ namespace NightMaintenance
         {
             var pos = p.pos;
             if (SupplyInteract(p)) return;    // the supply racks, ENTER in the free roam (NMSupplies.cs)
-            if (KitchenInteract(p)) return;   // the kitchen's stations (NMRush.cs)
             if (phase == Phase.Night && prepOn) return;   // the free roam: just restocking
             if (ShopInteract(p)) return;   // the shop computer and the time clock (Day Shift, NMShop.cs)
             if (DogInteract(p)) return;    // pet the office dog (NMDog.cs)
