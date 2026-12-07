@@ -123,7 +123,7 @@ namespace NightMaintenance
             ShowMenuCamera();
         }
 
-        public const int SCENE_VERSION = 14;   // 6: the office TV · 7: the time clock · 8: fault panels · 9: corkboard / office vent · 10: the map editor · 11: editable faults · 12: the new look (NMLook.cs) · 13: detailed band and furniture · 14: shaped arcade cabinets
+        public const int SCENE_VERSION = 15;   // 6: the office TV · 7: the time clock · 8: fault panels · 9: corkboard / office vent · 10: the map editor · 11: editable faults · 12: the new look (NMLook.cs) · 13: detailed band and furniture · 14: shaped arcade cabinets · 15: kitchen detail
         [SerializeField] int sceneVersion;
 
         public void EditorBuild()

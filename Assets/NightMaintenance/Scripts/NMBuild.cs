@@ -652,6 +652,7 @@ namespace NightMaintenance
             Box(V(10.5f, .99f, -25.6f), new Vector3(.55f, .04f, .4f), new Color(1f, 0.45f, 0.1f), false, kt, PrimitiveType.Sphere, true);   // oven glow
             foreach (var (x, c) in new[] { (9.2f, "#e8d8b0"), (12.3f, "#c33"), (15f, "#8ab"), (16.6f, "#fd6"), (10.5f, "#f83") })
                 Box(V(x, 2.0f, -25.94f), new Vector3(.9f, .24f, .02f), Hex(c), false, kt, PrimitiveType.Cube, true);   // station signs
+            DressKitchen(kt);   // steel fronts, the oven, a fryer, the tap, the cheese fridge, the mixer, the hood's filters
             // ---- record arcade
             var ar = Group("Record arcade", Vector3.zero, P);
             void Cab(float x, float z, float ry, int i) => Cabinet(ar, x, z, ry, i);
@@ -875,6 +876,82 @@ namespace NightMaintenance
             foreach (int sx in new[] { -1, 1 }) Box(new Vector3(sx * .18f, .65f, -.2f), new Vector3(.03f, .2f, .03f), chrome, false, ch, PrimitiveType.Cylinder);   // the back's uprights
             var back = Box(new Vector3(0, .78f, -.21f), new Vector3(.42f, .26f, .04f), seat, false, ch); back.transform.localRotation = Quaternion.Euler(-8, 0, 0);
             Box(new Vector3(0, .1f, 0), new Vector3(.36f, .02f, .02f), chrome, false, ch);   // a foot rail
+        }
+
+        // the kitchen's detail (old-layout web coordinates, like the rest of the kitchen). The cooking line runs along the
+        // south wall (its front faces north, at z -25.2); the stations (dough 9.2, oven 10.5, sauce 12.3, sink 15,
+        // cheese 16.6) and the pizza station in the middle of the prep island stay clear.
+        void DressKitchen(Transform kt)
+        {
+            var steel = new Color(.72f, .74f, .78f); var dark = Hex("#2a2c30");
+            const float FRONT = -25.195f;
+            // the cooking line's cupboard doors, handles and kick plate
+            foreach (float dx in new[] { 8.6f, 9.2f, 11.5f, 12.1f, 12.7f, 13.3f, 13.9f, 14.5f, 15.1f, 15.7f, 17.45f })
+            {
+                WB(kt, "#7e848c", dx, .47f, FRONT, .55f, .7f, .01f);
+                Box(V(dx, .74f, FRONT + .02f), new Vector3(.3f, .025f, .025f), steel, false, kt);
+            }
+            WB(kt, "#22242a", 13, .05f, FRONT + .01f, 9.6f, .1f, .01f);
+            WB(kt, "#9aa0a8", 13, 1.2f, -25.98f, 9.6f, .5f, .02f);   // a steel splashback up the wall
+            // the oven under the hob: a dark door with a glowing window, a bar handle and four knobs
+            WB(kt, "#34373c", 10.5f, .47f, FRONT, 1.15f, .75f, .012f);
+            Box(V(10.5f, .46f, FRONT + .012f), new Vector3(1.0f, .28f, .01f), new Color(1f, .45f, .12f), false, kt, PrimitiveType.Cube, true);
+            Box(V(10.5f, .72f, FRONT + .035f), new Vector3(1.2f, .03f, .03f), steel, false, kt);
+            for (int kn = 0; kn < 4; kn++) Box(V(10.05f + kn * .3f, .86f, FRONT + .02f), new Vector3(.06f, .015f, .06f), Hex("#111"), false, kt, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);
+            for (int g = 0; g < 2; g++)   // burner grates on the hob, either side of the glow
+                foreach (float gz in new[] { -25.75f, -25.45f }) Box(V(10.0f + g * 1.0f, .975f, gz), new Vector3(.3f, .01f, .3f), Hex("#0d0d0f"), false, kt, PrimitiveType.Cylinder);
+            // a twin-basket fryer between the sauce and the sink
+            Box(V(13.6f, 1.0f, -25.65f), new Vector3(.6f, .12f, .55f), steel, false, kt);
+            Box(V(13.6f, 1.06f, -25.65f), new Vector3(.5f, .01f, .45f), Hex("#9a6a18"), false, kt);   // the oil
+            Box(V(13.6f, 1.25f, -25.9f), new Vector3(.6f, .4f, .03f), steel, false, kt);
+            foreach (float fx in new[] { -.13f, .13f })
+            {
+                Box(V(13.6f + fx, 1.12f, -25.65f), new Vector3(.22f, .1f, .32f), Hex("#3a3a3e"), false, kt);   // a basket
+                Box(V(13.6f + fx, 1.16f, -25.32f), new Vector3(.03f, .03f, .3f), Hex("#111"), false, kt);       // its handle
+            }
+            // the sink's gooseneck tap, two handles, a divider and a drying rack of plates
+            Box(V(15f, 1.12f, -25.85f), new Vector3(.04f, .17f, .04f), steel, false, kt, PrimitiveType.Cylinder);
+            Box(V(15f, 1.3f, -25.77f), new Vector3(.035f, .1f, .035f), steel, false, kt, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);
+            Box(V(15f, 1.26f, -25.69f), new Vector3(.035f, .05f, .035f), steel, false, kt, PrimitiveType.Cylinder);
+            foreach (float tx in new[] { -.13f, .13f }) Box(V(15f + tx, 1.0f, -25.85f), new Vector3(.06f, .06f, .06f), tx < 0 ? new Color(.85f, .2f, .2f) : new Color(.2f, .4f, .9f), false, kt, PrimitiveType.Sphere);
+            Box(V(15f, .96f, -25.6f), new Vector3(.02f, .06f, .6f), steel, false, kt);
+            Box(V(15.75f, .97f, -25.65f), new Vector3(.32f, .02f, .4f), Hex("#5a6068"), false, kt);
+            for (int pl = 0; pl < 5; pl++) Box(V(15.62f + pl * .065f, 1.08f, -25.65f), new Vector3(.24f, .006f, .24f), new Color(.95f, .95f, .93f), false, kt, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(0, 0, 90);
+            // the cheese fridge: two steel doors with long handles, a vent grille and a temperature readout
+            foreach (int sd in new[] { -1, 1 })
+            {
+                WB(kt, "#a2a8b0", 16.6f + sd * .27f, 1.0f, -24.84f, .52f, 1.6f, .01f);
+                Box(V(16.6f + sd * .06f, 1.1f, -24.81f), new Vector3(.03f, .3f, .03f), steel, false, kt, PrimitiveType.Cylinder);
+            }
+            WB(kt, "#22242a", 16.6f, 1.9f, -24.84f, 1.0f, .14f, .01f);
+            for (int vg = 0; vg < 3; vg++) WB(kt, "#5a6068", 16.6f, 1.86f + vg * .04f, -24.835f, .9f, .012f, .01f);
+            Box(V(16.95f, 1.9f, -24.83f), new Vector3(.1f, .05f, .01f), new Color(.3f, 1f, .5f), false, kt, PrimitiveType.Cube, true);
+            // a stand mixer at the dough end
+            Box(V(8.6f, 1.0f, -25.75f), new Vector3(.22f, .1f, .34f), Hex("#c8282e"), false, kt);
+            Box(V(8.6f, 1.22f, -25.88f), new Vector3(.13f, .36f, .13f), Hex("#c8282e"), false, kt);
+            Box(V(8.6f, 1.42f, -25.75f), new Vector3(.15f, .15f, .36f), Hex("#c8282e"), false, kt, PrimitiveType.Capsule).transform.localRotation = Quaternion.Euler(90, 0, 0);
+            Box(V(8.6f, 1.1f, -25.66f), new Vector3(.24f, .08f, .24f), steel, false, kt, PrimitiveType.Cylinder);
+            // the hood: filter panels on its face and a lit strip underneath
+            for (int fp = 0; fp < 6; fp++)
+            {
+                float hx = 9.0f + fp * 1.6f;
+                WB(kt, "#5a6068", hx, 2.55f, -25.07f, 1.4f, .32f, .01f);
+                for (int sl = 0; sl < 4; sl++) WB(kt, "#3a3f45", hx, 2.45f + sl * .065f, -25.065f, 1.3f, .015f, .01f);
+            }
+            Box(V(13f, 2.29f, -25.45f), new Vector3(MXw(13f, -25.45f, 9f), .02f, .06f), new Color(1f, .95f, .85f), false, kt, PrimitiveType.Cube, true);
+            // the prep island: drawers and cupboards on both long sides
+            foreach (int sd in new[] { -1, 1 })
+                for (int dw = 0; dw < 4; dw++)
+                {
+                    float ix = 11.95f + dw * .7f, iz = -21.8f + sd * .555f;
+                    WB(kt, "#7e848c", ix, .72f, iz, .6f, .2f, .01f);
+                    WB(kt, "#7e848c", ix, .33f, iz, .6f, .5f, .01f);
+                    Box(V(ix, .72f, iz + sd * .02f), new Vector3(.22f, .02f, .02f), steel, false, kt);
+                    Box(V(ix, .52f, iz + sd * .02f), new Vector3(.22f, .02f, .02f), steel, false, kt);
+                }
+            // the pantry door's handle and name plate
+            Box(V(17.02f, 1.1f, -19.0f), new Vector3(.03f, .3f, .03f), steel, false, kt, PrimitiveType.Cylinder);
+            Box(V(17.02f, 1.85f, -19.4f), new Vector3(.01f, .1f, .35f), new Color(.9f, .88f, .8f), false, kt);
         }
 
         // wall art (posters, menus, neon): web x, y, z, which wall ('x' = a wall along z, facing +/-x), width, height, colour
