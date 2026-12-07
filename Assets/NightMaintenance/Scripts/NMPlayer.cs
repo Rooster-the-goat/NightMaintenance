@@ -213,7 +213,7 @@ namespace NightMaintenance
             if (input.sqrMagnitude > 1) input.Normalize();
             bool moving = input.sqrMagnitude > 0.01f;
             if (!moving) p.run = false;
-            float speed = (p.crouch ? 1.3f : p.run ? 4.2f : 2.3f) * (Supplied(1) ? 1.1f : 1f);   // the web version's speeds (energy drinks: +10%)
+            float speed = (p.crouch ? 1.3f : p.run ? 4.2f : 2.3f) * (Supplied(1) ? 1.1f : 1f) * RushSlow(p.pos);   // the web version's speeds (energy drinks: +10%)
             var move = Quaternion.Euler(0, lookYaw, 0) * input * speed;
             vy = cc.isGrounded ? -1f : vy - 20f * dt;
             move.y = vy;

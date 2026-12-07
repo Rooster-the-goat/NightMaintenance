@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace NightMaintenance
 {
-    public enum JobType : byte { Mop, Scrub, Trash, Bus, Repair, Kitchen, Arcade, Sort, Patch, Fault }   // Trash = carry a bag out; Sort = the recycling by the dumpster or the freezer's stock; Patch = rewire the sound booth's mixing desk
+    public enum JobType : byte { Mop, Scrub, Trash, Bus, Repair, Kitchen, Arcade, Sort, Patch, Fault, RushFix, RushMop, RushBin }   // Rush* = NIGHT RUSH's co-op jobs (NMRush.cs)   // Trash = carry a bag out; Sort = the recycling by the dumpster or the freezer's stock; Patch = rewire the sound booth's mixing desk
     public enum StepKind : byte { Hold, Pick, Drop, Wait, Station }   // Station = a minigame (NMStations.cs)
 
     public class JobStep
@@ -30,7 +30,8 @@ namespace NightMaintenance
     {
         [System.NonSerialized] public readonly List<Job> jobs = new List<Job>();
         readonly List<int> doneOrder = new List<int>();
-        static readonly string[] JOB_NAMES = { "Mop", "Scrub", "Trash run", "Bus a table", "Repair", "Kitchen order", "Arcade repair", "Sort (recycling / freezer stock)", "Patch the soundboard", "Fix a fault" };
+        static readonly string[] JOB_NAMES = { "Mop", "Scrub", "Trash run", "Bus a table", "Repair", "Kitchen order", "Arcade repair", "Sort (recycling / freezer stock)", "Patch the soundboard", "Fix a fault",
+            "Fix the kitchen gear", "Mop the kitchen spill", "Bag the kitchen trash" };
         int nextUid = 1;
 
         static readonly string[] PART_NAMES = { "servo", "wire bundle", "glass eye" };
@@ -52,6 +53,7 @@ namespace NightMaintenance
         // each job's steps (the web version's spots in the building). By day a job is just its station.
         List<JobStep> JobSteps(JobType ty, int[] pa, bool day)
         {
+            if (ty >= JobType.RushFix) return RushJobSteps(ty, pa);   // NIGHT RUSH (NMRush.cs)
             var S = new List<JobStep>();
             if (ty == JobType.Fault)   // NMFaults.cs: cameras are fixed on the side monitor's own screen, the rest at a wiring panel
             {

@@ -92,6 +92,7 @@ namespace NightMaintenance
                 if (holds) continue;
                 var j = JobByUid(p.mgUid);
                 if (j == null || j.lockBy >= 0 || j.Cur == null || j.Cur.k != StepKind.Station) continue;
+                if (phase == Phase.Rush && !RushMayJob(i, j)) continue;   // NIGHT RUSH: another role's job (NMRush.cs)
                 if ((j.Cur.at - p.pos).magnitude > j.Cur.r + 1.2f) continue;
                 j.lockBy = i;
             }
@@ -109,6 +110,7 @@ namespace NightMaintenance
             if (j == null || j.lockBy != slot || j.Cur == null || j.Cur.k != StepKind.Station) return;
             j.lockBy = -1; j.hp = 0;
             dayActor = slot;
+            if (phase == Phase.Rush) { dayActor = -1; RushJobDone(j, slot, score); return; }   // NIGHT RUSH (NMRush.cs)
             if (j.day) { DayReward(j, score); jobs.Remove(j); return; }
             j.si++; JobAdvance(j, jobs.IndexOf(j));
         }

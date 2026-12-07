@@ -6,9 +6,13 @@ using UnityEngine.InputSystem;
 namespace NightMaintenance
 {
     // NIGHT RUSH: a co-op cooking mode in the pizzeria's own kitchen (ported from the Food Prep: Night Rush prototype).
-    //  - Everyone picks a ROLE on the role cards and is stationed there: COOK (pizzas, pizzaritos), PREP (frozen meals,
-    //    sides), SERVER (drinks, the tray, the bell) or LOOKOUT (stares down the peekers, twice as fast). Every station
-    //    works for everyone: a role is where you start and what the NEXT hint shows you first. Solo covers it all.
+    //  - Everyone picks a ROLE on the role cards and is stationed there. In co-op every role has its own jobs (only that
+    //    guard can do them, unless nobody picked the role):
+    //      COOK        every food station: orders, the tray, the bell
+    //      SECURITY    stares down the peekers (twice as fast)
+    //      MAINTENANCE kitchen gear breaks down (oven, microwave, roller, soda): the wiring task brings it back
+    //      JANITOR     spills by the stations (they slow you down): the mop task; a full bin: the trash task
+    //    Breakdowns, spills and the full bin are co-op only. Solo: you cook and keep watch.
     //  - Each order = MAIN + SIDE + DRINK on the tray, then ring the BELL. Three rushes (3, 4, 5 customers, +1 per extra
     //    guard), each against the clock. Fast service = bigger tips; a streak adds more. A wrong order costs 3 s.
     //  - Peekers: one at a time, crank leans in at the hall door or the freezer door, skitter drops from the ceiling
@@ -19,17 +23,17 @@ namespace NightMaintenance
     public partial class NMGame
     {
         // ---- roles ----
-        public const int R_COOK = 0, R_PREP = 1, R_SERVER = 2, R_LOOKOUT = 3;
-        static readonly string[] ROLE_NAMES = { "COOK", "PREP", "SERVER", "LOOKOUT" };
-        static readonly string[] ROLE_TAGS = { "Pizzas & pizzaritos", "Meals & sides", "Drinks & the pass", "Eyes on the doors" };
+        public const int R_COOK = 0, R_SECURITY = 1, R_MAINT = 2, R_JANITOR = 3;
+        static readonly string[] ROLE_NAMES = { "COOK", "SECURITY", "MAINTENANCE", "JANITOR" };
+        static readonly string[] ROLE_TAGS = { "Every order", "Eyes on the doors", "Keep the gear running", "Keep the floor clean" };
         static readonly string[][] ROLE_LINES =
         {
-            new[] { "Dough, board and sauce gun", "The oven and the roller", "Stationed: the cooking line" },
-            new[] { "Freezer boxes, microwave codes", "The bean and corn pots", "Stationed: the microwave" },
-            new[] { "Cups and the soda fountain", "Build the tray, ring the bell", "Stationed: the prep island" },
+            new[] { "Pizzas, meals, sides, drinks", "Build the tray, ring the bell", "Stationed: the cooking line" },
             new[] { "Stare down the peekers", "Doors and the ceiling vent (2x)", "Stationed: mid-kitchen" },
+            new[] { "Gear breaks down mid-rush", "Rewire it: the wiring task", "Co-op only" },
+            new[] { "Mop spills (they slow you)", "Bag the bin when it's full", "Co-op only" },
         };
-        static readonly Color[] ROLE_COLS = { new Color(0.86f, 0.32f, 0.2f), new Color(0.15f, 0.62f, 0.66f), new Color(0.92f, 0.68f, 0.14f), new Color(0.56f, 0.3f, 0.82f) };
+        static readonly Color[] ROLE_COLS = { new Color(0.86f, 0.32f, 0.2f), new Color(0.2f, 0.38f, 0.78f), new Color(0.92f, 0.62f, 0.14f), new Color(0.2f, 0.62f, 0.4f) };
 
         // ---- stations ----
         const int S_TRASH = 0, S_BOX_B = 1, S_BOX_N = 2, S_DOUGH = 3, S_BOARD = 4, S_SAUCE = 5, S_OVEN = 6, S_ROLLER = 7, S_MICRO = 8,
@@ -40,6 +44,66 @@ namespace NightMaintenance
         const float BAKE = 6f, BURN = 28f, ROLL = 3f, MICRO = 5f, POUR = 3f;
         static readonly int[] RUSH_CUST = { 3, 4, 5 };
         static readonly float[] RUSH_TIME = { 240f, 260f, 280f };
+
+        // every station's place (old map coordinates, through V): the build and the rush jobs both use this table, so a
+        // guest rebuilds the same job steps from just the station's id
+        struct RushDef
+        {
+            public int id; public string name; public float x, z, standZ, y; public Vector3 size; public Color col;
+            public RushDef(int id, string name, float x, float z, Vector3 size, Color col, float standZ, float y = -1f)
+            { this.id = id; this.name = name; this.x = x; this.z = z; this.size = size; this.col = col; this.standZ = standZ; this.y = y; }
+        }
+        const float RUSH_TOP = 0.945f;   // the kitchen counters' tops
+        static readonly RushDef[] RUSH_DEFS =
+        {
+            // the cooking line (the long counter on the south wall): stand at z -24.55
+            new RushDef(S_DOUGH, "DOUGH", 9.2f, -25.6f, new Vector3(0.36f, 0.2f, 0.3f), new Color(0.88f, 0.78f, 0.56f), -24.55f, 1.15f),   // (on the old dough tray)
+            new RushDef(S_OVEN, "OVEN", 10.5f, -25.65f, new Vector3(0.7f, 0.42f, 0.5f), new Color(0.27f, 0.27f, 0.29f), -24.55f),
+            new RushDef(S_BOARD, "BOARD", 11.55f, -25.6f, new Vector3(0.45f, 0.05f, 0.35f), new Color(0.6f, 0.48f, 0.29f), -24.55f),
+            new RushDef(S_SAUCE, "SAUCE GUN", 12.3f, -25.6f, new Vector3(0.24f, 0.2f, 0.14f), new Color(0.75f, 0.25f, 0.19f), -24.55f),
+            new RushDef(S_ROLLER, "ROLLER", 13.0f, -25.6f, new Vector3(0.42f, 0.22f, 0.32f), new Color(0.33f, 0.33f, 0.35f), -24.55f),
+            new RushDef(S_MICRO, "MICROWAVE", 13.85f, -25.62f, new Vector3(0.5f, 0.32f, 0.4f), new Color(0.55f, 0.55f, 0.57f), -24.55f),
+            // the freezer's door (the tall unit at the line's east end)
+            new RushDef(S_BOX_B, "BURRITO BOXES", 16.6f, -24.82f, new Vector3(0.7f, 0.45f, 0.03f), new Color(0.23f, 0.42f, 0.6f), -24.0f, 1.35f),
+            new RushDef(S_BOX_N, "NACHOS BOXES", 16.6f, -24.82f, new Vector3(0.7f, 0.45f, 0.03f), new Color(0.42f, 0.35f, 0.16f), -24.0f, 0.75f),
+            // the prep island (the pass): stand on its north side
+            new RushDef(S_CUPS, "CUPS", 11.6f, -21.8f, new Vector3(0.2f, 0.24f, 0.2f), new Color(0.87f, 0.87f, 0.93f), -20.75f),
+            new RushDef(S_FOUNTAIN, "SODA", 12.05f, -21.85f, new Vector3(0.36f, 0.5f, 0.3f), new Color(0.29f, 0.48f, 0.54f), -20.75f),
+            new RushDef(S_TRAY, "TRAY", 12.65f, -21.8f, new Vector3(0.55f, 0.03f, 0.38f), new Color(0.35f, 0.35f, 0.38f), -20.75f),
+            new RushDef(S_BELL, "BELL", 13.2f, -21.8f, new Vector3(0.16f, 0.1f, 0.16f), new Color(0.82f, 0.63f, 0.13f), -20.75f),
+            new RushDef(S_BEANS, "BEANS", 13.7f, -21.8f, new Vector3(0.3f, 0.25f, 0.3f), new Color(0.48f, 0.29f, 0.16f), -20.75f),
+            new RushDef(S_CORN, "CORN", 14.25f, -21.8f, new Vector3(0.3f, 0.25f, 0.3f), new Color(0.85f, 0.69f, 0.19f), -20.75f),
+            new RushDef(S_TRASH, "TRASH", 15.2f, -21.8f, new Vector3(0.4f, 0.6f, 0.4f), new Color(0.13f, 0.13f, 0.13f), -20.9f, 0.3f),
+        };
+        static RushDef RDef(int id) { foreach (var d in RUSH_DEFS) if (d.id == id) return d; return RUSH_DEFS[0]; }
+        static Vector3 RAt(RushDef d) => V(d.x, d.y < 0 ? RUSH_TOP + d.size.y / 2 : d.y, d.z);
+        static Vector3 RFloor(RushDef d) => V(d.x, d.standZ);
+
+        // ---- co-op hazards: MAINTENANCE's breakdowns, JANITOR's spills and the bin ----
+        static readonly int[] BREAKABLE = { S_OVEN, S_MICRO, S_ROLLER, S_FOUNTAIN };
+        static readonly int[] SPILL_AT = { S_DOUGH, S_BOARD, S_ROLLER, S_MICRO, S_CUPS, S_TRAY, S_BEANS, S_CORN };
+        static readonly Vector2[] SPILL_OFF = { new Vector2(0f, 0.2f), new Vector2(-0.45f, 0.35f), new Vector2(0.45f, 0.3f), new Vector2(0.1f, 0.7f) };
+        const int BIN_FULL = 4;
+        int rushBroken; byte rushBin;      // (sent) broken stations (bits by station id), dumps since the bin was bagged
+        float rushBreakT, rushSpillT;      // (host only) the next breakdown / spill
+        static Vector3 RushSpillAt(int st, int k) { var d = RDef(st); var o = SPILL_OFF[Mathf.Abs(k) % SPILL_OFF.Length]; return V(d.x + o.x, d.standZ + o.y); }
+        bool Broken(int s) => s >= 0 && s < 32 && (rushBroken & (1 << s)) != 0;
+
+        // a rush job's steps, from its station id alone (the same on every computer): the existing minigames
+        List<JobStep> RushJobSteps(JobType ty, int[] pa)
+        {
+            var S = new List<JobStep>();
+            int st = pa.Length > 0 ? pa[0] : 0;
+            if (ty == JobType.RushFix)   // the wiring panel, propped in front of the broken machine
+            {
+                var d = RDef(st); var at = RAt(d); var fl = RFloor(d);
+                var dir = fl - at; dir.y = 0; dir = dir.sqrMagnitude > 1e-4f ? dir.normalized : Vector3.forward;
+                S.Add(Show(Station(MgKind.Wiring, fl, 1.6f), new Vector3(at.x, RUSH_TOP, at.z) + dir * (d.size.z / 2 + 0.12f)));
+            }
+            else if (ty == JobType.RushMop) S.Add(Station(MgKind.Mop, RushSpillAt(st, pa.Length > 1 ? pa[1] : 0), 1.6f));   // on the floor
+            else { var d = RDef(S_TRASH); S.Add(Show(Station(MgKind.Trash, RFloor(d), 1.7f), V(d.x, 0f, d.z))); }   // bag the bin
+            return S;
+        }
 
         class RushStation
         {
@@ -135,7 +199,9 @@ namespace NightMaintenance
             boardSt = boardFlat = boardSauce = gunSauce = 0; ovenOn = rollOn = false; ovenT = rollT = 0; ovenSauce = rollSauce = 0;
             mwSt = mwKind = 0; mwCode = 0; mwT = 0; ftSt = 0; ftT = 0;
             peekSpot = -1; peekT = peekProg = 0; peekWait = 12f;
-            for (int i = 0; i < MAXP; i++) { rushHand[i] = 0; players[i].ko = 0; }
+            rushBroken = 0; rushBin = 0; rushBreakT = 25f; rushSpillT = 20f;
+            jobs.Clear(); doneOrder.Clear();
+            for (int i = 0; i < MAXP; i++) { rushHand[i] = 0; players[i].ko = 0; players[i].mgUid = -1; }
         }
 
         // (host, from the role screen) everyone has a role: go
@@ -158,12 +224,13 @@ namespace NightMaintenance
         void HostAfterRush()
         {
             if (!isHost) return;
+            jobs.Clear(); doneOrder.Clear();
             phase = online ? Phase.Lobby : Phase.Menu;
             ShowMenuCamera();
         }
 
         Vector3 RoleSpot(int r) =>
-            r == R_COOK ? V(10.9f, -24.55f) : r == R_PREP ? V(14.0f, -24.55f) : r == R_SERVER ? V(12.6f, -20.75f) : V(11.4f, -23.1f);
+            r == R_COOK ? V(11.6f, -24.55f) : r == R_SECURITY ? V(11.4f, -23.1f) : r == R_MAINT ? V(14.0f, -23.3f) : V(12.6f, -20.75f);
 
         void RushRound(int n)
         {
@@ -191,22 +258,89 @@ namespace NightMaintenance
             {
                 var p = players[i]; if (!p.active) continue;
                 if (p.cRush != p.aRush) { p.aRush = p.cRush; RushAct(i, p.rushAct, p.rushArg); }
+                if (p.cMistake != p.aMistake) p.aMistake = p.cMistake;   // (nothing hunts mistakes in the kitchen)
+                if (p.cMgDone != p.aMgDone) { p.aMgDone = p.cMgDone; HostStationDone(i, p.mgDoneUid, p.mgScore); }   // a rush job's minigame
                 if (p.ko > 0) p.ko = Mathf.Max(0, p.ko - dt);
             }
+            StationsHost();   // who's playing which rush job's minigame (NMStations.cs)
             if (rushStage == 2) { if ((rushBetween -= dt) <= 0) { rushStage = 1; RushRound(rushNum + 1); } return; }
             if (rushStage != 1) return;
             rushTime -= dt;
             if (orderOn) rushOrderAge += dt;
             else if (rushNextOrder > 0 && (rushNextOrder -= dt) <= 0) NewOrder();
-            if (ovenOn) ovenT += dt;
-            if (rollOn) rollT += dt;
-            if (mwSt == 2 && (mwT += dt) >= MICRO) mwSt = 3;
-            if (ftSt == 1 && (ftT += dt) >= POUR) ftSt = 2;
+            if (ovenOn && !Broken(S_OVEN)) ovenT += dt;   // a broken machine stops (and nothing burns)
+            if (rollOn && !Broken(S_ROLLER)) rollT += dt;
+            if (mwSt == 2 && !Broken(S_MICRO) && (mwT += dt) >= MICRO) mwSt = 3;
+            if (ftSt == 1 && !Broken(S_FOUNTAIN) && (ftT += dt) >= POUR) ftSt = 2;
             RushPeekers(dt);
+            RushHazards(dt);
             if (rushStage == 1 && rushTime <= 0) RushEnd(false, "The clock ran out.");
         }
 
         void RushSay(int i, string s) { rushSay[i] = s; rushSayN[i]++; }
+
+        // ---- everyone has their own jobs (co-op): only that role's guard, unless nobody has it or they're knocked out ----
+        bool RoleUp(int r) { for (int i = 0; i < MAXP; i++) if (players[i].active && players[i].ko <= 0 && rushRole[i] == r) return true; return false; }
+        bool RushMayCook(int i) => !Coop || rushRole[i] == R_COOK || !RoleUp(R_COOK);
+        bool RushMayShoo(int i) => !Coop || rushRole[i] == R_SECURITY || !RoleUp(R_SECURITY);
+        static int RushJobRole(Job j) => j.ty == JobType.RushFix ? R_MAINT : R_JANITOR;
+        public bool RushMayJob(int i, Job j) => j.ty < JobType.RushFix || !Coop || rushRole[i] == RushJobRole(j) || !RoleUp(RushJobRole(j));
+        int CountJobs(JobType t) { int n = 0; foreach (var j in jobs) if (j.ty == t) n++; return n; }
+
+        // (host, co-op only) gear breaks down, things get spilled
+        void RushHazards(float dt)
+        {
+            if (!Coop) return;
+            if ((rushBreakT -= dt) <= 0)
+            {
+                rushBreakT = Mathf.Max(14f, Random.Range(28f, 45f) - rushNum * 4f);
+                var free = new List<int>();
+                foreach (var s in BREAKABLE) if (!Broken(s)) free.Add(s);
+                if (free.Count > 0 && CountJobs(JobType.RushFix) < 2)
+                {
+                    int s = free[Random.Range(0, free.Count)];
+                    rushBroken |= 1 << s;
+                    jobs.Add(MakeJob(JobType.RushFix, new[] { s }, true));
+                    Announce("The " + RDef(s).name + " broke down! MAINTENANCE: rewire it");
+                }
+            }
+            if ((rushSpillT -= dt) <= 0)
+            {
+                rushSpillT = Mathf.Max(12f, Random.Range(25f, 40f) - rushNum * 3f);
+                if (CountJobs(JobType.RushMop) < 2)
+                {
+                    int s = SPILL_AT[Random.Range(0, SPILL_AT.Length)], k = Random.Range(0, SPILL_OFF.Length);
+                    bool clash = false; foreach (var j in jobs) if (j.ty == JobType.RushMop && j.pa[0] == s) clash = true;
+                    if (!clash)
+                    {
+                        jobs.Add(MakeJob(JobType.RushMop, new[] { s, k }, true));
+                        Announce("Spill by the " + RDef(s).name + "! JANITOR: mop it up (it slows everyone down)");
+                    }
+                }
+            }
+        }
+
+        // (host) something went in the bin
+        void RushBinAdd()
+        {
+            if (!Coop || rushBin >= BIN_FULL) return;
+            if (++rushBin >= BIN_FULL && CountJobs(JobType.RushBin) == 0)
+            {
+                jobs.Add(MakeJob(JobType.RushBin, new[] { (int)S_TRASH }, true));
+                Announce("The bin is full! JANITOR: bag the trash");
+            }
+        }
+
+        // (host, from HostStationDone) a rush job's minigame was finished
+        void RushJobDone(Job j, int slot, int score)
+        {
+            jobs.Remove(j);
+            int bonus = score >= 80 ? 3 : 2;
+            rushTips += bonus;
+            if (j.ty == JobType.RushFix) { rushBroken &= ~(1 << j.pa[0]); Announce(PName(slot) + " got the " + RDef(j.pa[0]).name + " running again · +$" + bonus); }
+            else if (j.ty == JobType.RushMop) Announce(PName(slot) + " mopped up the spill · +$" + bonus);
+            else { rushBin = 0; Announce(PName(slot) + " bagged the trash · +$" + bonus); }
+        }
 
         void RushAct(int i, int act, int arg)
         {
@@ -219,6 +353,9 @@ namespace NightMaintenance
             }
             if (rushStage != 1 && rushStage != 2) return;
             var p = players[i]; if (p.ko > 0) return;
+            if (!RushMayCook(i)) { RushSay(i, "That's the COOK's station."); return; }
+            int bk = act == A_CODE ? S_MICRO : act;
+            if (Broken(bk)) { RushSay(i, "The " + RDef(bk).name + " is broken: MAINTENANCE has to fix it."); return; }
             int h = rushHand[i];
             void Full() => RushSay(i, "Your hands are full.");
             switch (act)
@@ -229,8 +366,9 @@ namespace NightMaintenance
                     if (arg == mwCode) { mwSt = 2; mwT = 0; RushSay(i, "Cooking..."); } else RushSay(i, "Wrong code!");
                     return;
                 case S_TRASH:
-                    if (h != 0) { rushHand[i] = 0; RushSay(i, "Dumped."); }
-                    else if (trayMain != 0 || traySide != 0 || trayDrink != 0) { trayMain = traySide = trayDrink = 0; RushSay(i, "Tray dumped."); }
+                    if (Coop && rushBin >= BIN_FULL) { RushSay(i, "The bin is full: JANITOR has to bag it."); return; }
+                    if (h != 0) { rushHand[i] = 0; RushSay(i, "Dumped."); RushBinAdd(); }
+                    else if (trayMain != 0 || traySide != 0 || trayDrink != 0) { trayMain = traySide = trayDrink = 0; RushSay(i, "Tray dumped."); RushBinAdd(); }
                     return;
                 case S_BOX_B: case S_BOX_N:
                     if (h != 0) { Full(); return; }
@@ -345,11 +483,11 @@ namespace NightMaintenance
             var eye = PeekEye(peekSpot);
             for (int i = 0; i < MAXP; i++)
             {
-                var p = players[i]; if (!p.active || p.ko > 0) continue;
+                var p = players[i]; if (!p.active || p.ko > 0 || !RushMayShoo(i)) continue;   // SECURITY's job (co-op)
                 var from = p.pos + Vector3.up * 1.6f;
                 var to = eye - from; if (to.magnitude > 15f) continue;
                 var fwd = Quaternion.Euler(p.rushPitch, p.yaw, 0) * Vector3.forward;
-                bool lookout = rushRole[i] == R_LOOKOUT;
+                bool lookout = rushRole[i] == R_SECURITY;
                 if (Vector3.Angle(fwd, to) < (lookout ? 14f : 10f)) peekProg += dt * (lookout ? 2f : 1f);
             }
             if (peekProg >= 1f)
@@ -391,7 +529,7 @@ namespace NightMaintenance
             w.Write(boardSt); w.Write(boardFlat); w.Write(boardSauce); w.Write(gunSauce);
             w.Write(ovenOn); w.Write(ovenT); w.Write(ovenSauce); w.Write(rollOn); w.Write(rollT); w.Write(rollSauce);
             w.Write(mwSt); w.Write(mwKind); w.Write(mwCode); w.Write(mwT); w.Write(ftSt); w.Write(ftT);
-            w.Write(peekSpot); w.Write(peekT); w.Write(peekProg);
+            w.Write(peekSpot); w.Write(peekT); w.Write(peekProg); w.Write(rushBroken); w.Write(rushBin);
             for (int i = 0; i < MAXP; i++) { w.Write(rushRole[i]); w.Write(rushHand[i]); w.Write(rushSayN[i]); w.Write(rushSay[i] ?? ""); }
         }
 
@@ -404,7 +542,7 @@ namespace NightMaintenance
             boardSt = r.ReadByte(); boardFlat = r.ReadByte(); boardSauce = r.ReadByte(); gunSauce = r.ReadByte();
             ovenOn = r.ReadBoolean(); ovenT = r.ReadSingle(); ovenSauce = r.ReadByte(); rollOn = r.ReadBoolean(); rollT = r.ReadSingle(); rollSauce = r.ReadByte();
             mwSt = r.ReadByte(); mwKind = r.ReadByte(); mwCode = r.ReadInt16(); mwT = r.ReadSingle(); ftSt = r.ReadByte(); ftT = r.ReadSingle();
-            peekSpot = r.ReadSByte(); peekT = r.ReadSingle(); peekProg = r.ReadSingle();
+            peekSpot = r.ReadSByte(); peekT = r.ReadSingle(); peekProg = r.ReadSingle(); rushBroken = r.ReadInt32(); rushBin = r.ReadByte();
             for (int i = 0; i < MAXP; i++) { rushRole[i] = r.ReadSByte(); rushHand[i] = r.ReadInt32(); rushSayN[i] = r.ReadInt32(); rushSay[i] = r.ReadString(); }
         }
 
@@ -423,7 +561,8 @@ namespace NightMaintenance
         {
             rushAim = -1;
             if ((rushStage != 1 && rushStage != 2) || p.ko > 0) return;
-            if (Pressed(Key.C)) RushSend(p, A_SAUCE_CYCLE);
+            bool cook = RushMayCook(me);
+            if (cook && Pressed(Key.C)) RushSend(p, A_SAUCE_CYCLE);
             var o = camTf.position; var f = camTf.forward;
             float best = 1f;
             for (int k = 0; k < rushSt.Count; k++)
@@ -435,8 +574,30 @@ namespace NightMaintenance
                 float d = (q - f * t).magnitude / rad;
                 if (d < best) { best = d; rushAim = k; }
             }
+            // a rush job close by (a broken machine, a spill, the full bin): E starts its minigame
+            Job near = null; float nd = float.MaxValue;
+            foreach (var j in jobs)
+            {
+                var s = j.Cur; if (j.ty < JobType.RushFix || s == null || s.k != StepKind.Station) continue;
+                float d = (s.at - p.pos).magnitude; if (d <= s.r && d < nd) { nd = d; near = j; }
+            }
+            if (near != null)
+            {
+                bool may = RushMayJob(me, near);
+                if (may && (rushAim < 0 || rushRole[me] != R_COOK))
+                {
+                    rushCodeIn = "";
+                    if (near.lockBy >= 0 && near.lockBy != me) { prompt = PName(near.lockBy) + " is on it"; return; }
+                    prompt = "E · " + JOB_NAMES[(int)near.ty] + "  (" + Minigame.Name(near.Cur.game) + ")";
+                    if (Pressed(Key.E)) RequestStation(p, near);
+                    return;
+                }
+                if (!may && rushAim < 0) { prompt = JOB_NAMES[(int)near.ty] + ": that's " + ROLE_NAMES[RushJobRole(near)] + "'s job"; return; }
+            }
             if (rushAim < 0) { rushCodeIn = ""; return; }
             var st = rushSt[rushAim];
+            if (!cook) { rushCodeIn = ""; prompt = st.name + ": the COOK's station"; return; }
+            if (Broken(st.id)) { rushCodeIn = ""; prompt = st.name + " is broken: MAINTENANCE fixes it"; return; }
             if (st.id == S_MICRO && mwSt == 1)
             {
                 for (int dgt = 0; dgt < 10; dgt++)
@@ -468,26 +629,59 @@ namespace NightMaintenance
             return "";
         }
 
-        // ---- the NEXT step for the order (the first one for your role, if any) ----
+        // spills slow you down (NMPlayer's speed)
+        public float RushSlow(Vector3 pos)
+        {
+            if (phase != Phase.Rush) return 1f;
+            foreach (var j in jobs) if (j.ty == JobType.RushMop && j.Cur != null && (j.Cur.at - pos).sqrMagnitude < 1f) return 0.5f;
+            return 1f;
+        }
+
+        // ---- the NEXT step: your role's own job in co-op, the order otherwise ----
         (string text, int station, int role) RushNext()
+        {
+            if (Coop && orderOn)
+            {
+                int mine = rushRole[me];
+                if (mine == R_MAINT)
+                {
+                    foreach (var j in jobs) if (j.ty == JobType.RushFix) return ("Rewire the " + RDef(j.pa[0]).name + ": walk up and press E", j.pa[0], R_MAINT);
+                    return ("All the gear is running. Watch for breakdowns", -1, R_MAINT);
+                }
+                if (mine == R_JANITOR)
+                {
+                    foreach (var j in jobs) if (j.ty == JobType.RushBin) return ("The bin is full: bag it at TRASH (E)", S_TRASH, R_JANITOR);
+                    foreach (var j in jobs) if (j.ty == JobType.RushMop) return ("Mop the spill by the " + RDef(j.pa[0]).name + " (E)", j.pa[0], R_JANITOR);
+                    return ("The floor's clean. Bin " + rushBin + "/" + BIN_FULL, -1, R_JANITOR);
+                }
+                if (mine == R_SECURITY)
+                    return (peekSpot >= 0 ? "Stare it down at " + PEEK_WHERE[peekSpot] + "!" : "Watch the hall door, the freezer door and the ceiling vent", -1, R_SECURITY);
+            }
+            var c = RushCookNext();
+            if (Broken(c.station)) return ("The " + RDef(c.station).name + " is broken: MAINTENANCE has to fix it", c.station, R_MAINT);
+            if (c.station == S_TRASH && Coop && rushBin >= BIN_FULL) return ("The bin is full: JANITOR has to bag it", S_TRASH, R_JANITOR);
+            return c;
+        }
+
+        (string text, int station, int role) RushCookNext()
         {
             var hints = new List<(string, int, int)>();
             bool HandHas(System.Func<int, bool> f) { for (int i = 0; i < MAXP; i++) if (players[i].active && f(rushHand[i])) return true; return false; }
             if (!orderOn) return ("Next customer coming...", -1, -1);
-            if (trayMain != 0 && trayMain != orderMain) return ("Wrong main on the tray: click TRASH empty-handed to dump the tray", S_TRASH, R_SERVER);
-            if (traySide != 0 && traySide != orderSide) return ("Wrong side on the tray: click TRASH empty-handed to dump the tray", S_TRASH, R_SERVER);
+            if (trayMain != 0 && trayMain != orderMain) return ("Wrong main on the tray: click TRASH empty-handed to dump the tray", S_TRASH, R_COOK);
+            if (traySide != 0 && traySide != orderSide) return ("Wrong side on the tray: click TRASH empty-handed to dump the tray", S_TRASH, R_COOK);
             if (trayMain == 0)
             {
                 int m = orderMain;
-                if (HandHas(h => MainOf(h) == m)) hints.Add(("Put the " + MainName(m) + " on the TRAY", S_TRAY, R_SERVER));
+                if (HandHas(h => MainOf(h) == m)) hints.Add(("Put the " + MainName(m) + " on the TRAY", S_TRAY, R_COOK));
                 else if (m >= 7)
                 {
                     int kind = m - 7;
-                    if (mwSt == 3 && mwKind == kind) hints.Add(("Take the meal out of the MICROWAVE", S_MICRO, R_PREP));
-                    else if (mwSt == 2) hints.Add(("The microwave is cooking...", S_MICRO, R_PREP));
-                    else if (mwSt == 1) hints.Add(("Type the code " + mwCode + " at the MICROWAVE", S_MICRO, R_PREP));
-                    else if (HandHas(h => ITy(h) == I_BOX && ISub(h) == kind)) hints.Add(("Put the box in the MICROWAVE", S_MICRO, R_PREP));
-                    else hints.Add(("Grab a " + (kind == 0 ? "BURRITO" : "NACHOS") + " box from the FREEZER", kind == 0 ? S_BOX_B : S_BOX_N, R_PREP));
+                    if (mwSt == 3 && mwKind == kind) hints.Add(("Take the meal out of the MICROWAVE", S_MICRO, R_COOK));
+                    else if (mwSt == 2) hints.Add(("The microwave is cooking...", S_MICRO, R_COOK));
+                    else if (mwSt == 1) hints.Add(("Type the code " + mwCode + " at the MICROWAVE", S_MICRO, R_COOK));
+                    else if (HandHas(h => ITy(h) == I_BOX && ISub(h) == kind)) hints.Add(("Put the box in the MICROWAVE", S_MICRO, R_COOK));
+                    else hints.Add(("Grab a " + (kind == 0 ? "BURRITO" : "NACHOS") + " box from the FREEZER", kind == 0 ? S_BOX_B : S_BOX_N, R_COOK));
                 }
                 else
                 {
@@ -507,18 +701,18 @@ namespace NightMaintenance
             if (traySide == 0)
             {
                 int sd = orderSide - 1;
-                if (HandHas(h => ITy(h) == I_LADLE && ISub(h) == sd)) hints.Add(("Put the " + SideName(orderSide) + " on the TRAY", S_TRAY, R_SERVER));
-                else hints.Add(("Scoop " + SideName(orderSide).ToUpper() + " from the pot", sd == 0 ? S_BEANS : S_CORN, R_PREP));
+                if (HandHas(h => ITy(h) == I_LADLE && ISub(h) == sd)) hints.Add(("Put the " + SideName(orderSide) + " on the TRAY", S_TRAY, R_COOK));
+                else hints.Add(("Scoop " + SideName(orderSide).ToUpper() + " from the pot", sd == 0 ? S_BEANS : S_CORN, R_COOK));
             }
             if (trayDrink == 0)
             {
-                if (HandHas(h => ITy(h) == I_SODA)) hints.Add(("Put the soda on the TRAY", S_TRAY, R_SERVER));
-                else if (ftSt == 2) hints.Add(("Take the soda from the FOUNTAIN", S_FOUNTAIN, R_SERVER));
-                else if (ftSt == 1) hints.Add(("Pouring...", S_FOUNTAIN, R_SERVER));
-                else if (HandHas(h => ITy(h) == I_CUP)) hints.Add(("Put the cup under the FOUNTAIN", S_FOUNTAIN, R_SERVER));
-                else hints.Add(("Grab a cup from CUPS", S_CUPS, R_SERVER));
+                if (HandHas(h => ITy(h) == I_SODA)) hints.Add(("Put the soda on the TRAY", S_TRAY, R_COOK));
+                else if (ftSt == 2) hints.Add(("Take the soda from the FOUNTAIN", S_FOUNTAIN, R_COOK));
+                else if (ftSt == 1) hints.Add(("Pouring...", S_FOUNTAIN, R_COOK));
+                else if (HandHas(h => ITy(h) == I_CUP)) hints.Add(("Put the cup under the FOUNTAIN", S_FOUNTAIN, R_COOK));
+                else hints.Add(("Grab a cup from CUPS", S_CUPS, R_COOK));
             }
-            if (hints.Count == 0) return ("Everything's on the tray: ring the BELL!", S_BELL, R_SERVER);
+            if (hints.Count == 0) return ("Everything's on the tray: ring the BELL!", S_BELL, R_COOK);
             int mine = rushRole[me];
             foreach (var x in hints) if (x.Item3 == mine) return x;
             return hints[0];
@@ -542,8 +736,9 @@ namespace NightMaintenance
             {
                 if (s.label == null) continue;
                 bool aim = rushSt.IndexOf(s) == rushAim, nx = s.id == next.station;
-                s.label.color = aim ? new Color(1f, 0.85f, 0.3f) : nx ? new Color(0.5f, 1f, 0.55f) : new Color(0.85f, 0.85f, 0.85f);
-                s.label.text = s.name + (nx ? "  ◄" : "");
+                bool bad = Broken(s.id) || (s.id == S_TRASH && Coop && rushBin >= BIN_FULL);
+                s.label.color = bad ? new Color(1f, 0.3f, 0.25f) : aim ? new Color(1f, 0.85f, 0.3f) : nx ? new Color(0.5f, 1f, 0.55f) : new Color(0.85f, 0.85f, 0.85f);
+                s.label.text = s.name + (bad ? (s.id == S_TRASH ? "  FULL!" : "  BROKEN!") : nx ? "  ◄" : "");
             }
             // the board, the oven, the roller, the microwave, the fountain, the tray
             boardDisc.gameObject.SetActive(boardSt != 0);
@@ -662,11 +857,12 @@ namespace NightMaintenance
         {
             rushRoot = new GameObject("Night Rush").transform; rushRoot.SetParent(transform, false);
             rushSt.Clear();
-            const float TOP = 0.945f;   // the kitchen counters' tops
-            void St(int id, string name, int role, float x, float z, Vector3 size, Color col, float standZ, float y = -1f)
+            const float TOP = RUSH_TOP;
+            void St(RushDef d)
             {
-                var at = V(x, y < 0 ? TOP + size.y / 2 : y, z);
-                var stand = V(x, standZ) + Vector3.up * 1.4f;
+                int id = d.id, role = R_COOK; string name = d.name; var size = d.size; var col = d.col;
+                var at = RAt(d);
+                var stand = RFloor(d) + Vector3.up * 1.4f;
                 var s = new RushStation { id = id, name = name, role = role, at = at, size = size, col = col, stand = stand };
                 var g = GameObject.CreatePrimitive(id == S_BEANS || id == S_CORN || id == S_CUPS || id == S_BELL ? PrimitiveType.Cylinder : PrimitiveType.Cube);
                 Destroy(g.GetComponent<Collider>()); g.name = name;
@@ -686,24 +882,7 @@ namespace NightMaintenance
                 s.label = tm;
                 rushSt.Add(s);
             }
-            // the cooking line (the long counter on the south wall): stand at z -24.55
-            St(S_DOUGH, "DOUGH", R_COOK, 9.2f, -25.6f, new Vector3(0.36f, 0.2f, 0.3f), new Color(0.88f, 0.78f, 0.56f), -24.55f, 1.15f);   // (on the old dough tray)
-            St(S_OVEN, "OVEN", R_COOK, 10.5f, -25.65f, new Vector3(0.7f, 0.42f, 0.5f), new Color(0.27f, 0.27f, 0.29f), -24.55f);
-            St(S_BOARD, "BOARD", R_COOK, 11.55f, -25.6f, new Vector3(0.45f, 0.05f, 0.35f), new Color(0.6f, 0.48f, 0.29f), -24.55f);
-            St(S_SAUCE, "SAUCE GUN", R_COOK, 12.3f, -25.6f, new Vector3(0.24f, 0.2f, 0.14f), new Color(0.75f, 0.25f, 0.19f), -24.55f);
-            St(S_ROLLER, "ROLLER", R_COOK, 13.0f, -25.6f, new Vector3(0.42f, 0.22f, 0.32f), new Color(0.33f, 0.33f, 0.35f), -24.55f);
-            St(S_MICRO, "MICROWAVE", R_PREP, 13.85f, -25.62f, new Vector3(0.5f, 0.32f, 0.4f), new Color(0.55f, 0.55f, 0.57f), -24.55f);
-            // the freezer's door (the tall unit at the line's east end)
-            St(S_BOX_B, "BURRITO BOXES", R_PREP, 16.6f, -24.82f, new Vector3(0.7f, 0.45f, 0.03f), new Color(0.23f, 0.42f, 0.6f), -24.0f, 1.35f);
-            St(S_BOX_N, "NACHOS BOXES", R_PREP, 16.6f, -24.82f, new Vector3(0.7f, 0.45f, 0.03f), new Color(0.42f, 0.35f, 0.16f), -24.0f, 0.75f);
-            // the prep island (the pass): stand on its north side
-            St(S_CUPS, "CUPS", R_SERVER, 11.6f, -21.8f, new Vector3(0.2f, 0.24f, 0.2f), new Color(0.87f, 0.87f, 0.93f), -20.75f);
-            St(S_FOUNTAIN, "SODA", R_SERVER, 12.05f, -21.85f, new Vector3(0.36f, 0.5f, 0.3f), new Color(0.29f, 0.48f, 0.54f), -20.75f);
-            St(S_TRAY, "TRAY", R_SERVER, 12.65f, -21.8f, new Vector3(0.55f, 0.03f, 0.38f), new Color(0.35f, 0.35f, 0.38f), -20.75f);
-            St(S_BELL, "BELL", R_SERVER, 13.2f, -21.8f, new Vector3(0.16f, 0.1f, 0.16f), new Color(0.82f, 0.63f, 0.13f), -20.75f);
-            St(S_BEANS, "BEANS", R_PREP, 13.7f, -21.8f, new Vector3(0.3f, 0.25f, 0.3f), new Color(0.48f, 0.29f, 0.16f), -20.75f);
-            St(S_CORN, "CORN", R_PREP, 14.25f, -21.8f, new Vector3(0.3f, 0.25f, 0.3f), new Color(0.85f, 0.69f, 0.19f), -20.75f);
-            St(S_TRASH, "TRASH", R_SERVER, 15.2f, -21.8f, new Vector3(0.4f, 0.6f, 0.4f), new Color(0.13f, 0.13f, 0.13f), -20.9f, 0.3f);
+            foreach (var d in RUSH_DEFS) St(d);   // (the table up top)
 
             Transform Piece(Transform par, PrimitiveType ty, Vector3 lp, Vector3 sc, Color c, bool glow = false)
             {
@@ -872,15 +1051,19 @@ namespace NightMaintenance
             }
             if (rushStage == 2) GUI.Label(new Rect(0, h * 0.3f, w, 40), "RUSH CLEARED · next rush in " + Mathf.CeilToInt(rushBetween) + "s", Tint(title, new Color(0.5f, 1f, 0.55f)));
             if (rushSayT > 0 && rushSayShown.Length > 0) GUI.Label(new Rect(0, h * 0.62f + 32, w, 26), rushSayShown, Tint(label, new Color(1f, 0.85f, 0.4f)).Center());
-            if (prompt.Length > 0) GUI.Label(new Rect(0, h * 0.62f, w, 30), prompt, big);
-            GUI.Label(new Rect(w / 2 - 6, h / 2 - 14, 12, 26), "·", big);
+            if (!InMinigame)
+            {
+                if (prompt.Length > 0) GUI.Label(new Rect(0, h * 0.62f, w, 30), prompt, big);
+                GUI.Label(new Rect(w / 2 - 6, h / 2 - 14, 12, 26), "·", big);
+            }
             if (p.ko > 0)
             {
                 Fill(new Rect(0, 0, w, h), new Color(0.25f, 0, 0, 0.55f));
                 GUI.Label(new Rect(0, h * 0.4f, w, 40), "KNOCKED OUT · " + Mathf.CeilToInt(p.ko) + "s", Tint(title, new Color(1f, 0.4f, 0.35f)));
             }
             if (rushScareT > 0) Fill(new Rect(0, 0, w, h), new Color(0.6f, 0f, 0f, rushScareT / 1.2f * 0.8f));
-            DrawNameTags();
+            if (!InMinigame) { DrawJobMarkers(); DrawNameTags(); }   // breakdowns, spills, the full bin (NMUI.cs)
+            DrawMinigame();   // a rush job's minigame (NMStations.cs): ESC or right-click steps away from it
             if (rushStage == 3) DrawRushResults(w, h);
             else if (menuOpen)
             {
@@ -933,7 +1116,8 @@ namespace NightMaintenance
             // start
             bool all = true; for (int i = 0; i < MAXP; i++) if (players[i].active && rushRole[i] < 0) all = false;
             float by = y0 + ch + 24;
-            if (!Coop) GUI.Label(new Rect(0, by - 4, w, 22), "Solo: every station is yours. Your role is where you start and what the NEXT hint shows first.", small.Center());
+            GUI.Label(new Rect(0, by - 4, w, 22), Coop ? "Co-op: each role has its own jobs. A role nobody picked (or whose guard is knocked out) is anyone's."
+                : "Solo: you're the cook and security. No breakdowns, spills or full bin.", small.Center());
             if (isHost)
             {
                 GUI.enabled = all;
@@ -956,19 +1140,22 @@ namespace NightMaintenance
                     g.Disc(c, m, 300, 300, new Color(0.85f, 0.6f, 0.3f)); g.Disc(c, m, 255, 255, new Color(0.95f, 0.8f, 0.35f));
                     foreach (var (dx, dy) in new[] { (-100f, -90f), (110f, -60f), (-40f, 110f), (130f, 120f), (0f, 0f) }) g.Disc(c + dx, m + dy, 55, 55, new Color(0.75f, 0.15f, 0.1f));
                     break;
-                case R_PREP:   // a steaming pot
-                    g.Box(c - 260, m - 60, 520, 300, new Color(0.3f, 0.3f, 0.33f)); g.Box(c - 300, m - 90, 600, 50, new Color(0.45f, 0.45f, 0.5f));
-                    g.Box(c - 360, m - 40, 80, 40, new Color(0.3f, 0.3f, 0.33f)); g.Box(c + 280, m - 40, 80, 40, new Color(0.3f, 0.3f, 0.33f));
-                    for (int k = 0; k < 3; k++) g.Disc(c - 140 + k * 140, m - 200 - (k % 2) * 60, 60, 80, new Color(1, 1, 1, 0.5f));
+                case R_SECURITY:   // a torch and its beam on a wide-open eye
+                    g.Line(c - 330, m + 250, c - 150, m + 70, 110, new Color(0.15f, 0.15f, 0.18f));
+                    g.Line(c - 170, m + 90, c - 120, m + 40, 150, new Color(0.3f, 0.3f, 0.35f));
+                    g.Disc(c + 90, m - 90, 290, 170, new Color(1f, 0.95f, 0.6f, 0.35f));
+                    g.Disc(c + 90, m - 90, 210, 120, Color.white); g.Disc(c + 90, m - 90, 95, 95, new Color(0.25f, 0.4f, 0.8f)); g.Disc(c + 90, m - 90, 45, 45, new Color(0.05f, 0.05f, 0.08f));
                     break;
-                case R_SERVER:   // a tray with a cup and a bell
-                    g.Box(c - 380, m + 120, 760, 50, new Color(0.4f, 0.4f, 0.45f));
-                    g.Box(c - 300, m - 160, 160, 280, new Color(0.92f, 0.92f, 0.95f)); g.Box(c - 300, m - 160, 160, 40, new Color(0.8f, 0.2f, 0.15f));
-                    g.Disc(c + 160, m + 40, 150, 120, new Color(0.9f, 0.7f, 0.15f)); g.Disc(c + 160, m - 90, 30, 30, new Color(0.9f, 0.7f, 0.15f));
+                case R_MAINT:   // a wrench and a lightning bolt
+                    g.Line(c - 280, m + 260, c + 120, m - 140, 90, new Color(0.7f, 0.72f, 0.76f));
+                    g.Disc(c + 170, m - 190, 130, 130, new Color(0.7f, 0.72f, 0.76f)); g.Disc(c + 230, m - 250, 70, 70, new Color(1, 1, 1, 0.12f));
+                    g.Line(c + 120, m + 20, c + 20, m + 170, 60, new Color(1f, 0.85f, 0.15f)); g.Line(c + 20, m + 170, c + 160, m + 150, 60, new Color(1f, 0.85f, 0.15f)); g.Line(c + 160, m + 150, c + 60, m + 320, 60, new Color(1f, 0.85f, 0.15f));
                     break;
-                case R_LOOKOUT:   // a wide-open eye
-                    g.Disc(c, m, 380, 210, Color.white); g.Disc(c, m, 170, 170, new Color(0.45f, 0.25f, 0.75f)); g.Disc(c, m, 80, 80, new Color(0.05f, 0.05f, 0.08f));
-                    g.Disc(c + 50, m - 50, 30, 30, Color.white);
+                case R_JANITOR:   // a mop over a bucket and a puddle
+                    g.Disc(c, m + 270, 340, 60, new Color(0.45f, 0.75f, 0.9f, 0.6f));
+                    g.Box(c - 300, m + 20, 260, 240, new Color(0.95f, 0.8f, 0.15f)); g.Box(c - 320, m + 10, 300, 40, new Color(0.8f, 0.65f, 0.1f));
+                    g.Line(c + 300, m - 330, c + 40, m + 180, 40, new Color(0.55f, 0.38f, 0.2f));
+                    for (int k = 0; k < 5; k++) g.Line(c + 40, m + 180, c - 30 + k * 40, m + 290, 26, new Color(0.92f, 0.92f, 0.88f));
                     break;
             }
         }
