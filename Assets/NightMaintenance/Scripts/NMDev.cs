@@ -126,7 +126,7 @@ namespace NightMaintenance
             j.wt = 999f;
             // (it stays a "day" job even at night, so every computer builds the same single step; finishing it pays and removes it)
             jobs.Add(j);
-            Announce("DEV: added " + JOB_NAMES[(int)ty]);
+            Announce("DEV: added " + JobName(ty));
         }
 
         // a fault right now (lights: the hall nearest you), and fixing them all (NMFaults.cs)

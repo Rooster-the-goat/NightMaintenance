@@ -148,6 +148,7 @@ namespace NightMaintenance
             if (levelRoot != null) Kill(levelRoot.gameObject);
             roomLights.Clear(); roomLightRoom.Clear(); roomLightFlicker.Clear(); botTfs.Clear(); botEyes.Clear(); botParts.Clear(); obsColliders.Clear(); junkerTfs.Clear();
             mats.Clear();
+            propTfs.Clear(); builtMapStamp = map != null ? map.Stamp() : "";   // (NMMapEdits.cs)
             levelRoot = new GameObject("Pizzeria").transform;
             levelRoot.SetParent(transform, false);
             var walls = Group("Rooms", Vector3.zero);
@@ -165,7 +166,18 @@ namespace NightMaintenance
             BuildFurniture(P);
             BuildRoomSigns(Group("Room signs", Vector3.zero, P));
             BuildLights();
-            // invisible blockers where the web version has obstacles, so you walk around the same furniture the animatronics do
+            BuildBlockers();
+            BuildBotModels();
+            BuildNavSurface();
+        }
+
+        // invisible blockers where the web version has obstacles, so you walk around the same furniture the animatronics do
+        // (again after the in-game map editor saves, NMMapEdit.cs)
+        void BuildBlockers()
+        {
+            var old = levelRoot.Find("Blockers");
+            if (old != null) { old.gameObject.SetActive(false); Kill(old.gameObject); }   // (off at once, so a new NavMesh doesn't see it)
+            obsColliders.Clear();
             var blockers = Group("Blockers", Vector3.zero);
             foreach (var o in obs)
             {
@@ -175,8 +187,6 @@ namespace NightMaintenance
                 var bc = g.AddComponent<BoxCollider>(); bc.size = new Vector3(o.x1 - o.x0, 2.2f, o.z1 - o.z0);
                 obsColliders.Add(bc);
             }
-            BuildBotModels();
-            BuildNavSurface();
         }
 
         // floor, ceiling, and walls with gaps for the doorways (the web version's frBuildRoom)
@@ -476,6 +486,7 @@ namespace NightMaintenance
             WC(dn, "#5e1018", -6.8f, 1.9f, -31.2f, MXw(-6.8f, -31.2f, .6f), 3.8f, MZw(-6.8f, -31.2f, .5f));   // the curtain you can hide behind
             BuildDecor(P);   // the extra furniture and wall art for the bigger rooms
             BuildClutter(P); // and the storage piled up in Parts & Service, the generator room and the alley
+            BuildCustomProps(P);   // your own props, placed in the map editor (NMMapEdits.cs)
             // ---- parts & service
             var pt = Group("Parts & service", Vector3.zero, P);
             for (int r = 0; r < 3; r++)
@@ -776,11 +787,12 @@ namespace NightMaintenance
 
         void BuildDecor(Transform P)
         {
-            var g = Group("Decor", Vector3.zero, P);
+            var root = Group("Decor", Vector3.zero, P);
             int n = 0;
             foreach (var d0 in decor)
             {
                 n++;
+                var g = Group(d0.kind, Vector3.zero, root);   // each piece in its own group, so the map editor can move it (NMMapEdits.cs)
                 // each piece is built where its room now is (so a piece's parts never split between two rooms)
                 raw = false; var d = d0; var mc = d0.raw ? new Vector2(d0.x, d0.z) : Mv(d0.x, d0.z); d.x = mc.x; d.z = mc.y; raw = true;
                 switch (d.kind)
@@ -846,10 +858,13 @@ namespace NightMaintenance
                         foreach (int s in new[] { -1, 1 }) WB(g, "#5a6068", d.x + s * (d.w / 2 - .03f), .9f, d.z, .05f, 1.8f, d.d);
                         break;
                 }
+                var turn = Quaternion.Euler(0, d0.yawAdd, 0);   // moved / turned in the map editor: about the spot it was built on
+                g.SetPositionAndRotation(d0.at - turn * d0.home, turn);
+                RegisterProp(d0.pi, g);
             }
             raw = false;
-            foreach (var a in WALL_ART) Art(g, V(a.x, a.y, a.z), a.ax, a.w, a.h, a.col, a.glow);
-            foreach (var a in NEW_ART) Art(g, VR(a.x, a.y, a.z), a.ax, a.w, a.h, a.col, a.glow);
+            foreach (var a in WALL_ART) Art(root, V(a.x, a.y, a.z), a.ax, a.w, a.h, a.col, a.glow);
+            foreach (var a in NEW_ART) Art(root, VR(a.x, a.y, a.z), a.ax, a.w, a.h, a.col, a.glow);
         }
 
         // the new rooms' wall art (new coordinates; same fields as WALL_ART)
@@ -895,6 +910,7 @@ namespace NightMaintenance
             {
                 n++;
                 var t = Group(c.kind, c.c, g, c.yaw);
+                RegisterProp(c.pi, t);
                 float L = c.size.x, D = c.size.z;
                 GameObject B(float x, float y, float z, float sx, float sy, float sz, string col, PrimitiveType pt = PrimitiveType.Cube, bool glow = false) =>
                     Box(new Vector3(x, y, z), new Vector3(sx, sy, sz), Hex(col), false, t, pt, glow);

@@ -151,7 +151,8 @@ namespace NightMaintenance
         void GenRoleJobs()
         {
             jobs.Clear(); doneOrder.Clear();
-            if (RoleIn(R_JANITOR))
+            if (UseTaskRules) GenRuleJobs(true);   // the map editor's task list (NMMapEdits.cs)
+            else if (RoleIn(R_JANITOR))
             {
                 var sp = Shuffled(spills.Count); var gr = Shuffled(grime.Count); var bg = Shuffled(bags.Count); var tb = Shuffled(tables.Count);
                 int nm = Random.Range(1, 3), ns = Random.Range(0, 3), nt = Random.Range(1, 3), nb = Random.Range(1, 3);
@@ -161,22 +162,22 @@ namespace NightMaintenance
                 for (int i = 0; i < nb && i < tb.Count; i++) jobs.Add(MakeJob(JobType.Bus, new[] { tb[i] }));
                 if (Random.value < 0.5f) jobs.Add(MakeJob(JobType.Sort, new[] { Random.Range(0, Mathf.Max(1, sortAts.Count)) }));
             }
-            if (RoleIn(R_MAINT))
+            if (RoleIn(R_MAINT) && brokenBot >= 0) jobs.Add(MakeJob(JobType.RobotFix, new[] { (int)brokenBot }));
+            if (RoleIn(R_MAINT) && !UseTaskRules)
             {
-                if (brokenBot >= 0) jobs.Add(MakeJob(JobType.RobotFix, new[] { (int)brokenBot }));
                 var pt = Shuffled(parts.Count);
                 if (Random.value < 0.6f && pt.Count >= 3) jobs.Add(MakeJob(JobType.Repair, new[] { pt[0], pt[1], pt[2] }));
                 if (Random.value < 0.5f) jobs.Add(MakeJob(JobType.Patch, new[] { 0 }));
                 if (Random.value < 0.5f && arcadeSpots.Count > 0) jobs.Add(MakeJob(JobType.Arcade, new[] { Random.Range(0, arcadeSpots.Count) }));
             }
-            if (RoleIn(R_COOK)) jobs.Add(MakeJob(JobType.Serve, new[] { 2 + night }));   // night 1: 3 orders ... night 6: 8
+            if (RoleIn(R_COOK)) jobs.Add(MakeJob(JobType.Serve, new[] { OrdersTonight }));   // night 1: 3 orders ... night 6: 8 (the map editor can change it)
         }
 
         // (host) a new ticket: one Cook job at the pizza station carries it (pa: kind, roll, side, drink)
         void NewOrder()
         {
-            float d = Random.value;   // half pizzas, a quarter burritos, a quarter nachos
-            orderDish = (byte)(d < 0.5f ? DISH_PIZZA : d < 0.75f ? DISH_BURRITO : DISH_NACHOS);
+            float d = Random.value;   // half pizzas, a quarter burritos, a quarter nachos (the map editor can change it)
+            orderDish = (byte)(d < BurritoChance ? DISH_BURRITO : d < BurritoChance + NachosChance ? DISH_NACHOS : DISH_PIZZA);
             orderKind = (byte)Random.Range(0, 3);
             orderRoll = orderDish == DISH_PIZZA && night >= 2 && Random.value < 0.35f;   // pizzaritos from night 2
             orderSide = (byte)(orderDish == DISH_PIZZA ? Random.Range(0, 3) : Random.Range(1, 3));   // a burrito / nachos always has beans or corn

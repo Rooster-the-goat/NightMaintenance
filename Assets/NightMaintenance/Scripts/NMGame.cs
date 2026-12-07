@@ -103,10 +103,11 @@ namespace NightMaintenance
             LoadDog();
             ApplyAtmosphere();
             ParseMap();
-            if (levelRoot == null || cam == null || sceneVersion != SCENE_VERSION)
+            if (levelRoot == null || cam == null || sceneVersion != SCENE_VERSION || MapChanged)
             {
-                // the scene is missing or from an older version of these scripts: rebuild it for this session
-                if (levelRoot != null) Debug.LogWarning("Night Maintenance: the scene is out of date - use Night Maintenance > Rebuild Scene to save the new one.");
+                // the scene is missing or from an older version of these scripts (or the map was edited): rebuild it for this session
+                if (levelRoot != null && MapChanged && sceneVersion == SCENE_VERSION) Debug.Log("Night Maintenance: the map was edited - building it for this session (Night Maintenance > Rebuild Scene saves it in the scene).");
+                else if (levelRoot != null) Debug.LogWarning("Night Maintenance: the scene is out of date - use Night Maintenance > Rebuild Scene to save the new one.");
                 for (int i = transform.childCount - 1; i >= 0; i--) Kill(transform.GetChild(i).gameObject);
                 levelRoot = null; body = null; camTf = null; avatars.Clear();
                 BuildGeometry(); BuildPlayerRig();
@@ -114,6 +115,7 @@ namespace NightMaintenance
             foreach (var c in FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c != cam) c.gameObject.SetActive(false);
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) l.gameObject.SetActive(false);
             EnsureNavMesh();
+            MapPlayFromHere();   // (the map editor's PLAY FROM HERE, NMMapEdits.cs)
             CreateBots();
             CreateJunkers();
             AttachCastModels();
@@ -121,7 +123,7 @@ namespace NightMaintenance
             ShowMenuCamera();
         }
 
-        public const int SCENE_VERSION = 9;   // 6: the office TV · 7: the time clock · 8: fault panels · 9: corkboard / office vent
+        public const int SCENE_VERSION = 10;   // 6: the office TV · 7: the time clock · 8: fault panels · 9: corkboard / office vent · 10: the map editor
         [SerializeField] int sceneVersion;
 
         public void EditorBuild()
@@ -143,6 +145,8 @@ namespace NightMaintenance
         {
             float dt = Time.deltaTime;
             DevUpdate();
+            if (playFrom != null && cam != null) MapPlayFromStart();   // (the map editor's PLAY FROM HERE, NMMapEdits.cs)
+            if (mapEdit) { UpdateVisuals(dt); MapEditUpdate(dt); return; }   // the in-game map editor (NMMapEdit.cs)
             if (phase == Phase.Night || phase == Phase.Day) LocalPlayerUpdate(dt);
 
             if (isHost && phase == Phase.Night && !paused && result == 0) { if (rolePick || prepOn) RolesStep(dt); else SimStep(dt); }   // the role cards first (NMRush.cs)

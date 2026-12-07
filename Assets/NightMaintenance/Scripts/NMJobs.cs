@@ -119,6 +119,7 @@ namespace NightMaintenance
         void GenJobs()
         {
             jobs.Clear(); doneOrder.Clear();
+            if (UseTaskRules) { GenRuleJobs(false); return; }   // the map editor's task list (NMMapEdits.cs)
             var sp = Shuffled(spills.Count); var gr = Shuffled(grime.Count); var bg = Shuffled(bags.Count);
             var tb = Shuffled(tables.Count); var pt = Shuffled(parts.Count); var tk = Shuffled(tables.Count);
             int si = 0, gi = 0, bi = 0, ti = 0, ki = 0;
@@ -168,7 +169,7 @@ namespace NightMaintenance
             if (j.extra) { if (j.Done) ExtraDone(j); return; }   // a dirty table (NMRush.cs)
             var s = j.Cur;
             if (s != null && s.k == StepKind.Wait) j.wt = s.dur;
-            if (j.Done) { doneOrder.Add(ji); Announce(JOB_NAMES[(int)j.ty] + " - done · checklist " + JobsDone() + "/" + ChecklistCount() + (AllJobsDone() ? " · now survive till 6 AM" : "")); }
+            if (j.Done) { doneOrder.Add(ji); Announce(JobName(j.ty) + " - done · checklist " + JobsDone() + "/" + ChecklistCount() + (AllJobsDone() ? " · now survive till 6 AM" : "")); }
         }
 
         void JobsStep(float dt)
