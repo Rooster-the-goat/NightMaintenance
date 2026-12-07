@@ -1,0 +1,3063 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b97c3451b2c3cf4eae24c4d3d2dc2ce, type: 3}
+  m_Name: NMMap
+  m_EditorClassIdentifier: Assembly-CSharp::NightMaintenance.NMMapData
+  propsCaptured: 1
+  props:
+  - kind: filecab
+    src: 0
+    pos: {x: -2.5, y: 0, z: 2.05}
+    yaw: 0
+    home: {x: -2.5, y: 0, z: 2.05}
+    foot: {x: 0.5999999, y: 0.5999999}
+    blocks: 1
+    wx: -2.5
+    wz: -2.05
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: watercooler
+    src: 0
+    pos: {x: 2.5, y: 0, z: 2.1}
+    yaw: 0
+    home: {x: 2.5, y: 0, z: 2.1}
+    foot: {x: 0.4499998, y: 0.44999993}
+    blocks: 1
+    wx: 2.5
+    wz: -2.1
+    ww: 0.45
+    wd: 0.45
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: party
+    src: 0
+    pos: {x: -14.025002, y: 0, z: 33.625}
+    yaw: 0
+    home: {x: -14.025002, y: 0, z: 33.625}
+    foot: {x: 3.96, y: 3.3600006}
+    blocks: 1
+    wx: 0
+    wz: -23.25
+    ww: 2.64
+    wd: 2.24
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: ride
+    src: 0
+    pos: {x: -8.625001, y: 0, z: 42.85}
+    yaw: 0
+    home: {x: -8.625001, y: 0, z: 42.85}
+    foot: {x: 1.5, y: 1.5}
+    blocks: 1
+    wx: 3.6
+    wz: -29.4
+    ww: 1
+    wd: 1
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: -18.825, y: 0, z: 44.65}
+    yaw: 0
+    home: {x: -18.825, y: 0, z: 44.65}
+    foot: {x: 0.9000015, y: 0.8999977}
+    blocks: 1
+    wx: -3.2
+    wz: -30.6
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: -9.225, y: 0, z: 44.65}
+    yaw: 0
+    home: {x: -9.225, y: 0, z: 44.65}
+    foot: {x: 0.9000006, y: 0.8999977}
+    blocks: 1
+    wx: 3.2
+    wz: -30.6
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bin
+    src: 0
+    pos: {x: -14.775001, y: 0, z: 25.599998}
+    yaw: 0
+    home: {x: -14.775001, y: 0, z: 25.599998}
+    foot: {x: 0.75, y: 0.75}
+    blocks: 1
+    wx: -0.5
+    wz: -17.9
+    ww: 0.5
+    wd: 0.5
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cafe
+    src: 0
+    pos: {x: -3.6875002, y: 0, z: 30.25}
+    yaw: 0
+    home: {x: -3.6875002, y: 0, z: 30.25}
+    foot: {x: 1.4749999, y: 2.3999977}
+    blocks: 1
+    wx: 6.9
+    wz: -21
+    ww: 1
+    wd: 1.6
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cab
+    src: 0
+    pos: {x: -56.324997, y: 0, z: 12.625}
+    yaw: 0
+    home: {x: -56.324997, y: 0, z: 12.625}
+    foot: {x: 1.2599945, y: 1.2600002}
+    blocks: 1
+    wx: 11
+    wz: -30
+    ww: 0.84
+    wd: 0.84
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: claw
+    src: 0
+    pos: {x: -50.324997, y: 0, z: 11.425001}
+    yaw: 0
+    home: {x: -50.324997, y: 0, z: 11.425001}
+    foot: {x: 1.4399986, y: 1.4399996}
+    blocks: 1
+    wx: 15
+    wz: -29.2
+    ww: 0.96
+    wd: 0.96
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cab
+    src: 0
+    pos: {x: -59.699997, y: 0, z: 9.025001}
+    yaw: 0
+    home: {x: -59.699997, y: 0, z: 9.025001}
+    foot: {x: 1.2599945, y: 1.2600002}
+    blocks: 1
+    wx: 8.75
+    wz: -27.6
+    ww: 0.84
+    wd: 0.84
+    wry: 1.5707964
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crate
+    src: 0
+    pos: {x: 14.700001, y: 0, z: 24.175001}
+    yaw: 0
+    home: {x: 14.700001, y: 0, z: 24.175001}
+    foot: {x: 1.5, y: 1.2000008}
+    blocks: 1
+    wx: 10.8
+    wz: -16.95
+    ww: 1
+    wd: 0.8
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crate
+    src: 0
+    pos: {x: 21.900002, y: 0, z: 20.875}
+    yaw: 0
+    home: {x: 21.900002, y: 0, z: 20.875}
+    foot: {x: 1.3500004, y: 1.050003}
+    blocks: 1
+    wx: 15.6
+    wz: -14.75
+    ww: 0.9
+    wd: 0.7
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bin
+    src: 0
+    pos: {x: -11.924999, y: 0, z: 14.5}
+    yaw: 0
+    home: {x: -11.924999, y: 0, z: 14.5}
+    foot: {x: 0.75, y: 0.9000015}
+    blocks: 1
+    wx: -8.95
+    wz: -10.5
+    ww: 0.5
+    wd: 0.6
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bin
+    src: 0
+    pos: {x: 11.924999, y: 0, z: 5.5}
+    yaw: 0
+    home: {x: 11.924999, y: 0, z: 5.5}
+    foot: {x: 0.75, y: 0.75}
+    blocks: 1
+    wx: 8.95
+    wz: -4.5
+    ww: 0.5
+    wd: 0.5
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crate
+    src: 0
+    pos: {x: 11.775001, y: 0, z: 16.75}
+    yaw: 0
+    home: {x: 11.775001, y: 0, z: 16.75}
+    foot: {x: 1.0500011, y: 1.050003}
+    blocks: 1
+    wx: 8.85
+    wz: -12
+    ww: 0.7
+    wd: 0.7
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: -5.25, y: 0, z: 20.875}
+    yaw: 0
+    home: {x: -5.25, y: 0, z: 20.875}
+    foot: {x: 0.9000006, y: 0.9000015}
+    blocks: 1
+    wx: -4.5
+    wz: -14.75
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: 5.25, y: 0, z: 20.875}
+    yaw: 0
+    home: {x: 5.25, y: 0, z: 20.875}
+    foot: {x: 0.9000006, y: 0.9000015}
+    blocks: 1
+    wx: 4.5
+    wz: -14.75
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: rack
+    src: 0
+    pos: {x: 1.25, y: 0, z: 40.15}
+    yaw: 0
+    home: {x: 1.25, y: 0, z: 40.15}
+    foot: {x: 1.5999999, y: 0.75}
+    blocks: 1
+    wx: 9
+    wz: -18.1
+    ww: 1.6
+    wd: 0.5
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bin
+    src: 0
+    pos: {x: 12.974999, y: 0, z: 46.899998}
+    yaw: 0
+    home: {x: 12.974999, y: 0, z: 46.899998}
+    foot: {x: 0.75, y: 0.75}
+    blocks: 1
+    wx: 17.4
+    wz: -22.6
+    ww: 0.5
+    wd: 0.5
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bin
+    src: 0
+    pos: {x: -27.525002, y: 0, z: 57.774998}
+    yaw: 0
+    home: {x: -27.525002, y: 0, z: 57.774998}
+    foot: {x: 0.75, y: 0.75}
+    blocks: 1
+    wx: -9
+    wz: -26.6
+    ww: 0.5
+    wd: 0.5
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: barrel
+    src: 0
+    pos: {x: 13.275001, y: 0, z: 17.875}
+    yaw: 0
+    home: {x: 13.275001, y: 0, z: 17.875}
+    foot: {x: 0.8999996, y: 0.9000015}
+    blocks: 1
+    wx: -25.4
+    wz: -19.5
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crate
+    src: 0
+    pos: {x: 22.875, y: 0, z: 7.6749997}
+    yaw: 0
+    home: {x: 22.875, y: 0, z: 7.6749997}
+    foot: {x: 1.3500004, y: 1.1999998}
+    blocks: 1
+    wx: -19
+    wz: -12.7
+    ww: 0.9
+    wd: 0.8
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: pallet
+    src: 0
+    pos: {x: 25.875, y: 0, z: 7.825001}
+    yaw: 0
+    home: {x: 25.875, y: 0, z: 7.825001}
+    foot: {x: 1.800003, y: 1.5000005}
+    blocks: 1
+    wx: 19
+    wz: -12.8
+    ww: 1.2
+    wd: 1
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crate
+    src: 0
+    pos: {x: 35.324997, y: 0, z: 11.875}
+    yaw: 0
+    home: {x: 35.324997, y: 0, z: 11.875}
+    foot: {x: 1.3500023, y: 1.3499985}
+    blocks: 1
+    wx: 25.3
+    wz: -15.5
+    ww: 0.9
+    wd: 0.9
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: barrel
+    src: 0
+    pos: {x: 35.475, y: 0, z: 14.125}
+    yaw: 0
+    home: {x: 35.475, y: 0, z: 14.125}
+    foot: {x: 0.8999977, y: 0.9000015}
+    blocks: 1
+    wx: 25.4
+    wz: -17
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 0
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: -25.199999, y: 0, z: -0.7}
+    yaw: 0
+    home: {x: -25.199999, y: 0, z: -0.7}
+    foot: {x: 0.8999977, y: 0.6}
+    blocks: 1
+    wx: -17.8
+    wz: 0.7
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: -13.200001, y: 0, z: -0.7}
+    yaw: 0
+    home: {x: -13.200001, y: 0, z: -0.7}
+    foot: {x: 0.9000006, y: 0.6}
+    blocks: 1
+    wx: -9.8
+    wz: 0.7
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bin
+    src: 0
+    pos: {x: -25.199999, y: 0, z: 9.25}
+    yaw: 0
+    home: {x: -25.199999, y: 0, z: 9.25}
+    foot: {x: 0.75, y: 0.75}
+    blocks: 1
+    wx: -17.8
+    wz: -7
+    ww: 0.5
+    wd: 0.5
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: ride
+    src: 0
+    pos: {x: -24.599998, y: 0, z: 4.1499996}
+    yaw: 0
+    home: {x: -24.599998, y: 0, z: 4.1499996}
+    foot: {x: 1.5, y: 1.4999998}
+    blocks: 1
+    wx: -17.4
+    wz: -3.6
+    ww: 1
+    wd: 1
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: -41.1, y: 0, z: -0.7}
+    yaw: 0
+    home: {x: -41.1, y: 0, z: -0.7}
+    foot: {x: 0.8999977, y: 0.6}
+    blocks: 1
+    wx: -28.4
+    wz: 0.7
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: -30.75, y: 0, z: -0.7}
+    yaw: 0
+    home: {x: -30.75, y: 0, z: -0.7}
+    foot: {x: 0.8999977, y: 0.6}
+    blocks: 1
+    wx: -21.5
+    wz: 0.7
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: claw
+    src: 0
+    pos: {x: -59.699997, y: 0, z: 1}
+    yaw: 0
+    home: {x: -59.699997, y: 0, z: 1}
+    foot: {x: 1.4399986, y: 0.96000004}
+    blocks: 1
+    wx: -40.8
+    wz: -1
+    ww: 0.96
+    wd: 0.96
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: -46.649998, y: 0, z: -0.7}
+    yaw: 0
+    home: {x: -46.649998, y: 0, z: -0.7}
+    foot: {x: 0.9000015, y: 0.6}
+    blocks: 1
+    wx: -32.1
+    wz: 0.7
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cafe
+    src: 0
+    pos: {x: -38.25, y: 0, z: 42.25}
+    yaw: 0
+    home: {x: -38.25, y: 0, z: 42.25}
+    foot: {x: 2.399994, y: 1.5}
+    blocks: 1
+    wx: -26.5
+    wz: -29
+    ww: 1.6
+    wd: 1
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: -40.199997, y: 0, z: 51.25}
+    yaw: 0
+    home: {x: -40.199997, y: 0, z: 51.25}
+    foot: {x: 0.8999977, y: 0.8999939}
+    blocks: 1
+    wx: -27.8
+    wz: -35
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: filecab
+    src: 0
+    pos: {x: 14.625, y: 0, z: 51.25}
+    yaw: 0
+    home: {x: 14.625, y: 0, z: 51.25}
+    foot: {x: 0.9000015, y: 0.8999939}
+    blocks: 1
+    wx: 10.75
+    wz: -35
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: watercooler
+    src: 0
+    pos: {x: 23.699999, y: 0, z: 39.25}
+    yaw: 0
+    home: {x: 23.699999, y: 0, z: 39.25}
+    foot: {x: 0.67499924, y: 0.67500305}
+    blocks: 1
+    wx: 16.8
+    wz: -27
+    ww: 0.45
+    wd: 0.45
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: 23.699999, y: 0, z: 25.75}
+    yaw: 0
+    home: {x: 23.699999, y: 0, z: 25.75}
+    foot: {x: 0.8999977, y: 0.8999977}
+    blocks: 1
+    wx: 16.8
+    wz: -18
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: plant
+    src: 0
+    pos: {x: 14.549999, y: 0, z: 25.75}
+    yaw: 0
+    home: {x: 14.549999, y: 0, z: 25.75}
+    foot: {x: 0.9000006, y: 0.8999977}
+    blocks: 1
+    wx: 10.7
+    wz: -18
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cafe
+    src: 0
+    pos: {x: -23.4, y: 0, z: 48.699997}
+    yaw: 0
+    home: {x: -23.4, y: 0, z: 48.699997}
+    foot: {x: 2.3999977, y: 1.5}
+    blocks: 1
+    wx: -16.6
+    wz: -33.3
+    ww: 1.6
+    wd: 1
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cafe
+    src: 0
+    pos: {x: -4.65, y: 0, z: 48.699997}
+    yaw: 0
+    home: {x: -4.65, y: 0, z: 48.699997}
+    foot: {x: 2.4000006, y: 1.5}
+    blocks: 1
+    wx: -4.1
+    wz: -33.3
+    ww: 1.6
+    wd: 1
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: barrel
+    src: 0
+    pos: {x: 23.550001, y: 0, z: -0.7}
+    yaw: 0
+    home: {x: 23.550001, y: 0, z: -0.7}
+    foot: {x: 0.8999977, y: 0.6}
+    blocks: 1
+    wx: 16.7
+    wz: 0.7
+    ww: 0.6
+    wd: 0.6
+    wry: 0
+    wraw: 1
+    size: {x: 0, y: 0, z: 0}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: shelving
+    src: 1
+    pos: {x: 23.995, y: 0, z: 58.025}
+    yaw: 0
+    home: {x: 23.995, y: 0, z: 58.025}
+    foot: {x: 0.5999985, y: 1.800003}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.8, y: 0, z: 0.6}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: partbins
+    src: 1
+    pos: {x: 23.995, y: 0, z: 59.82828}
+    yaw: 0
+    home: {x: 23.995, y: 0, z: 59.82828}
+    foot: {x: 0.5999985, y: 1}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.6}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: costumes
+    src: 1
+    pos: {x: 24.02, y: 0, z: 64.36524}
+    yaw: 0
+    home: {x: 24.02, y: 0, z: 64.36524}
+    foot: {x: 0.54999924, y: 1.6000023}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.6, y: 0, z: 0.55}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crates
+    src: 1
+    pos: {x: 15.675, y: 0, z: 69.12}
+    yaw: 0
+    home: {x: 15.675, y: 0, z: 69.12}
+    foot: {x: 1.1000004, y: 0.8500061}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.1, y: 0, z: 0.85}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: barrels
+    src: 1
+    pos: {x: 23.92, y: 0, z: 16.425}
+    yaw: 0
+    home: {x: 23.92, y: 0, z: 16.425}
+    foot: {x: 0.75, y: 2.0999994}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 2.1, y: 0, z: 0.75}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: spools
+    src: 1
+    pos: {x: 17.375, y: 0, z: 19.595}
+    yaw: 0
+    home: {x: 17.375, y: 0, z: 19.595}
+    foot: {x: 1.5, y: 0.9000015}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.5, y: 0, z: 0.9}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: toolchest
+    src: 1
+    pos: {x: 19.227406, y: 0, z: 19.77}
+    yaw: 0
+    home: {x: 19.227406, y: 0, z: 19.77}
+    foot: {x: 0.9000015, y: 0.54999924}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.9, y: 0, z: 0.55}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: pallets
+    src: 1
+    pos: {x: 24.98, y: 0, z: 5.125}
+    yaw: 0
+    home: {x: 24.98, y: 0, z: 5.125}
+    foot: {x: 1.0499992, y: 1.25}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.25, y: 0, z: 1.05}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cans
+    src: 1
+    pos: {x: 24.78, y: 0, z: 16.46874}
+    yaw: 0
+    home: {x: 24.78, y: 0, z: 16.46874}
+    foot: {x: 0.6500015, y: 2}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 2, y: 0, z: 0.65}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crates
+    src: 1
+    pos: {x: 24.88, y: 0, z: 19.08659}
+    yaw: 0
+    home: {x: 24.88, y: 0, z: 19.08659}
+    foot: {x: 0.8499985, y: 1.0999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.1, y: 0, z: 0.85}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cardboard
+    src: 1
+    pos: {x: 35.895, y: 0, z: -0.35000002}
+    yaw: 0
+    home: {x: 35.895, y: 0, z: -0.35000002}
+    foot: {x: 0.80000305, y: 1.3}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.3, y: 0, z: 0.8}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: chairs
+    src: 1
+    pos: {x: 35.995, y: 0, z: 1.052042}
+    yaw: 0
+    home: {x: 35.995, y: 0, z: 1.052042}
+    foot: {x: 0.5999985, y: 0.59999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.6}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: oldsign
+    src: 1
+    pos: {x: 36.145, y: 0, z: 2.9333797}
+    yaw: 0
+    home: {x: 36.145, y: 0, z: 2.9333797}
+    foot: {x: 0.30000305, y: 1.5999999}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.6, y: 0, z: 0.3}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: pallets
+    src: 1
+    pos: {x: 35.77, y: 0, z: 4.786623}
+    yaw: 0
+    home: {x: 35.77, y: 0, z: 4.786623}
+    foot: {x: 1.050003, y: 1.25}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.25, y: 0, z: 1.05}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: pallets
+    src: 1
+    pos: {x: 35.77, y: 0, z: 6.843193}
+    yaw: 0
+    home: {x: 35.77, y: 0, z: 6.843193}
+    foot: {x: 1.050003, y: 1.25}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.25, y: 0, z: 1.05}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cans
+    src: 1
+    pos: {x: 35.97, y: 0, z: 8.723503}
+    yaw: 0
+    home: {x: 35.97, y: 0, z: 8.723503}
+    foot: {x: 0.6500015, y: 2}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 2, y: 0, z: 0.65}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crates
+    src: 1
+    pos: {x: 35.87, y: 0, z: 16.080791}
+    yaw: 0
+    home: {x: 35.87, y: 0, z: 16.080791}
+    foot: {x: 0.8499985, y: 1.0999994}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.1, y: 0, z: 0.85}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cardboard
+    src: 1
+    pos: {x: 35.895, y: 0, z: 17.874859}
+    yaw: 0
+    home: {x: 35.895, y: 0, z: 17.874859}
+    foot: {x: 0.80000305, y: 1.2999992}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.3, y: 0, z: 0.8}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: chairs
+    src: 1
+    pos: {x: 35.995, y: 0, z: 19.086107}
+    yaw: 0
+    home: {x: 35.995, y: 0, z: 19.086107}
+    foot: {x: 0.5999985, y: 0.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.6}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: oldsign
+    src: 1
+    pos: {x: 25.925, y: 0, z: -1.02}
+    yaw: 0
+    home: {x: 25.925, y: 0, z: -1.02}
+    foot: {x: 1.5999985, y: 0.29999995}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.6, y: 0, z: 0.3}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: pallets
+    src: 1
+    pos: {x: 28.308725, y: 0, z: -0.64500004}
+    yaw: 0
+    home: {x: 28.308725, y: 0, z: -0.64500004}
+    foot: {x: 1.25, y: 1.05}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.25, y: 0, z: 1.05}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: pallets
+    src: 1
+    pos: {x: 30.394281, y: 0, z: -0.64500004}
+    yaw: 0
+    home: {x: 30.394281, y: 0, z: -0.64500004}
+    foot: {x: 1.25, y: 1.05}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.25, y: 0, z: 1.05}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cans
+    src: 1
+    pos: {x: 32.471035, y: 0, z: -0.845}
+    yaw: 0
+    home: {x: 32.471035, y: 0, z: -0.845}
+    foot: {x: 2, y: 0.65000004}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 2, y: 0, z: 0.65}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crates
+    src: 1
+    pos: {x: 34.63343, y: 0, z: -0.745}
+    yaw: 0
+    home: {x: 34.63343, y: 0, z: -0.745}
+    foot: {x: 1.0999985, y: 0.8500001}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.1, y: 0, z: 0.85}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: cardboard
+    src: 1
+    pos: {x: 26.275, y: 0, z: 19.645}
+    yaw: 0
+    home: {x: 26.275, y: 0, z: 19.645}
+    foot: {x: 1.2999992, y: 0.79999924}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.3, y: 0, z: 0.8}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: deckoven
+    src: 1
+    pos: {x: 0.85499996, y: 0, z: 42.3}
+    yaw: 0
+    home: {x: 0.85499996, y: 0, z: 42.3}
+    foot: {x: 1.05, y: 1.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.6, y: 0, z: 1.05}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: dishshelf
+    src: 1
+    pos: {x: 0.58, y: 0, z: 44.27647}
+    yaw: 0
+    home: {x: 0.58, y: 0, z: 44.27647}
+    foot: {x: 0.5, y: 1.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.5, y: 0, z: 0.5}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: boxshelf
+    src: 1
+    pos: {x: 9.6, y: 0, z: 39.605}
+    yaw: 0
+    home: {x: 9.6, y: 0, z: 39.605}
+    foot: {x: 1.2000008, y: 0.55000305}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.2, y: 0, z: 0.55}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: trashcan
+    src: 1
+    pos: {x: 11.434604, y: 0, z: 39.655}
+    yaw: 0
+    home: {x: 11.434604, y: 0, z: 39.655}
+    foot: {x: 0.6499996, y: 0.6500015}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.65, y: 0, z: 0.65}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: vending
+    src: 1
+    pos: {x: -45.344997, y: 0, z: 23.375}
+    yaw: 0
+    home: {x: -45.344997, y: 0, z: 23.375}
+    foot: {x: 0.80000305, y: 1}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.8}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: 24.07, y: 0, z: 21.075}
+    yaw: 0
+    home: {x: 24.07, y: 0, z: 21.075}
+    foot: {x: 0.45000076, y: 1.4000015}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: chairs
+    src: 1
+    pos: {x: -40.274998, y: 0, z: 20.505}
+    yaw: 0
+    home: {x: -40.274998, y: 0, z: 20.505}
+    foot: {x: 0.5999985, y: 0.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.6}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -33.470116, y: 0, z: 20.405}
+    yaw: 0
+    home: {x: -33.470116, y: 0, z: 20.405}
+    foot: {x: 0.55000305, y: 0.40000153}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: janitorcart
+    src: 1
+    pos: {x: -3.1623917, y: 0, z: 20.455}
+    yaw: 0
+    home: {x: -3.1623917, y: 0, z: 20.455}
+    foot: {x: 1, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.5}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: 1.7635155, y: 0, z: 20.33}
+    yaw: 0
+    home: {x: 1.7635155, y: 0, z: 20.33}
+    foot: {x: 0.5999999, y: 0.25}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: coatrack
+    src: 1
+    pos: {x: 16.66183, y: 0, z: 20.405}
+    yaw: 0
+    home: {x: 16.66183, y: 0, z: 20.405}
+    foot: {x: 0.5, y: 0.40000153}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.5, y: 0, z: 0.4}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: vending
+    src: 1
+    pos: {x: -45.074997, y: 0, z: 24.52}
+    yaw: 0
+    home: {x: -45.074997, y: 0, z: 24.52}
+    foot: {x: 1, y: 0.79999924}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.8}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -40.271484, y: 0, z: 24.695}
+    yaw: 0
+    home: {x: -40.271484, y: 0, z: 24.695}
+    foot: {x: 1.4000015, y: 0.45000076}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: chairs
+    src: 1
+    pos: {x: -32.49871, y: 0, z: 24.62}
+    yaw: 0
+    home: {x: -32.49871, y: 0, z: 24.62}
+    foot: {x: 0.5999985, y: 0.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.6}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -23.99946, y: 0, z: 24.72}
+    yaw: 0
+    home: {x: -23.99946, y: 0, z: 24.72}
+    foot: {x: 0.54999924, y: 0.40000153}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: janitorcart
+    src: 1
+    pos: {x: -16.74375, y: 0, z: 24.67}
+    yaw: 0
+    home: {x: -16.74375, y: 0, z: 24.67}
+    foot: {x: 1, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.5}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: 8.971935, y: 0, z: 24.795}
+    yaw: 0
+    home: {x: 8.971935, y: 0, z: 24.795}
+    foot: {x: 0.6000004, y: 0.25}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -12.07, y: 0, z: 1.7}
+    yaw: 0
+    home: {x: -12.07, y: 0, z: 1.7}
+    foot: {x: 0.45000076, y: 1.4000001}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -12.095, y: 0, z: 8.543796}
+    yaw: 0
+    home: {x: -12.095, y: 0, z: 8.543796}
+    foot: {x: 0.39999962, y: 0.54999924}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -12.17, y: 0, z: 16.450092}
+    yaw: 0
+    home: {x: -12.17, y: 0, z: 16.450092}
+    foot: {x: 0.25, y: 0.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: janitorcart
+    src: 1
+    pos: {x: -8.805, y: 0, z: 3.5}
+    yaw: 0
+    home: {x: -8.805, y: 0, z: 3.5}
+    foot: {x: 0.5, y: 1}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.5}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: coatrack
+    src: 1
+    pos: {x: -8.755, y: 0, z: 9.256952}
+    yaw: 0
+    home: {x: -8.755, y: 0, z: 9.256952}
+    foot: {x: 0.39999962, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.5, y: 0, z: 0.4}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -8.780001, y: 0, z: 13.722904}
+    yaw: 0
+    home: {x: -8.780001, y: 0, z: 13.722904}
+    foot: {x: 0.45000076, y: 1.3999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -11.35, y: 0, z: -0.97}
+    yaw: 0
+    home: {x: -11.35, y: 0, z: -0.97}
+    foot: {x: 0.54999924, y: 0.40000004}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: 8.755, y: 0, z: 3.275}
+    yaw: 0
+    home: {x: 8.755, y: 0, z: 3.275}
+    foot: {x: 0.39999962, y: 0.5500002}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: 8.780001, y: 0, z: 8.787343}
+    yaw: 0
+    home: {x: 8.780001, y: 0, z: 8.787343}
+    foot: {x: 0.45000076, y: 1.3999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: coatrack
+    src: 1
+    pos: {x: 8.755, y: 0, z: 16.461224}
+    yaw: 0
+    home: {x: 8.755, y: 0, z: 16.461224}
+    foot: {x: 0.39999962, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.5, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: 12.17, y: 0, z: 1.8}
+    yaw: 0
+    home: {x: 12.17, y: 0, z: 1.8}
+    foot: {x: 0.25, y: 0.5999999}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: janitorcart
+    src: 1
+    pos: {x: 12.045, y: 0, z: -5.5}
+    yaw: 0
+    home: {x: 12.045, y: 0, z: -5.5}
+    foot: {x: 0.5, y: 1}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.5}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: chairs
+    src: 1
+    pos: {x: 6.05, y: 0, z: -5.87}
+    yaw: 0
+    home: {x: 6.05, y: 0, z: -5.87}
+    foot: {x: 0.6000004, y: 0.6000004}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.6}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crates
+    src: 1
+    pos: {x: 9.25354, y: 0, z: -5.745}
+    yaw: 0
+    home: {x: 9.25354, y: 0, z: -5.745}
+    foot: {x: 1.1000004, y: 0.8500004}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.1, y: 0, z: 0.85}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: janitorcart
+    src: 1
+    pos: {x: 5.25, y: 0, z: -1.5799999}
+    yaw: 0
+    home: {x: 5.25, y: 0, z: -1.5799999}
+    foot: {x: 1, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.5}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: boxshelf
+    src: 1
+    pos: {x: 0.605, y: 0, z: 27.85}
+    yaw: 0
+    home: {x: 0.605, y: 0, z: 27.85}
+    foot: {x: 0.54999995, y: 1.2000008}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.2, y: 0, z: 0.55}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: sacks
+    src: 1
+    pos: {x: 0.63, y: 0, z: 29.71512}
+    yaw: 0
+    home: {x: 0.63, y: 0, z: 29.71512}
+    foot: {x: 0.6, y: 1}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.6}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: boxshelf
+    src: 1
+    pos: {x: 0.605, y: 0, z: 31.675644}
+    yaw: 0
+    home: {x: 0.605, y: 0, z: 31.675644}
+    foot: {x: 0.54999995, y: 1.1999989}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.2, y: 0, z: 0.55}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: dishshelf
+    src: 1
+    pos: {x: 0.58, y: 0, z: 33.943504}
+    yaw: 0
+    home: {x: 0.58, y: 0, z: 33.943504}
+    foot: {x: 0.5, y: 1.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.5, y: 0, z: 0.5}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crates
+    src: 1
+    pos: {x: 0.755, y: 0, z: 35.896954}
+    yaw: 0
+    home: {x: 0.755, y: 0, z: 35.896954}
+    foot: {x: 0.8500001, y: 1.0999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.1, y: 0, z: 0.85}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: boxshelf
+    src: 1
+    pos: {x: 0.605, y: 0, z: 37.616524}
+    yaw: 0
+    home: {x: 0.605, y: 0, z: 37.616524}
+    foot: {x: 0.54999995, y: 1.199997}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.2, y: 0, z: 0.55}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: sacks
+    src: 1
+    pos: {x: 13.495, y: 0, z: 38.25}
+    yaw: 0
+    home: {x: 13.495, y: 0, z: 38.25}
+    foot: {x: 0.6000004, y: 1}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.6}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: boxshelf
+    src: 1
+    pos: {x: 9.1, y: 0, z: 25.355}
+    yaw: 0
+    home: {x: 9.1, y: 0, z: 25.355}
+    foot: {x: 1.2000008, y: 0.54999924}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.2, y: 0, z: 0.55}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: dishshelf
+    src: 1
+    pos: {x: 9.75, y: 0, z: 38.92}
+    yaw: 0
+    home: {x: 9.75, y: 0, z: 38.92}
+    foot: {x: 1.5, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.5, y: 0, z: 0.5}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: crates
+    src: 1
+    pos: {x: 11.360096, y: 0, z: 38.745}
+    yaw: 0
+    home: {x: 11.360096, y: 0, z: 38.745}
+    foot: {x: 1.1000004, y: 0.8499985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.1, y: 0, z: 0.85}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: pipes
+    src: 1
+    pos: {x: 12.73, y: 0, z: 2.1}
+    yaw: 0
+    home: {x: 12.73, y: 0, z: 2.1}
+    foot: {x: 0.54999924, y: 2.1999998}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 2.2, y: 0, z: 0.55}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: toolchest
+    src: 1
+    pos: {x: 24.02, y: 0, z: 4.95}
+    yaw: 0
+    home: {x: 24.02, y: 0, z: 4.95}
+    foot: {x: 0.54999924, y: 0.8999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.9, y: 0, z: 0.55}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: spools
+    src: 1
+    pos: {x: 14.375, y: 0, z: -0.72}
+    yaw: 0
+    home: {x: 14.375, y: 0, z: -0.72}
+    foot: {x: 1.5, y: 0.90000004}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.5, y: 0, z: 0.9}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fuelcans
+    src: 1
+    pos: {x: 16.954298, y: 0, z: -0.97}
+    yaw: 0
+    home: {x: 16.954298, y: 0, z: -0.97}
+    foot: {x: 0.9000015, y: 0.40000004}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.9, y: 0, z: 0.4}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: pipes
+    src: 1
+    pos: {x: 19.374434, y: 0, z: -0.895}
+    yaw: 0
+    home: {x: 19.374434, y: 0, z: -0.895}
+    foot: {x: 2.2000008, y: 0.54999995}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 2.2, y: 0, z: 0.55}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: toolchest
+    src: 1
+    pos: {x: 14.075, y: 0, z: 6.27}
+    yaw: 0
+    home: {x: 14.075, y: 0, z: 6.27}
+    foot: {x: 0.8999996, y: 0.5500002}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.9, y: 0, z: 0.55}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -40.72, y: 0, z: 53.45}
+    yaw: 0
+    home: {x: -40.72, y: 0, z: 53.45}
+    foot: {x: 0.44999695, y: 1.4000015}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: vending
+    src: 1
+    pos: {x: -32.275, y: 0, z: 52.48}
+    yaw: 0
+    home: {x: -32.275, y: 0, z: 52.48}
+    foot: {x: 1, y: 0.80000305}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.8}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -40.5, y: 0, z: 56.595}
+    yaw: 0
+    home: {x: -40.5, y: 0, z: 56.595}
+    foot: {x: 0.55000305, y: 0.40000153}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: chairs
+    src: 1
+    pos: {x: 23.995, y: 0, z: 53.55}
+    yaw: 0
+    home: {x: 23.995, y: 0, z: 53.55}
+    foot: {x: 0.5999985, y: 0.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.6}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: janitorcart
+    src: 1
+    pos: {x: 0.4000001, y: 0, z: 56.545}
+    yaw: 0
+    home: {x: 0.4000001, y: 0, z: 56.545}
+    foot: {x: 1, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.5}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: vending
+    src: 1
+    pos: {x: 4.1680694, y: 0, z: 56.395}
+    yaw: 0
+    home: {x: 4.1680694, y: 0, z: 56.395}
+    foot: {x: 1, y: 0.80000305}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.8}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: coatrack
+    src: 1
+    pos: {x: 7.9477715, y: 0, z: 56.595}
+    yaw: 0
+    home: {x: 7.9477715, y: 0, z: 56.595}
+    foot: {x: 0.49999952, y: 0.40000153}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.5, y: 0, z: 0.4}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -29.62, y: 0, z: 28.45}
+    yaw: 0
+    home: {x: -29.62, y: 0, z: 28.45}
+    foot: {x: 0.45000076, y: 1.4000015}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -29.720001, y: 0, z: 34.698627}
+    yaw: 0
+    home: {x: -29.720001, y: 0, z: 34.698627}
+    foot: {x: 0.25, y: 0.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -29.645, y: 0, z: 41.053017}
+    yaw: 0
+    home: {x: -29.645, y: 0, z: 41.053017}
+    foot: {x: 0.40000153, y: 0.55000305}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: coatrack
+    src: 1
+    pos: {x: -29.645, y: 0, z: 48.49837}
+    yaw: 0
+    home: {x: -29.645, y: 0, z: 48.49837}
+    foot: {x: 0.40000153, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.5, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -26.330002, y: 0, z: 46.95}
+    yaw: 0
+    home: {x: -26.330002, y: 0, z: 46.95}
+    foot: {x: 0.45000076, y: 1.4000015}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: janitorcart
+    src: 1
+    pos: {x: -2.02, y: 0, z: 33.25}
+    yaw: 0
+    home: {x: -2.02, y: 0, z: 33.25}
+    foot: {x: 0.5, y: 1}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.5}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -2.07, y: 0, z: 38.442177}
+    yaw: 0
+    home: {x: -2.07, y: 0, z: 38.442177}
+    foot: {x: 0.4000001, y: 0.55000305}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -2.145, y: 0, z: 46.58914}
+    yaw: 0
+    home: {x: -2.145, y: 0, z: 46.58914}
+    foot: {x: 0.25, y: 0.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: janitorcart
+    src: 1
+    pos: {x: -0.07999998, y: 0, z: 28.25}
+    yaw: 0
+    home: {x: -0.07999998, y: 0, z: 28.25}
+    foot: {x: 0.5, y: 1}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.5}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -0.030000001, y: 0, z: 32.52198}
+    yaw: 0
+    home: {x: -0.030000001, y: 0, z: 32.52198}
+    foot: {x: 0.4, y: 0.55000305}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: 0.045, y: 0, z: 38.059963}
+    yaw: 0
+    home: {x: 0.045, y: 0, z: 38.059963}
+    foot: {x: 0.25, y: 0.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -29.720001, y: 0, z: 1.3}
+    yaw: 0
+    home: {x: -29.720001, y: 0, z: 1.3}
+    foot: {x: 0.25, y: 0.59999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -29.62, y: 0, z: 10.985723}
+    yaw: 0
+    home: {x: -29.62, y: 0, z: 10.985723}
+    foot: {x: 0.45000076, y: 1.3999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: coatrack
+    src: 1
+    pos: {x: -29.645, y: 0, z: 17.400276}
+    yaw: 0
+    home: {x: -29.645, y: 0, z: 17.400276}
+    foot: {x: 0.40000153, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.5, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -26.230001, y: 0, z: 1.3}
+    yaw: 0
+    home: {x: -26.230001, y: 0, z: 1.3}
+    foot: {x: 0.25, y: 0.59999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -26.330002, y: 0, z: 11.683233}
+    yaw: 0
+    home: {x: -26.330002, y: 0, z: 11.683233}
+    foot: {x: 0.45000076, y: 1.3999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: coatrack
+    src: 1
+    pos: {x: -26.305002, y: 0, z: 16.752094}
+    yaw: 0
+    home: {x: -26.305002, y: 0, z: 16.752094}
+    foot: {x: 0.40000153, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.5, y: 0, z: 0.4}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -28.875002, y: 0, z: -1.045}
+    yaw: 0
+    home: {x: -28.875002, y: 0, z: -1.045}
+    foot: {x: 0.5999985, y: 0.25}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -45.545, y: 0, z: 4.775}
+    yaw: 0
+    home: {x: -45.545, y: 0, z: 4.775}
+    foot: {x: 0.40000153, y: 0.5500002}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -42.130005, y: 0, z: 1.3}
+    yaw: 0
+    home: {x: -42.130005, y: 0, z: 1.3}
+    foot: {x: 0.25, y: 0.59999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -42.230003, y: 0, z: 11.157139}
+    yaw: 0
+    home: {x: -42.230003, y: 0, z: 11.157139}
+    foot: {x: 0.44999695, y: 1.3999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -42.205, y: 0, z: 17.215067}
+    yaw: 0
+    home: {x: -42.205, y: 0, z: 17.215067}
+    foot: {x: 0.40000153, y: 0.54999924}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -44.774998, y: 0, z: -1.045}
+    yaw: 0
+    home: {x: -44.774998, y: 0, z: -1.045}
+    foot: {x: 0.5999985, y: 0.25}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -25.720001, y: 0, z: 1.7}
+    yaw: 0
+    home: {x: -25.720001, y: 0, z: 1.7}
+    foot: {x: 0.45000076, y: 1.4000001}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -25.820002, y: 0, z: 6.5168266}
+    yaw: 0
+    home: {x: -25.820002, y: 0, z: 6.5168266}
+    foot: {x: 0.25, y: 0.6000004}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: coatrack
+    src: 1
+    pos: {x: -25.745, y: 0, z: 11.931196}
+    yaw: 0
+    home: {x: -25.745, y: 0, z: 11.931196}
+    foot: {x: 0.40000153, y: 0.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.5, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -25.745, y: 0, z: 16.484186}
+    yaw: 0
+    home: {x: -25.745, y: 0, z: 16.484186}
+    foot: {x: 0.40000153, y: 0.54999924}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: vending
+    src: 1
+    pos: {x: -12.855, y: 0, z: 1.5}
+    yaw: 0
+    home: {x: -12.855, y: 0, z: 1.5}
+    foot: {x: 0.79999924, y: 1}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1, y: 0, z: 0.8}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: bench
+    src: 1
+    pos: {x: -12.68, y: 0, z: 11.877905}
+    yaw: 0
+    home: {x: -12.68, y: 0, z: 11.877905}
+    foot: {x: 0.45000076, y: 1.3999996}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.4, y: 0, z: 0.45}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: standee
+    src: 1
+    pos: {x: -12.58, y: 0, z: 16.604523}
+    yaw: 0
+    home: {x: -12.58, y: 0, z: 16.604523}
+    foot: {x: 0.25, y: 0.5999985}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.6, y: 0, z: 0.25}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: coatrack
+    src: 1
+    pos: {x: -23.525002, y: 0, z: -0.97}
+    yaw: 0
+    home: {x: -23.525002, y: 0, z: -0.97}
+    foot: {x: 0.5, y: 0.40000004}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.5, y: 0, z: 0.4}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: fountain
+    src: 1
+    pos: {x: -18.439388, y: 0, z: -0.97}
+    yaw: 0
+    home: {x: -18.439388, y: 0, z: -0.97}
+    foot: {x: 0.54999924, y: 0.40000004}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.55, y: 0, z: 0.4}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: spools
+    src: 1
+    pos: {x: -30.455002, y: 0, z: 28}
+    yaw: 0
+    home: {x: -30.455002, y: 0, z: 28}
+    foot: {x: 0.9000015, y: 1.5}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.5, y: 0, z: 0.9}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: toolchest
+    src: 1
+    pos: {x: -30.28, y: 0, z: 34.94511}
+    yaw: 0
+    home: {x: -30.28, y: 0, z: 34.94511}
+    foot: {x: 0.54999924, y: 0.9000015}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.9, y: 0, z: 0.55}
+    baseYaw: -90
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: spools
+    src: 1
+    pos: {x: -32.025, y: 0, z: 25.53}
+    yaw: 0
+    home: {x: -32.025, y: 0, z: 25.53}
+    foot: {x: 1.5, y: 0.9000015}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 1.5, y: 0, z: 0.9}
+    baseYaw: 0
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  - kind: toolchest
+    src: 1
+    pos: {x: -32.325, y: 0, z: 38.145}
+    yaw: 0
+    home: {x: -32.325, y: 0, z: 38.145}
+    foot: {x: 0.9000015, y: 0.55000305}
+    blocks: 1
+    wx: 0
+    wz: 0
+    ww: 0
+    wd: 0
+    wry: 0
+    wraw: 0
+    size: {x: 0.9, y: 0, z: 0.55}
+    baseYaw: 180
+    prefab: -1
+    scale: {x: 1, y: 1, z: 1}
+  propPrefabs: []
+  spotsCaptured: 1
+  spots:
+  - group: spill
+    index: 0
+    s: {x: -15, y: 0, z: 22.75}
+    d: {x: -15, y: 0, z: 22.75}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: 13.5, y: 0, z: 22.45}
+    d: {x: 13.5, y: 0, z: 22.45}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -15.525001, y: 0, z: 29.050001}
+    d: {x: -15.525001, y: 0, z: 29.050001}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -10.725, y: 0, z: 41.35}
+    d: {x: -10.725, y: 0, z: 41.35}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -21.225, y: 0, z: 41.949997}
+    d: {x: -21.225, y: 0, z: 41.949997}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: 2.8500004, y: 0, z: 42.4}
+    d: {x: 2.8500004, y: 0, z: 42.4}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: 9.674999, y: 0, z: 48.699997}
+    d: {x: 9.674999, y: 0, z: 48.699997}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -30.824999, y: 0, z: 60.175003}
+    d: {x: -30.824999, y: 0, z: 60.175003}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -35.925003, y: 0, z: 63.774998}
+    d: {x: -35.925003, y: 0, z: 63.774998}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -56.324997, y: 0, z: 10.525001}
+    d: {x: -56.324997, y: 0, z: 10.525001}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: 19.875, y: 0, z: 61.225002}
+    d: {x: 19.875, y: 0, z: 61.225002}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -10.35, y: 0, z: 10.75}
+    d: {x: -10.35, y: 0, z: 10.75}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: 10.35, y: 0, z: 12.549999}
+    d: {x: 10.35, y: 0, z: 12.549999}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: 20.175001, y: 0, z: 9.924999}
+    d: {x: 20.175001, y: 0, z: 9.924999}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: 28.875, y: 0, z: 10.825001}
+    d: {x: 28.875, y: 0, z: 10.825001}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: 0, y: 0, z: 22.599998}
+    d: {x: 0, y: 0, z: 22.599998}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -14.025001, y: 0, z: 49.600002}
+    d: {x: -14.025001, y: 0, z: 49.600002}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -18.974998, y: 0, z: 46.449997}
+    d: {x: -18.974998, y: 0, z: 46.449997}
+    rot: {x: 0, y: 0, z: 0}
+  - group: spill
+    index: 0
+    s: {x: -9.075001, y: 0, z: 50.949997}
+    d: {x: -9.075001, y: 0, z: 50.949997}
+    rot: {x: 0, y: 0, z: 0}
+  - group: bag
+    index: 0
+    s: {x: 19.125, y: 0, z: 68.425}
+    d: {x: 19.125, y: 0, z: 68.425}
+    rot: {x: 0, y: 0, z: 0}
+  - group: bag
+    index: 0
+    s: {x: -46.187305, y: 0, z: 7.9749994}
+    d: {x: -46.187305, y: 0, z: 7.9749994}
+    rot: {x: 0, y: 0, z: 0}
+  - group: bag
+    index: 0
+    s: {x: -27.525002, y: 0, z: 69.175}
+    d: {x: -27.525002, y: 0, z: 69.175}
+    rot: {x: 0, y: 0, z: 0}
+  - group: bag
+    index: 0
+    s: {x: 0.5, y: 0, z: 20.95}
+    d: {x: 0.5, y: 0, z: 20.95}
+    rot: {x: 0, y: 0, z: 0}
+  - group: bag
+    index: 0
+    s: {x: 21.074999, y: 0, z: 19.224998}
+    d: {x: 21.074999, y: 0, z: 19.224998}
+    rot: {x: 0, y: 0, z: 0}
+  - group: bag
+    index: 0
+    s: {x: -59.324997, y: 0, z: 18.024998}
+    d: {x: -59.324997, y: 0, z: 18.024998}
+    rot: {x: 0, y: 0, z: 0}
+  - group: bag
+    index: 0
+    s: {x: -39.975, y: 0, z: 57.774998}
+    d: {x: -39.975, y: 0, z: 57.774998}
+    rot: {x: 0, y: 0, z: 0}
+  - group: bag
+    index: 0
+    s: {x: -3.2250009, y: 0, z: 25.599998}
+    d: {x: -3.2250009, y: 0, z: 25.599998}
+    rot: {x: 0, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: -18.525002, y: 0, z: 65.424995}
+    d: {x: -18.525002, y: 0.62, z: 66.774994}
+    rot: {x: -0, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: -8.775001, y: 0, z: 66.475}
+    d: {x: -8.775001, y: 0.62, z: 67.825}
+    rot: {x: -0, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: -39.645, y: 0, z: 59.274998}
+    d: {x: -40.920002, y: 1.1, z: 59.274998}
+    rot: {x: 0.0000025044785, y: -0.0000025044783, z: 270}
+  - group: grime
+    index: 0
+    s: {x: -29.324999, y: 0, z: 58.254997}
+    d: {x: -29.324999, y: 1.1, z: 56.98}
+    rot: {x: 90, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: -24.645, y: 0, z: 39.550003}
+    d: {x: -25.920002, y: 1.1, z: 39.550003}
+    rot: {x: 0.0000025044785, y: -0.0000025044783, z: 270}
+  - group: grime
+    index: 0
+    s: {x: -3.4050007, y: 0, z: 37.15}
+    d: {x: -2.4200006, y: 1.1, z: 37.15}
+    rot: {x: 0.0000025044785, y: 0.0000025044783, z: 90}
+  - group: grime
+    index: 0
+    s: {x: 7.5, y: 0, z: 23.619999}
+    d: {x: 7.5, y: 1.1, z: 24.895}
+    rot: {x: 270, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: -16.5, y: 0, z: 21.505001}
+    d: {x: -16.5, y: 1.1, z: 20.23}
+    rot: {x: 90, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: 22.994999, y: 0, z: 62.125}
+    d: {x: 24.27, y: 1.1, z: 62.125}
+    rot: {x: 0.0000025044785, y: 0.0000025044783, z: 90}
+  - group: grime
+    index: 0
+    s: {x: 15.375, y: 0, z: 18.744999}
+    d: {x: 15.375, y: 1.1, z: 20.02}
+    rot: {x: 270, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: -38.550003, y: 0, z: 13.375}
+    d: {x: -38.550003, y: 0.8, z: 15.174999}
+    rot: {x: -0, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: -33.300003, y: 0, z: 13.375}
+    d: {x: -33.300003, y: 0.8, z: 15.174999}
+    rot: {x: -0, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: -38.550003, y: 0, z: 0.3499999}
+    d: {x: -38.550003, y: 0.8, z: 1.55}
+    rot: {x: -0, y: 0, z: 0}
+  - group: grime
+    index: 0
+    s: {x: -33.300003, y: 0, z: 0.3499999}
+    d: {x: -33.300003, y: 0.8, z: 1.55}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: -20.775002, y: 0, z: 28}
+    d: {x: -20.775002, y: 0.8, z: 29.800001}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: -7.2750006, y: 0, z: 28}
+    d: {x: -7.2750006, y: 0.8, z: 29.800001}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: -20.775002, y: 0, z: 34.75}
+    d: {x: -20.775002, y: 0.8, z: 36.550003}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: -7.2750006, y: 0, z: 34.75}
+    d: {x: -7.2750006, y: 0.8, z: 36.550003}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: -16.275002, y: 0, z: 39.4}
+    d: {x: -16.275002, y: 0.8, z: 41.199997}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: -23.100002, y: 0, z: 29.349998}
+    d: {x: -24.675001, y: 0.78, z: 29.349998}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: -23.100002, y: 0, z: 34.6}
+    d: {x: -24.675001, y: 0.78, z: 34.6}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: -17.025002, y: 0, z: 46.449997}
+    d: {x: -17.025002, y: 0.8, z: 48.25}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: -11.025001, y: 0, z: 46.449997}
+    d: {x: -11.025001, y: 0.8, z: 48.25}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: 16.425, y: 0, z: 29.050001}
+    d: {x: 14.924999, y: 0.78, z: 29.050001}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: 21.825, y: 0, z: 29.050001}
+    d: {x: 23.324999, y: 0.78, z: 29.050001}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: 16.425, y: 0, z: 34.449997}
+    d: {x: 14.924999, y: 0.78, z: 34.449997}
+    rot: {x: -0, y: 0, z: 0}
+  - group: table
+    index: 0
+    s: {x: 21.825, y: 0, z: 34.449997}
+    d: {x: 23.324999, y: 0.78, z: 34.449997}
+    rot: {x: -0, y: 0, z: 0}
+  - group: part
+    index: 0
+    s: {x: 11.474999, y: 0, z: 60.625}
+    d: {x: 10.125, y: 1.4, z: 60.625}
+    rot: {x: -0, y: 0, z: 0}
+  - group: part
+    index: 0
+    s: {x: 11.474999, y: 0, z: 66.024994}
+    d: {x: 10.125, y: 0.68, z: 66.024994}
+    rot: {x: -0, y: 0, z: 0}
+  - group: part
+    index: 0
+    s: {x: 11.474999, y: 0, z: 62.425003}
+    d: {x: 10.125, y: 0.66, z: 62.425003}
+    rot: {x: -0, y: 0, z: 0}
+  - group: part
+    index: 0
+    s: {x: 11.474999, y: 0, z: 64.975006}
+    d: {x: 10.125, y: 1.4, z: 64.975006}
+    rot: {x: -0, y: 0, z: 0}
+  - group: part
+    index: 0
+    s: {x: 22.574999, y: 0, z: 66.925}
+    d: {x: 22.574999, y: 1.03, z: 68.350006}
+    rot: {x: -0, y: 0, z: 0}
+  - group: part
+    index: 0
+    s: {x: 13.875, y: 0, z: 67.524994}
+    d: {x: 13.875, y: 0.02, z: 68.575}
+    rot: {x: -0, y: 0, z: 0}
+  - group: rack
+    index: 0
+    s: {x: 6.375, y: 0, z: 26.199999}
+    d: {x: 6.375, y: 0, z: 26.199999}
+    rot: {x: 0, y: 0, z: 0}
+  - group: rack
+    index: 1
+    s: {x: -1.95, y: 0, z: 43.75}
+    d: {x: -1.95, y: 0, z: 43.75}
+    rot: {x: 0, y: 0, z: 0}
+  - group: rack
+    index: 2
+    s: {x: 8.1, y: 0, z: -5.5750003}
+    d: {x: 8.1, y: 0, z: -5.5750003}
+    rot: {x: 0, y: 0, z: 0}
+  - group: rack
+    index: 3
+    s: {x: -27.974998, y: 0, z: 19.150002}
+    d: {x: -27.974998, y: 0, z: 19.150002}
+    rot: {x: 0, y: 0, z: 0}
+  - group: rack
+    index: 4
+    s: {x: -40.199997, y: 0, z: 63.25}
+    d: {x: -40.199997, y: 0, z: 63.25}
+    rot: {x: 0, y: 0, z: 0}
+  - group: rack
+    index: 5
+    s: {x: 23.400002, y: 0, z: 63.25}
+    d: {x: 23.400002, y: 0, z: 63.25}
+    rot: {x: 0, y: 0, z: 0}
+  - group: rack
+    index: 6
+    s: {x: 23.550001, y: 0, z: 13.375}
+    d: {x: 23.550001, y: 0, z: 13.375}
+    rot: {x: 0, y: 0, z: 0}
+  tasks: []
+  maxJobs: 8
+  ordersBase: 3
+  ordersPerNight: 1
+  burritoChance: 0.25
+  nachosChance: 0.25
