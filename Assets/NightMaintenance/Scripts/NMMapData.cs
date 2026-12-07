@@ -24,6 +24,22 @@ namespace NightMaintenance
         public bool spotsCaptured;
         public List<MapSpot> spots = new List<MapSpot>();
 
+        [Header("Animatronics")]
+        [Tooltip("On once the start spots and patrol points are captured.")]
+        public bool botsCaptured;
+
+        [Header("Faults")]
+        [Tooltip("On once the fault panels are captured.")]
+        public bool faultsCaptured;
+        [Tooltip("Which faults can happen: west door, east door, west cameras, east cameras, office fan, hall lights.")]
+        public bool[] faultsOn = { true, true, true, true, true, true };
+        [Tooltip("The first fault of the night comes after this many seconds (a random time between the two).")]
+        public float faultFirstMin = 70f, faultFirstMax = 110f;
+        [Tooltip("Seconds between faults on night 1 / night 6 (the nights between go in steps).")]
+        public float faultGapNight1 = 260f, faultGapNight6 = 120f;
+        [Tooltip("Most faults at once on nights 1-3 / nights 4-6.")]
+        public int faultMaxEarly = 1, faultMaxLate = 2;
+
         [Header("Tasks (empty = the built-in mix)")]
         public List<MapTask> tasks = new List<MapTask>();
         [Tooltip("Most jobs on a classic (ALL JOBS) night's checklist.")]
@@ -65,8 +81,10 @@ namespace NightMaintenance
         public int prefab = -1; public Vector3 scale = Vector3.one;
     }
 
-    // one task spot. group: spill (mop), bag (trash run), grime (scrub), table (bus / kitchen order), part (repair),
-    // rack (a supply rack: index = which one). s = where you stand, d = where the thing is, rot = which way it faces.
+    // one spot. group: spill (mop), bag (trash run), grime (scrub), table (bus / kitchen order), part (repair),
+    // rack (a supply rack: index = which one), home (an animatronic's start spot: index = which one, rot.y = facing),
+    // patrol (a place the animatronics wander to), fault (a fault's panel: index = the fault), fuse (a hall's lights
+    // fuse box). s = where you stand, d = where the thing is, rot = which way it faces.
     [System.Serializable]
     public class MapSpot
     {
