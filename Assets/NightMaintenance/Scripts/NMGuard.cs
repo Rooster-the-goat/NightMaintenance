@@ -230,6 +230,9 @@ namespace NightMaintenance
             Set("glove", Hex("#1b1c1f"), 0.5f); Set("lanyard", Hex("#2a62c4"), 0.3f); Set("white", Hex("#f4f4f2"), 0.6f);
             foreach (var n in new[] { "capBadge", "nameTab", "shieldPatch", "flag", "idCard" }) Set(n, Color.white, 0.25f);
             Set("backText", L.vest == 2 ? Hex("#1b1c1e") : Hex("#ececec"), 0.25f);
+            // fine detail on the cloth, leather and skin: weave, denim, grain, knit, pores (NMGuardCloth.cs)
+            foreach (var n in new[] { "shirt", "trousers", "cap", "tie", "jacket", "vest_tac", "vest_hi", "boot", "belt", "leather", "glove", "beanie", "skin", "face", "skin_lid" })
+                GuardCloth.Apply(M(n), GuardCloth.For(n, L));
             foreach (var kv in matNames)
             {
                 var arr = new Material[kv.Value.Length];
