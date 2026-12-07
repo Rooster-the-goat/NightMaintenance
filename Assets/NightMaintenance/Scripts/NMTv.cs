@@ -133,7 +133,7 @@ namespace NightMaintenance
                 if (t > .1f && t < 2.5f && (q - f * t).magnitude < .3f)
                 {
                     prompt = "Click: watch the TV full screen (or C)";
-                    if (Clicked && power > 0) TvFullScreen(p);
+                    if (Clicked) TvFullScreen(p);
                 }
             }
         }

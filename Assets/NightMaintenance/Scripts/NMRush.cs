@@ -30,8 +30,8 @@ namespace NightMaintenance
         static readonly string[] ROLE_TAGS = { "Run the kitchen", "Guard the office", "Fix what's broken", "Keep it clean", "The classic night" };
         static readonly string[][] ROLE_LINES =
         {
-            new[] { "Tickets come in all night", "Pizza station, sides, soda", "Wash the dishes too" },
-            new[] { "The guard chair is yours", "Cams, doors, lure, flash", "Flash kitchen peekers (X)" },
+            new[] { "Tickets come in all night", "Pizza, burritos, nachos, soda", "Wash the dishes too" },
+            new[] { "The guard chair is yours", "Cams, doors, lure, flash", "Keep the batteries topped up" },
             new[] { "Faults, repairs, the arcade", "Tonight: a broken animatronic", "Haul it to Parts & Service" },
             new[] { "Mop, scrub, trash, recycling", "Bus the tables", "Diners leave dirty tables" },
             new[] { "You do every job", "No kitchen orders", "Solo only" },
@@ -43,7 +43,15 @@ namespace NightMaintenance
         static readonly string[] PIZZA_KINDS = { "cheese", "pepperoni", "sausage" };
         static readonly string[] SIDES = { "", "beans", "corn" };
         const int DISH_WASH = 2, DISH_FULL = 5;   // a wash job from 2 dirty orders; 5 = no clean plates
-        static string OrderName(int kind, bool roll, int side, bool drink) => PIZZA_KINDS[Mathf.Clamp(kind, 0, 2)] + (roll ? " pizzarito" : " pizza") + (side > 0 ? " + " + SIDES[side] : "") + (drink ? " + soda" : "");
+        // the dish: a pizza, a BURRITO (a tortilla, beans or corn in it, microwaved, rolled up) or NACHOS (chips, cheese,
+        // microwaved, beans or corn on top). A burrito tips $4 more, nachos $2 (they're more work)
+        const int DISH_PIZZA = 0, DISH_BURRITO = 1, DISH_NACHOS = 2;
+        static readonly int[] DISH_TIP = { 0, 4, 2 };
+        static string OrderName(int kind, bool roll, int side, bool drink, int dish = DISH_PIZZA) =>
+            (dish == DISH_BURRITO ? SIDES[Mathf.Clamp(side, 1, 2)] + " burrito" : dish == DISH_NACHOS ? "nachos with " + SIDES[Mathf.Clamp(side, 1, 2)]
+             : PIZZA_KINDS[Mathf.Clamp(kind, 0, 2)] + (roll ? " pizzarito" : " pizza") + (side > 0 ? " + " + SIDES[side] : "")) + (drink ? " + soda" : "");
+        string CurOrder => OrderName(orderKind, orderRoll, orderSide, orderDrink, orderDish);
+        int[] CurOrderPa => new[] { (int)orderKind, orderRoll ? 1 : 0, (int)orderSide, orderDrink ? 1 : 0, (int)orderDish };
 
         // ---- the roles' own jobs (NMJobs.cs builds their steps through here) ----
         static readonly Vector3 ROBOT_SPOT = new Vector3(0.9f, 0f, 0.6f);   // where the broken animatronic is propped, from the bench
@@ -77,7 +85,7 @@ namespace NightMaintenance
         sbyte brokenBot = -1;                          // tonight's broken animatronic (MAINTENANCE), -1 none
         byte rushStreak, rushServed, rushShoos, dishes;
         float rushOrderAge, rushNextOrder; int rushTips;
-        bool orderOn; byte orderKind, orderSide; bool orderRoll, orderDrink;
+        bool orderOn; byte orderKind, orderSide, orderDish; bool orderRoll, orderDrink;
         sbyte peekSpot = -1; float peekT, peekProg, peekWait;
         readonly sbyte[] rushRole = { -1, -1, -1, -1 };
         readonly int[] rushSayN = new int[MAXP];
@@ -167,21 +175,23 @@ namespace NightMaintenance
         // (host) a new ticket: one Cook job at the pizza station carries it (pa: kind, roll, side, drink)
         void NewOrder()
         {
+            float d = Random.value;   // half pizzas, a quarter burritos, a quarter nachos
+            orderDish = (byte)(d < 0.5f ? DISH_PIZZA : d < 0.75f ? DISH_BURRITO : DISH_NACHOS);
             orderKind = (byte)Random.Range(0, 3);
-            orderRoll = night >= 2 && Random.value < 0.35f;   // pizzaritos from night 2
-            orderSide = (byte)Random.Range(0, 3);
+            orderRoll = orderDish == DISH_PIZZA && night >= 2 && Random.value < 0.35f;   // pizzaritos from night 2
+            orderSide = (byte)(orderDish == DISH_PIZZA ? Random.Range(0, 3) : Random.Range(1, 3));   // a burrito / nachos always has beans or corn
             orderDrink = Random.value < 0.5f;
             orderOn = true; rushOrderAge = 0;
-            var cj = MakeJob(JobType.Cook, new[] { (int)orderKind, orderRoll ? 1 : 0, (int)orderSide, orderDrink ? 1 : 0 }); cj.extra = true;   // (the checklist counts Serve)
+            var cj = MakeJob(JobType.Cook, CurOrderPa); cj.extra = true;   // (the checklist counts Serve)
             jobs.Add(cj);
-            Announce("New ticket: " + OrderName(orderKind, orderRoll, orderSide, orderDrink));
+            Announce("New ticket: " + CurOrder);
         }
 
         // (host, from HostStationDone) the pizza station's minigame was finished: the order's served
         void CookDone(Job j, int slot, int score)
         {
             jobs.Remove(j);
-            int tip = 4 + Mathf.Max(0, Mathf.RoundToInt((70f - rushOrderAge) / 5f)) + rushStreak * 2 + score / 20;
+            int tip = 4 + DISH_TIP[Mathf.Clamp(Dish(j.pa), 0, 2)] + Mathf.Max(0, Mathf.RoundToInt((70f - rushOrderAge) / 5f)) + rushStreak * 2 + score / 20;
             if (score >= 60) rushStreak++; else rushStreak = 0;
             rushTips += tip; rushServed++;
             orderOn = false; rushNextOrder = Random.Range(6f, 12f);
@@ -387,7 +397,7 @@ namespace NightMaintenance
             w.Write(rolePick); w.Write(kitchenOn); w.Write(brokenBot);
             w.Write(prepOn); w.Write(stock); for (int i = 0; i < MAXP; i++) { w.Write(supHand[i]); w.Write(prepReady[i]); }
             w.Write(rushTips); w.Write(rushStreak); w.Write(rushServed); w.Write(rushShoos); w.Write(dishes);
-            w.Write(orderOn); w.Write(orderKind); w.Write(orderSide); w.Write(orderRoll); w.Write(orderDrink); w.Write(rushOrderAge);
+            w.Write(orderOn); w.Write(orderKind); w.Write(orderSide); w.Write(orderDish); w.Write(orderRoll); w.Write(orderDrink); w.Write(rushOrderAge);
             w.Write(peekSpot); w.Write(peekT); w.Write(peekProg);
             for (int i = 0; i < MAXP; i++) { w.Write(rushRole[i]); w.Write(rushSayN[i]); w.Write(rushSay[i] ?? ""); }
         }
@@ -397,7 +407,7 @@ namespace NightMaintenance
             rolePick = r.ReadBoolean(); kitchenOn = r.ReadBoolean(); brokenBot = r.ReadSByte();
             prepOn = r.ReadBoolean(); var sk = r.ReadBytes(stock.Length); System.Array.Copy(sk, stock, sk.Length); for (int i = 0; i < MAXP; i++) { supHand[i] = r.ReadByte(); prepReady[i] = r.ReadBoolean(); }
             rushTips = r.ReadInt32(); rushStreak = r.ReadByte(); rushServed = r.ReadByte(); rushShoos = r.ReadByte(); dishes = r.ReadByte();
-            orderOn = r.ReadBoolean(); orderKind = r.ReadByte(); orderSide = r.ReadByte(); orderRoll = r.ReadBoolean(); orderDrink = r.ReadBoolean(); rushOrderAge = r.ReadSingle();
+            orderOn = r.ReadBoolean(); orderKind = r.ReadByte(); orderSide = r.ReadByte(); orderDish = r.ReadByte(); orderRoll = r.ReadBoolean(); orderDrink = r.ReadBoolean(); rushOrderAge = r.ReadSingle();
             peekSpot = r.ReadSByte(); peekT = r.ReadSingle(); peekProg = r.ReadSingle();
             for (int i = 0; i < MAXP; i++) { rushRole[i] = r.ReadSByte(); rushSayN[i] = r.ReadInt32(); rushSay[i] = r.ReadString(); }
         }
@@ -424,12 +434,12 @@ namespace NightMaintenance
                     if (supHand[me] != 0) return "Take the crate to the PIZZA STATION (E)";
                     if (dishes >= DISH_FULL) return "No clean plates! Wash the dishes at the SINK";
                     if (!orderOn) return dishes >= DISH_WASH ? "Wash the dishes at the SINK before the next ticket" : "The next ticket's coming...";
-                    if (stock[K_DOUGH] == 0) return "Out of dough: grab a crate at the FREEZER SHELF";
-                    if (orderDrink && stock[K_CUPS] == 0) return "Out of cups: grab a crate at the DRY STORE";
-                    if (orderSide == 1 && stock[K_BEANS] == 0) return "Out of beans: grab a crate at the DRY STORE";
-                    if (orderSide == 2 && stock[K_CORN] == 0) return "Out of corn: grab a crate at the DRY STORE";
-                    return "Make the " + OrderName(orderKind, orderRoll, orderSide, orderDrink) + " at the PIZZA STATION (E)";
-                case R_SECURITY: return peekSpot >= 0 ? "Peeker in the kitchen! Cameras: KITCHEN, then X to flash it" : "Guard chair: cameras, doors and the blind. Keep the others safe";
+                    { var shortOf = CookShort(CurOrderPa); if (shortOf != null) return shortOf.Replace("restock at", "grab a crate at"); }
+                    return "Make the " + CurOrder + " at the PIZZA STATION (E)";
+                case R_SECURITY:
+                    if (power < 30f && stock[K_BATT] == 0) return (power <= 0 ? "LIGHTS OUT! " : "Power's low: ") + "grab batteries at the BATTERY SHELF (service nook)";
+                    if (power < 30f) return (power <= 0 ? "LIGHTS OUT! " : "Power's low: ") + "sit in the guard chair and press B to plug in a battery";
+                    return peekSpot >= 0 ? "Peeker in the kitchen! Cameras: KITCHEN, then X to flash it" : "Guard chair: cameras, doors and the blind. Keep the others safe";
                 case R_MAINT:
                     foreach (var j in jobs)
                         if (j.ty == JobType.RobotFix && !j.Done)
@@ -452,7 +462,7 @@ namespace NightMaintenance
             if (rushRoot == null) RushBuild();
             var p = players[me];
             p.rushPitch = lookPitch;
-            ticketText.text = phase == Phase.Day ? "" : orderOn ? "TICKET\n" + PIZZA_KINDS[orderKind] + (orderRoll ? "\npizzarito" : "\npizza") + (orderSide > 0 ? "\n+ " + SIDES[orderSide] : "") + (orderDrink ? "\n+ soda" : "") : "...";
+            ticketText.text = phase == Phase.Day ? "" : orderOn ? "TICKET\n" + CurOrder.Replace(" + ", "\n+ ") : "...";
             // carried crates: in front of your camera, at the others' chests
             for (int i = 0; i < MAXP; i++)
             {
@@ -628,7 +638,7 @@ namespace NightMaintenance
             Fill(box, new Color(0.94f, 0.92f, 0.86f, 0.92f));
             var ink = new Color(0.12f, 0.1f, 0.1f);
             GUI.Label(new Rect(box.x + 10, box.y + 4, 264, 22), orderOn ? "TICKET  ·  waiting " + Mathf.FloorToInt(rushOrderAge) + "s" : "TICKET  ·  next one soon", Tint(label, ink));
-            if (orderOn) GUI.Label(new Rect(box.x + 10, box.y + 28, 264, 22), OrderName(orderKind, orderRoll, orderSide, orderDrink), Tint(small, ink));
+            if (orderOn) GUI.Label(new Rect(box.x + 10, box.y + 28, 264, 22), CurOrder, Tint(small, ink));
             GUI.Label(new Rect(box.x + 10, box.y + 52, 264, 22), "Tips $" + rushTips + (rushStreak > 1 ? "  ·  streak x" + rushStreak : "") + "  ·  served " + rushServed, Tint(small, new Color(0.35f, 0.3f, 0.3f)));
             GUI.Label(new Rect(box.x + 10, box.y + 76, 264, 22), "Dirty dishes: " + dishes + (dishes >= DISH_FULL ? "  ·  NO CLEAN PLATES" : "  (" + DISH_FULL + " = no plates)"), Tint(small, dishes >= DISH_FULL ? new Color(0.8f, 0.15f, 0.1f) : new Color(0.35f, 0.3f, 0.3f)));
             // a peeker: a red edge on its side of your view, and how close it is to giving up

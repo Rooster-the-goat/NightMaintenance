@@ -323,7 +323,7 @@ namespace NightMaintenance
         // ---- the guard chair's camera tools (host applies them) ----
         void Lure(int room)
         {
-            if (room < 0 || room >= rooms.Count || lureCD > 0 || power <= 0) return;
+            if (room < 0 || room >= rooms.Count || lureCD > 0) return;   // (the lure still works with the power out)
             lureCD = 8 * ToolCdMul; power = Mathf.Max(0, power - 1.5f);
             var at = rooms[room].center;
             foreach (var b in bots)

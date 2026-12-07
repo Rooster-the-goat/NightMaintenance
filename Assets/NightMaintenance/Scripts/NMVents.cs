@@ -238,7 +238,7 @@ namespace NightMaintenance
         void HostVentActions(int i)
         {
             var p = players[i];
-            if (p.cVentDoor != p.aVentDoor) { p.aVentDoor = p.cVentDoor; if (seatedBy == i && (ventDoor || power > 0)) { ventDoor = !ventDoor; } }
+            if (p.cVentDoor != p.aVentDoor) { p.aVentDoor = p.cVentDoor; if (seatedBy == i) { ventDoor = !ventDoor; } }
             if (p.cSeal != p.aSeal) { p.aSeal = p.cSeal; if (p.ko <= 0 && InOffice(p.pos)) { ventSealT = VENT_SEAL_TIME; Announce("The office vent is sealed for " + Mathf.RoundToInt(VENT_SEAL_TIME) + " seconds"); } }
         }
 

@@ -122,13 +122,14 @@ namespace NightMaintenance
                 DrawCamMap(w, h);
                 GUI.Label(new Rect(20, 48, 800, 22), "Click the map or A / D, 1-9 to switch · C close · L audio lure" + (lureCD > 0 ? " (" + Mathf.CeilToInt(lureCD) + "s)" : "") +
                     " · F flick the lights" + (flickCD > 0 ? " (" + Mathf.CeilToInt(flickCD) + "s)" : "") +
-                    " · X flash" + (flashCD > 0 ? " (" + Mathf.CeilToInt(flashCD) + "s)" : "") + " · G ping this room", small);
+                    " · X flash" + (power <= 0 ? " (NO POWER)" : flashCD > 0 ? " (" + Mathf.CeilToInt(flashCD) + "s)" : "") + " · G ping this room", small);
                 if ((int)(Time.time * 2) % 2 == 0) GUI.Label(new Rect(w - 90, 16, 70, 24), "● REC", Tint(label, new Color(1f, 0.3f, 0.3f)));
             }
             // top right: time, power, doors
             GUI.Label(new Rect(w - 280, 12, 260, 32), ClockText(), big.Right());
             GUI.Label(new Rect(w - 280, 42, 260, 22), "NIGHT " + night + (night == 6 ? " · OVERTIME" : ""), small.Right());
-            GUI.Label(new Rect(w - 280, 62, 260, 22), "POWER " + Mathf.CeilToInt(power) + "%", (power < 20 ? Tint(small, new Color(1f, 0.4f, 0.35f)) : small).Right());
+            GUI.Label(new Rect(w - 520, 62, 500, 22), (power <= 0 ? "LIGHTS OUT · " : "") + "POWER " + Mathf.CeilToInt(power) + "%" +
+                (seated ? "  ·  B battery (" + stock[K_BATT] + ")" : ""), (power < 20 ? Tint(small, new Color(1f, 0.4f, 0.35f)) : small).Right());
             GUI.Label(new Rect(w - 420, 82, 400, 22), "DOORS  W " + (doorL ? "SHUT" : "open") + "  ·  E " + (doorR ? "SHUT" : "open") + "  ·  BLIND " + (blind ? "DOWN" : "up"), small.Right());
             if (GeneratorHit && (int)(Time.time * 2) % 2 == 0) GUI.Label(new Rect(w - 280, 102, 260, 22), "GENERATOR ×2 DRAIN", Tint(small, new Color(1f, 0.55f, 0.2f)).Right());
             DrawChecklist(16, seated && p.camsOpen ? 80 : 16);

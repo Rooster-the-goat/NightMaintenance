@@ -161,8 +161,8 @@ namespace NightMaintenance
                 if (Pressed(Key.W)) p.cBlind++;
                 if (Pressed(Key.V)) p.cVentDoor++;   // the vent door (NMVents.cs)
                 if (Pressed(Key.T) && !p.camsOpen) { turnedRound = !turnedRound; seatBase = turnedRound ? 180f : 0f; seatYaw = 0; }
-                if (Pressed(Key.C)) { if (p.camsOpen) p.camsOpen = false; else if (power > 0) TvFullScreen(p); }   // full screen on the TV's camera
-                if (power <= 0) p.camsOpen = false;
+                if (Pressed(Key.C)) { if (p.camsOpen) p.camsOpen = false; else TvFullScreen(p); }   // full screen on the TV's camera (works with the power out)
+                if (Pressed(Key.B)) RushSend(p, A_BATT);   // plug in a battery (NMSupplies.cs)
                 if (p.camsOpen)
                 {
                     int total = TotalCams;   // the fixed cameras, then a body cam for each other guard
@@ -448,6 +448,7 @@ namespace NightMaintenance
                 var l = roomLights[i];
                 if (l == null) continue;
                 if (isDay) { l.enabled = true; continue; }   // the lights are steady by day
+                if (inNight && power <= 0) { l.enabled = false; continue; }   // the power's out: every light's dead
                 if (inNight && i < roomLightRoom.Count && RoomDark(roomLightRoom[i])) { l.enabled = false; continue; }   // a lights fault (NMFaults.cs)
                 bool flick = flickRoom >= 0 && i < roomLightRoom.Count && roomLightRoom[i] == flickRoom;
                 bool unsteady = i < roomLightFlicker.Count && roomLightFlicker[i];

@@ -24,14 +24,15 @@ namespace NightMaintenance
                 clock = 6 * N.hour;
             }
 
-            // power: closed doors and open cameras drain it; at zero the doors fail open and the cameras die
+            // power (the battery): closed doors, open cameras and the tools drain it; at zero the lights and the camera
+            // flash die, but the doors and the cameras still work. SECURITY plugs in batteries (NMSupplies.cs)
             bool cams = seatedBy >= 0 && players[seatedBy].camsOpen;
             if (power > 0)
             {
                 // a junker at the generator doubles the whole drain (capped at x2)
                 power -= dt * harder * N.drain * DrainMul * PowerSaveMul * FaultDrainMul * (0.09f + ((doorL ? 0.3f : 0) + (doorR ? 0.3f : 0) + (blind ? BLIND_DRAIN : 0) + (ventDoor ? 0.25f : 0)) * DoorDrainMul + (cams ? 0.15f : 0));
                 if (power <= 0 && Supplied(0)) { supplyNow &= unchecked((byte)~1); power = 20f; Announce("The spare battery kicks in · 20% power"); }
-                else if (power <= 0) { power = 0; doorL = doorR = blind = ventDoor = false; Announce("The power is out!"); }
+                else if (power <= 0) { power = 0; Announce("The power is out! No lights, no camera flash · SECURITY: plug in a battery (B)"); }
             }
             FaultsStep(dt); FaultEffects();   // things break (NMFaults.cs)
             lureCD = Mathf.Max(0, lureCD - dt); flickCD = Mathf.Max(0, flickCD - dt); flickT = Mathf.Max(0, flickT - dt); flashCD = Mathf.Max(0, flashCD - dt);
@@ -76,9 +77,9 @@ namespace NightMaintenance
                 if (seatedBy < 0 && p.ko <= 0 && MayRole(i, R_SECURITY) && (chairPos - p.pos).magnitude < 2.4f) seatedBy = i;   // SECURITY's chair (NMRush.cs)
             }
             if (p.cStand != p.aStand) { p.aStand = p.cStand; if (seatedBy == i) { seatedBy = -1; p.camsOpen = false; } }
-            if (p.cDoorL != p.aDoorL) { p.aDoorL = p.cDoorL; if (CanUseDoor(i, true) && (doorL || power > 0)) doorL = !doorL; }
-            if (p.cDoorR != p.aDoorR) { p.aDoorR = p.cDoorR; if (CanUseDoor(i, false) && (doorR || power > 0)) doorR = !doorR; }
-            if (p.cBlind != p.aBlind) { p.aBlind = p.cBlind; if (CanUseBlind(i) && (blind || power > 0)) blind = !blind; }
+            if (p.cDoorL != p.aDoorL) { p.aDoorL = p.cDoorL; if (CanUseDoor(i, true)) doorL = !doorL; }
+            if (p.cDoorR != p.aDoorR) { p.aDoorR = p.cDoorR; if (CanUseDoor(i, false)) doorR = !doorR; }
+            if (p.cBlind != p.aBlind) { p.aBlind = p.cBlind; if (CanUseBlind(i)) blind = !blind; }
             if (p.cMistake != p.aMistake) { p.aMistake = p.cMistake; StationMistake(i); }
             if (p.cMgDone != p.aMgDone) { p.aMgDone = p.cMgDone; HostStationDone(i, p.mgDoneUid, p.mgScore); }
             if (p.cAct != p.aAct) { p.aAct = p.cAct; if (p.ko <= 0) HostJobAction(i, p.actJob, p.actStep); }
