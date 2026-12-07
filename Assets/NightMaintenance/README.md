@@ -257,6 +257,12 @@ Every Night Shift starts on the **Choose Your Role** cards (the clock waits unti
 - **Your models instead:** NMCast > *arcadeCabinetModel* (feet at 0, front +Z) and *officeMonitorModel* (pivot at the middle of the screen, front +Z) replace the game's own when the game starts. Any other piece can be removed or swapped in the map editor's PROPS tab.
 - The **freezer** is now only reached through the kitchen. Its door to the back corridor is gone.
 
+- **Model detail (scene version 13):**
+  - **The band:** fingers and thumbs, heavy eyelids, cheek fluff, top teeth and a lower lip, knee pads, buckled boots with a star, belly seams, rivets on the pads, and a speaker pack on each back. Each member also gets its own extras: tails, whiskers, fins, spikes, feathers, a bow tie or a light-up belly meter.
+  - **The office:** the guard chair has a five-star base on casters, a gas lift, armrests, a lumbar pad and a headrest. The desk has side panels, edge trim and drawers. The security doors are riveted, with a raised panel and chevrons on the hazard stripe where the two halves meet. The door panels have buttons.
+  - **The dining hall:** party tables stand on trestle legs, and each has six chrome chairs that face it in the party colours. The booths have tufted backs, gold caps, bench bases, a mustard and a napkin holder.
+  - **Lockers:** a handle, a padlock, a number plate, hinges, low vents, a top lip and feet.
+
 ## MAP EDITOR (NMMapData.cs, NMMapEdits.cs, NMMapEdit.cs, Editor/NMMapEditorWindow.cs)
 You can move the props and decor, the animatronics' start spots and patrol points, the task spots and the fault panels. You can also set up the night's tasks and faults without touching code. Everything is saved in **Assets/NightMaintenance/NMMap.asset**. A rebuild never overwrites it, so your edits stay when you reload the scene. When an editor first opens, it copies the map as it is into that file. Nothing moves when it does this.
 - **In Unity: Night Maintenance > Map Editor.** It has six tabs:

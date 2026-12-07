@@ -447,6 +447,13 @@ namespace NightMaintenance
         {
             var o = Group("Office", Vector3.zero, P);
             WB(o, "#4a3a2c", 0, .74f, .25f, 3.1f, .06f, 1f); WB(o, "#2a2019", 0, .36f, .7f, 3.0f, .72f, .06f);
+            WB(o, "#2a2019", 0, .7f, .25f, 3.12f, .03f, 1.02f);   // the desk's edge trim
+            foreach (int s in new[] { -1, 1 }) WB(o, "#33261c", s * 1.5f, .36f, .25f, .06f, .72f, .96f);   // side panels
+            for (int dr = 0; dr < 3; dr++)   // a stack of drawers on the right of the front panel, with pull handles
+            {
+                WB(o, "#3a2c20", 1.05f, .58f - dr * .22f, .735f, .6f, .19f, .01f);
+                Box(V(1.05f, .6f - dr * .22f, .75f), new Vector3(.16f, .025f, .02f), new Color(.75f, .75f, .78f), false, o);
+            }
             for (int i = -1; i <= 1; i++)
             {
                 MonitorCasing(o, i);   // a CRT casing round each screen (NMLook.cs)
@@ -458,9 +465,28 @@ namespace NightMaintenance
             DressOffice(o);
             // the guard chair
             var C = Group("Guard chair", V(0, 1.38f), o);
-            Box(new Vector3(0, .48f, 0), new Vector3(.55f, .08f, .5f), Hex("#2a2a30"), false, C);
-            Box(new Vector3(0, .82f, -.24f), new Vector3(.55f, .6f, .07f), Hex("#2a2a30"), false, C);   // the back is behind you (you face the desk)
-            Box(new Vector3(0, .24f, 0), new Vector3(.06f, .22f, .06f), Hex("#111"), false, C, PrimitiveType.Cylinder);
+            var fab = Hex("#2a2a30"); var frame = Hex("#141416"); var chrome = new Color(.7f, .72f, .75f);
+            Box(new Vector3(0, .48f, 0), new Vector3(.55f, .08f, .5f), fab, false, C);
+            Box(new Vector3(0, .53f, .02f), new Vector3(.5f, .05f, .44f), Hex("#33333b"), false, C, PrimitiveType.Sphere);   // the seat cushion
+            Box(new Vector3(0, .82f, -.24f), new Vector3(.55f, .6f, .07f), fab, false, C);   // the back is behind you (you face the desk)
+            Box(new Vector3(0, .78f, -.2f), new Vector3(.45f, .2f, .04f), Hex("#33333b"), false, C, PrimitiveType.Sphere);   // lumbar pad
+            Box(new Vector3(0, 1.2f, -.25f), new Vector3(.34f, .16f, .07f), fab, false, C);   // headrest
+            foreach (int s in new[] { -1, 1 }) Box(new Vector3(s * .08f, 1.08f, -.25f), new Vector3(.025f, .12f, .025f), chrome, false, C);
+            Box(new Vector3(0, .5f, -.2f), new Vector3(.06f, .08f, .1f), frame, false, C);   // the back's spine
+            foreach (int s in new[] { -1, 1 })   // armrests
+            {
+                Box(new Vector3(s * .3f, .6f, 0), new Vector3(.04f, .2f, .04f), frame, false, C);
+                Box(new Vector3(s * .3f, .71f, .02f), new Vector3(.07f, .04f, .3f), Hex("#1e1e22"), false, C);
+            }
+            Box(new Vector3(0, .24f, 0), new Vector3(.06f, .22f, .06f), chrome, false, C, PrimitiveType.Cylinder);   // the gas lift
+            Box(new Vector3(0, .12f, 0), new Vector3(.1f, .06f, .1f), frame, false, C, PrimitiveType.Cylinder);
+            Box(new Vector3(.12f, .42f, .05f), new Vector3(.12f, .015f, .015f), frame, false, C);   // the height lever
+            for (int a = 0; a < 5; a++)   // the five-star base, a caster on each foot
+            {
+                var leg = Group("Base leg", new Vector3(0, .07f, 0), C, a * 72f);
+                Box(new Vector3(0, 0, .16f), new Vector3(.05f, .035f, .32f), frame, false, leg);
+                Box(new Vector3(0, -.03f, .31f), new Vector3(.05f, .05f, .05f), Hex("#0a0a0a"), false, leg, PrimitiveType.Sphere);
+            }
             // the security doors: a steel slab that drops into each office doorway
             foreach (var d in new[] { officeDoorL, officeDoorR })
             {
@@ -468,9 +494,17 @@ namespace NightMaintenance
                 g.name = d.office == 'L' ? "West door" : "East door";
                 var stripe = Box(Vector3.zero, Vector3.one, new Color(0.9f, 0.75f, 0.1f), false, g.transform);
                 stripe.transform.localPosition = new Vector3(0, -.3f, 0); stripe.transform.localScale = new Vector3(1.1f, .04f, 1f);
-                if (d.office == 'L') doorLTf = g.transform; else doorRTf = g.transform;
-                // a button panel beside it
-                Box(new Vector3(d.c + (d.office == 'L' ? .12f : -.12f), 1.3f, d.m - d.w / 2 - .3f), new Vector3(.04f, .3f, .2f), new Color(0.15f, 0.15f, 0.17f), false, o);
+                // (the slab is scaled, and in play it's split into two halves that meet in the middle (NMPlayer DoorHalves),
+                //  so its trim is in its own 0..1 units and reads right on either half; the stripe stays its first child)
+                void DoorTrim(Transform on, Vector3 at, Vector3 size, Color col) { var tr = Box(Vector3.zero, Vector3.one, col, false, on); tr.transform.localPosition = at; tr.transform.localScale = size; }
+                for (int h = 0; h < 6; h++) DoorTrim(stripe.transform, new Vector3(0, 0, -.42f + h * .17f), new Vector3(1.04f, 1.02f, .06f), new Color(.08f, .08f, .08f));   // black chevrons on the hazard stripe
+                DoorTrim(g.transform, new Vector3(0, .1f, 0), new Vector3(1.12f, .45f, .8f), new Color(.36f, .37f, .41f));   // a raised panel
+                foreach (float ry in new[] { .4f, -.2f }) DoorTrim(g.transform, new Vector3(0, ry, 0), new Vector3(1.2f, .012f, 1.01f), new Color(.3f, .3f, .33f));   // ribs
+                foreach (float rx in new[] { -.45f, .45f }) for (int rv = 0; rv < 5; rv++) DoorTrim(g.transform, new Vector3(0, -.36f + rv * .18f, rx), new Vector3(1.18f, .01f, .03f), new Color(.6f, .62f, .66f));   // rivets down each edge
+                float bx = d.c + (d.office == 'L' ? .12f : -.12f), bs = d.office == 'L' ? 1 : -1;
+                Box(new Vector3(bx, 1.3f, d.m - d.w / 2 - .3f), new Vector3(.04f, .3f, .2f), new Color(0.15f, 0.15f, 0.17f), false, o);
+                Box(new Vector3(bx + bs * .025f, 1.36f, d.m - d.w / 2 - .3f), new Vector3(.02f, .07f, .07f), new Color(.8f, .15f, .12f), false, o, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(0, 0, 90);   // door button
+                Box(new Vector3(bx + bs * .025f, 1.22f, d.m - d.w / 2 - .3f), new Vector3(.02f, .06f, .06f), new Color(.85f, .8f, .7f), false, o, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(0, 0, 90);   // light button
             }
             // the window blind (behind the chair): a slatted panel that drops over the glass
             var wp = officeWindow.Pt;
@@ -485,6 +519,15 @@ namespace NightMaintenance
             Box(new Vector3(0, 1.05f, 0), new Vector3(.8f, 2.1f, .6f), Hex("#4a5866"), false, L);
             Box(new Vector3(0, 1.05f, .305f), new Vector3(.74f, 2.0f, .02f), Hex("#56687a"), false, L);
             for (int i = 0; i < 6; i++) Box(new Vector3(0, 1.5f + i * .05f, .32f), new Vector3(.5f, .018f, .01f), Hex("#1a1e24"), false, L);
+            for (int i = 0; i < 4; i++) Box(new Vector3(0, .25f + i * .05f, .32f), new Vector3(.5f, .018f, .01f), Hex("#1a1e24"), false, L);   // low vents
+            var steel = new Color(.72f, .74f, .78f);
+            Box(new Vector3(.27f, 1.05f, .33f), new Vector3(.05f, .2f, .03f), steel, false, L);   // the lift handle
+            Box(new Vector3(.27f, .9f, .345f), new Vector3(.06f, .07f, .02f), new Color(.85f, .7f, .2f), false, L);   // a brass padlock
+            Box(new Vector3(.27f, .95f, .345f), new Vector3(.04f, .04f, .01f), new Color(.85f, .7f, .2f), false, L, PrimitiveType.Sphere);
+            Box(new Vector3(0, 1.9f, .32f), new Vector3(.2f, .08f, .01f), new Color(.9f, .88f, .8f), false, L);   // its number plate
+            foreach (float hy in new[] { .35f, 1.75f }) Box(new Vector3(-.37f, hy, .31f), new Vector3(.025f, .12f, .03f), steel, false, L, PrimitiveType.Cylinder);   // hinges
+            Box(new Vector3(0, 2.12f, .02f), new Vector3(.84f, .04f, .64f), Hex("#3e4a56"), false, L);   // the top lip
+            foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 }) Box(new Vector3(sx * .35f, -.02f, sz * .25f), new Vector3(.05f, .04f, .05f), Hex("#222"), false, L);   // feet
             return L;
         }
 
@@ -510,11 +553,20 @@ namespace NightMaintenance
             {
                 var bt = Group("Booth", Vector3.zero, dn);
                 WB(bt, "#d8d4ca", BOOTH_X, .74f, bz, 1.1f, .06f, .9f); WB(bt, "#555", BOOTH_X, .37f, bz, .1f, .74f, .1f);
+                WB(bt, "#b8b4aa", BOOTH_X, .7f, bz, 1.12f, .025f, .92f);   // the table's chrome-ish edge
+                WC(bt, "#444", BOOTH_X, .02f, bz, .5f, .04f, .5f);          // its foot
                 foreach (int s in new[] { -1, 1 })
                 {
                     WB(bt, "#7a1822", BOOTH_X, .45f, bz + s * .8f, 1.1f, .12f, .45f);
+                    WB(bt, "#4a0c14", BOOTH_X, .2f, bz + s * .8f, 1.06f, .38f, .4f);    // the bench's base
                     WB(bt, "#5e1018", BOOTH_X, .85f, bz + s * 1.05f, 1.1f, .8f, .12f);
+                    WB(bt, "#d8b050", BOOTH_X, 1.26f, bz + s * 1.05f, 1.12f, .04f, .14f);   // a gold cap on the back
+                    for (int tu = 0; tu < 4; tu++)   // tufted rolls on the back's front
+                        WB(bt, "#6e1420", BOOTH_X - .39f + tu * .26f, .88f, bz + s * .98f, .22f, .62f, .04f);
                 }
+                Box(V(BOOTH_X - .25f, .86f, bz), new Vector3(.1f, .22f, .1f), Hex("#db3"), false, bt, PrimitiveType.Cylinder);   // mustard
+                WB(bt, "#c8c8cc", BOOTH_X + .3f, .84f, bz, .1f, .14f, .14f);                                                  // napkin holder
+                WB(bt, "#ffffff", BOOTH_X + .3f, .85f, bz, .08f, .12f, .1f);
                 Box(V(BOOTH_X - .35f, .9f, bz), new Vector3(.1f, .25f, .1f), Hex("#c33"), false, bt, PrimitiveType.Cylinder);   // ketchup
             }
             for (int i = 0; i < 14; i++)   // bunting
@@ -791,6 +843,13 @@ namespace NightMaintenance
         {
             var t = Group("Party table", Vector3.zero, par);
             WB(t, "#d8d4ca", tx, .75f, tz, 2.6f, .08f, 1.2f); WB(t, "#555", tx, .37f, tz, .12f, .74f, .12f);
+            WB(t, "#b8b4aa", tx, .705f, tz, 2.62f, .03f, 1.22f);   // the table's edge banding
+            foreach (int s in new[] { -1, 1 })   // two trestle legs with foot bars
+            {
+                WB(t, "#555", tx + s * .95f, .37f, tz, .08f, .72f, .08f);
+                WB(t, "#444", tx + s * .95f, .03f, tz, .1f, .06f, .9f);
+            }
+            WB(t, "#444", tx, .2f, tz, 1.9f, .05f, .05f);   // and a stretcher between them
             for (int p = 0; p < 4; p++)
             {
                 float px = tx - .9f + p * .6f;
@@ -798,9 +857,24 @@ namespace NightMaintenance
                 WC(t, "#f4f4f4", px, .8f, tz - .3f, .28f, .02f, .28f);
                 Box(V(px, .98f, tz - .5f), new Vector3(.14f, .15f, .14f), Hex(PARTY_COLS[(k + p) % 6]), false, t, PrimitiveType.Capsule);   // party hat
             }
-            foreach (int s in new[] { -1, 1 }) for (int c = 0; c < 3; c++) WB(t, "#3a4a8a", tx - .8f + c * .8f, .45f, tz + s * .9f, .42f, .06f, .42f);
+            // six chairs, three a side, each facing the table (its back on the far side)
+            foreach (int s in new[] { -1, 1 }) for (int c = 0; c < 3; c++) PartyChair(t, tx - .8f + c * .8f, tz + s * .9f, s > 0 ? 0 : 180, Hex(PARTY_COLS[(k + c + (s > 0 ? 3 : 0)) % 6]));
             Box(V(tx, 3.55f, tz), new Vector3(.02f, .45f, .02f), Hex("#222"), false, t, PrimitiveType.Cylinder);
             Box(V(tx, 3.1f, tz), new Vector3(.5f, .12f, .5f), new Color(1f, .85f, .55f), false, t, PrimitiveType.Sphere, true);   // pendant lamp
+        }
+
+        // a party chair: chrome legs, a coloured moulded seat and back. Its front faces local +Z.
+        void PartyChair(Transform par, float x, float z, float yaw, Color seat)
+        {
+            var ch = Group("Chair", V(x, z), par, yaw);
+            var chrome = new Color(.72f, .74f, .78f);
+            Box(new Vector3(0, .45f, 0), new Vector3(.44f, .05f, .42f), seat, false, ch);
+            Box(new Vector3(0, .47f, .01f), new Vector3(.4f, .03f, .38f), Color.Lerp(seat, Color.white, .15f), false, ch, PrimitiveType.Sphere);   // the seat's dished top
+            foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 })
+                Box(new Vector3(sx * .18f, .21f, sz * .17f), new Vector3(.03f, .21f, .03f), chrome, false, ch, PrimitiveType.Cylinder);
+            foreach (int sx in new[] { -1, 1 }) Box(new Vector3(sx * .18f, .65f, -.2f), new Vector3(.03f, .2f, .03f), chrome, false, ch, PrimitiveType.Cylinder);   // the back's uprights
+            var back = Box(new Vector3(0, .78f, -.21f), new Vector3(.42f, .26f, .04f), seat, false, ch); back.transform.localRotation = Quaternion.Euler(-8, 0, 0);
+            Box(new Vector3(0, .1f, 0), new Vector3(.36f, .02f, .02f), chrome, false, ch);   // a foot rail
         }
 
         // wall art (posters, menus, neon): web x, y, z, which wall ('x' = a wall along z, facing +/-x), width, height, colour
