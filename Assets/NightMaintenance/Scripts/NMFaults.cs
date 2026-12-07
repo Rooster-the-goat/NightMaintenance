@@ -71,18 +71,19 @@ namespace NightMaintenance
         public float FaultDrainMul => FaultOn(F_FAN) ? 1.2f : 1f;
 
         // ---- host: when the next one breaks ----
-        void FaultsNightStart() { faultT = Random.Range(70f, 110f); fusesNow = (byte)Mathf.Max(fusesNow, Supplied(3) ? 2 : 0); }   // (fuses from the cabinet carry over, NMSupplies.cs)
+        void FaultsNightStart() { faultT = FaultFirst; /* (the map editor's settings, NMMapEdits.cs) */ fusesNow = (byte)Mathf.Max(fusesNow, Supplied(3) ? 2 : 0); }   // (fuses from the cabinet carry over, NMSupplies.cs)
 
         void FaultsStep(float dt)
         {
             faultT -= dt;
             if (faultT > 0) return;
             float k = (night - 1) / 5f;
-            faultT = Mathf.Lerp(260f, 120f, k) * (1f + 0.25f * upLv[5]) * Random.Range(0.8f, 1.2f);   // ~1 a night on night 1, 3-4 by night 6
-            if (FaultCount() >= (night >= 4 ? 2 : 1)) return;
+            faultT = FaultGap(k) * (1f + 0.25f * upLv[5]) * Random.Range(0.8f, 1.2f);   // ~1 a night on night 1, 3-4 by night 6 (the map editor can change it)
+            if (FaultCount() >= FaultMax) return;
             for (int tries = 0; tries < 10; tries++)
             {
                 int kind = Random.Range(0, 6), hall = kind == F_LIGHTS ? Random.Range(0, hallFuse.Count) : 0;
+                if (!FaultAllowed(kind) || (kind == F_LIGHTS && hallFuse.Count == 0)) continue;   // switched off in the map editor
                 if (FaultOn(kind, kind == F_LIGHTS ? hall : -1)) continue;
                 if (TaskNear(FaultSpot(kind, hall))) continue;   // never on top of another task's station
                 var j = MakeJob(JobType.Fault, new[] { kind, hall });

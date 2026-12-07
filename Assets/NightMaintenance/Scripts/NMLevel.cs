@@ -494,6 +494,7 @@ namespace NightMaintenance
             void Hm(string id, float x, float z, float ry) => homes[id] = (V(x, z), Yaw(ry));
             Hm("mopsy", 0, -33.1f, 0); Hm("thump", -2.4f, -32.8f, .15f); Hm("crank", 2.4f, -32.8f, -.15f); Hm("drip", 6.95f, -28.5f, -Mathf.PI / 2);
             Hm("rattle", 12.6f, -23.1f, Mathf.PI); Hm("honk", 12.6f, -31, .7f); Hm("hum", -16.3f, -25.1f, .8f);
+            ApplyMapHomes();   // moved in the map editor (NMMapEdits.cs)
 
             // planned change 3: generator junkers. They gather in the restrooms, cross Parts & Service and the
             // corridor (all on camera), and settle in front of the generator.
@@ -505,6 +506,7 @@ namespace NightMaintenance
             ParseJobSpots();
             ApplyMapSpots();     // the map editor's task spots (NMMapEdits.cs)
             ParseFaultSpots();   // NMFaults.cs
+            ApplyFaultSpots();   // moved in the map editor (NMMapEdits.cs)
             ParseVents();        // the duct network (NMVents.cs)
             PlaceDecor();   // after the spots, so decor keeps clear of them
             // patrol points: each room's centre and four inset corners, where an animatronic fits
@@ -519,6 +521,7 @@ namespace NightMaintenance
                 foreach (var p in c) if (Free(p.x, p.z, .5f, true)) r.pts.Add(p);
                 if (r.pts.Count == 0) r.pts.Add(r.center);
             }
+            ApplyMapPatrol();   // the map editor's patrol points (NMMapEdits.cs)
         }
 
         // ---- moving about (the web version's rules) ----

@@ -119,15 +119,44 @@ namespace NightMaintenance
             m.propsCaptured = true;
         }
 
-        // ================= task spots =================
-        public static readonly string[] SPOT_GROUPS = { "spill", "bag", "grime", "table", "part", "rack" };
-        public static readonly string[] SPOT_NAMES = { "MOP (spill)", "TRASH RUN (bag)", "SCRUB (grime)", "BUS / ORDER (table)", "REPAIR (spare part)", "SUPPLY RACK" };
-        public static readonly Color[] SPOT_COLS = { new Color(.3f, .7f, 1f), new Color(.4f, .9f, .4f), new Color(.75f, .55f, .3f), new Color(1f, .85f, .3f), new Color(1f, .5f, .2f), new Color(.85f, .45f, 1f) };
+        // ================= spots: tasks, racks, animatronics, faults =================
+        // groups 0-4 the task spots, 5 the supply racks, 6 the animatronics' start spots, 7 their patrol points,
+        // 8 the fault panels (doors, office fan), 9 the hall lights' fuse boxes
+        public static readonly string[] SPOT_GROUPS = { "spill", "bag", "grime", "table", "part", "rack", "home", "patrol", "fault", "fuse" };
+        public static readonly string[] SPOT_NAMES = { "MOP (spill)", "TRASH RUN (bag)", "SCRUB (grime)", "BUS / ORDER (table)", "REPAIR (spare part)", "SUPPLY RACK",
+                                                       "START SPOT", "PATROL POINT", "FAULT PANEL", "LIGHTS FUSE BOX" };
+        public static readonly Color[] SPOT_COLS = { new Color(.3f, .7f, 1f), new Color(.4f, .9f, .4f), new Color(.75f, .55f, .3f), new Color(1f, .85f, .3f), new Color(1f, .5f, .2f), new Color(.85f, .45f, 1f),
+                                                     new Color(1f, .3f, .3f), new Color(1f, .6f, .6f), new Color(1f, .2f, .6f), new Color(.6f, .9f, 1f) };
+        public static readonly int[] TASK_GROUPS = { 0, 1, 2, 3, 4, 5 }, BOT_GROUPS = { 6, 7 }, FAULT_GROUPS = { 8, 9 };
+        public static readonly int[] MOVABLE_FAULTS = { F_DOOR_L, F_DOOR_R, F_FAN };   // (the camera faults are fixed on the monitors themselves)
+        public static int GroupOf(MapSpot s) => Mathf.Max(0, System.Array.IndexOf(SPOT_GROUPS, s.group));
         public static string RackName(int i) => i >= 0 && i < SOURCES.Length ? SOURCES[i].name : "?";
+        public static string BotId(int i) => i >= 0 && i < BOT_DEFS.Length ? BOT_DEFS[i].id : "?";
+        public static string FaultKindName(int k) => k >= 0 && k < FAULT_NAMES.Length ? FAULT_NAMES[k] : "?";
+        // what a spot is called in the editors
+        public string SpotLabel(MapSpot s)
+        {
+            switch (s.group)
+            {
+                case "rack": return "SUPPLY RACK · " + RackName(s.index);
+                case "home": return "START SPOT · " + (s.index >= 0 && s.index < BOT_DEFS.Length ? DisplayName(BOT_DEFS[s.index]) : "?");
+                case "patrol": int r = RoomAt(s.s); return "PATROL POINT" + (r >= 0 && r < rooms.Count ? " · " + rooms[r].name : "");
+                case "fault": return "FAULT PANEL · " + FaultKindName(s.index);
+                case "fuse": int fr = RoomAt(s.s); return "LIGHTS FUSE BOX" + (fr >= 0 && fr < rooms.Count ? " · " + rooms[fr].name : "");
+            }
+            return SPOT_NAMES[GroupOf(s)];
+        }
+        // which can be removed / added (the racks, start spots and fault panels are fixed in number)
+        public static bool SpotRemovable(MapSpot s) => s.group != "rack" && s.group != "home" && s.group != "fault";
+        // the point you grab: the rack / start spot / patrol point on the floor, the rest at the thing itself
+        public static Vector3 SpotGrab(MapSpot s) => s.group == "rack" || s.group == "home" || s.group == "patrol" || s.group == "spill" || s.group == "bag" ? s.s : s.d;
+        public static bool SpotHasStand(MapSpot s) => s.group == "grime" || s.group == "table" || s.group == "part" || s.group == "fault" || s.group == "fuse";
+
+        void ReplaceGroups(NMMapData m, int[] groups) => m.spots.RemoveAll(x => System.Array.IndexOf(groups, GroupOf(x)) >= 0 && SPOT_GROUPS[GroupOf(x)] == x.group);
 
         public void CaptureSpots(NMMapData m)
         {
-            m.spots.Clear();
+            ReplaceGroups(m, TASK_GROUPS);
             foreach (var p in spills) m.spots.Add(new MapSpot { group = "spill", s = p, d = p });
             foreach (var p in bags) m.spots.Add(new MapSpot { group = "bag", s = p, d = p });
             void Add(string g, List<Spot> l) { foreach (var sp in l) m.spots.Add(new MapSpot { group = g, s = sp.s, d = sp.d, rot = sp.rot.eulerAngles }); }
@@ -136,7 +165,35 @@ namespace NightMaintenance
             m.spotsCaptured = true;
         }
 
-        // (from ParseMap, after ParseJobSpots) the map data's spots instead
+        public void CaptureBots(NMMapData m)
+        {
+            ReplaceGroups(m, BOT_GROUPS);
+            for (int i = 0; i < BOT_DEFS.Length; i++)
+                if (homes.TryGetValue(BOT_DEFS[i].id, out var h)) m.spots.Add(new MapSpot { group = "home", index = i, s = h.p, d = h.p, rot = new Vector3(0, h.yaw, 0) });
+            foreach (var r in rooms) foreach (var p in r.pts) m.spots.Add(new MapSpot { group = "patrol", s = p, d = p });
+            m.botsCaptured = true;
+        }
+
+        public void CaptureFaults(NMMapData m)
+        {
+            ReplaceGroups(m, FAULT_GROUPS);
+            foreach (int k in MOVABLE_FAULTS) m.spots.Add(new MapSpot { group = "fault", index = k, s = faultSpots[k].s, d = faultSpots[k].d });
+            foreach (var f in hallFuse) m.spots.Add(new MapSpot { group = "fuse", s = f.s, d = f.d });
+            m.faultsCaptured = true;
+        }
+
+        // everything not yet in the map data, copied in (nothing moves): the editors do this when they open
+        public bool CaptureAll(NMMapData m)
+        {
+            bool any = false;
+            if (!m.propsCaptured) { CaptureProps(m); any = true; }
+            if (!m.spotsCaptured) { CaptureSpots(m); any = true; }
+            if (!m.botsCaptured) { CaptureBots(m); any = true; }
+            if (!m.faultsCaptured) { CaptureFaults(m); any = true; }
+            return any;
+        }
+
+        // (from ParseMap, after ParseJobSpots) the map data's task spots and racks instead
         void ApplyMapSpots()
         {
             rackMoved = new bool[SOURCES.Length]; rackAt = new Vector3[SOURCES.Length];
@@ -153,6 +210,58 @@ namespace NightMaintenance
                     case "rack": if (m.index >= 0 && m.index < SOURCES.Length) { rackMoved[m.index] = true; rackAt[m.index] = new Vector3(m.s.x, 0, m.s.z); } break;
                 }
         }
+
+        // (from ParseMap, after the homes) the animatronics' start spots
+        void ApplyMapHomes()
+        {
+            if (map == null || !map.botsCaptured) return;
+            foreach (var m in map.spots)
+                if (m.group == "home" && m.index >= 0 && m.index < BOT_DEFS.Length) homes[BOT_DEFS[m.index].id] = (new Vector3(m.s.x, 0, m.s.z), m.rot.y);
+        }
+
+        // (from ParseMap, after the rooms' patrol points) the map data's patrol points, each in the room it stands in
+        // (a room with none left: the animatronics don't wander into it)
+        void ApplyMapPatrol()
+        {
+            if (map == null || !map.botsCaptured) return;
+            foreach (var r in rooms) r.pts.Clear();
+            foreach (var m in map.spots)
+            {
+                if (m.group != "patrol") continue;
+                int ri = RoomAt(m.s); if (ri < 0 || rooms[ri].noBot) continue;
+                rooms[ri].pts.Add(new Vector3(m.s.x, 0, m.s.z));
+            }
+        }
+
+        // (from ParseMap, after ParseFaultSpots) the fault panels and the hall fuse boxes
+        void ApplyFaultSpots()
+        {
+            if (map == null || !map.faultsCaptured) return;
+            hallFuse.Clear(); hallFuseRoom.Clear();
+            foreach (var m in map.spots)
+            {
+                if (m.group == "fault" && System.Array.IndexOf(MOVABLE_FAULTS, m.index) >= 0) faultSpots[m.index] = new Spot { s = m.s, d = m.d };
+                if (m.group == "fuse") { hallFuse.Add(new Spot { s = m.s, d = m.d }); hallFuseRoom.Add(RoomAt(m.s)); }
+            }
+        }
+
+        // the fault panels again (after one was moved in an editor)
+        public void RebuildFaultPanels()
+        {
+            if (levelRoot == null) return;
+            var P = levelRoot.Find("Furniture"); if (P == null) return;
+            var old = P.Find("Fault panels");
+            if (old != null) { old.name = "Fault panels (old)"; old.gameObject.SetActive(false); Kill(old.gameObject); }
+            hallFuse.Clear(); hallFuseRoom.Clear(); ParseFaultSpots(); ApplyFaultSpots();
+            BuildFaultPanels(P);
+            fuseBoxesTried = false; faultLampTried = false;
+        }
+
+        // fault settings (the map data's, or the built-in ones)
+        bool FaultAllowed(int kind) => map == null || map.faultsOn == null || kind >= map.faultsOn.Length || map.faultsOn[kind];
+        float FaultFirst => map != null ? Random.Range(Mathf.Min(map.faultFirstMin, map.faultFirstMax), Mathf.Max(map.faultFirstMin, map.faultFirstMax)) : Random.Range(70f, 110f);
+        float FaultGap(float k) => map != null ? Mathf.Lerp(map.faultGapNight1, map.faultGapNight6, k) : Mathf.Lerp(260f, 120f, k);
+        int FaultMax => map != null ? (night >= 4 ? map.faultMaxLate : map.faultMaxEarly) : (night >= 4 ? 2 : 1);
 
         // ================= tasks =================
         // the built-in mix, as a task list (the map editor's starting point)
