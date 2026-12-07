@@ -59,13 +59,36 @@ namespace NightMaintenance
             {
                 var a = new GameObject("Guard " + (i + 1)).transform;
                 a.SetParent(group, false);
-                var bodyR = Box(new Vector3(0, 0.85f, 0), new Vector3(0.6f, 0.85f, 0.6f), COLORS[i], false, a, PrimitiveType.Capsule).GetComponent<Renderer>();
-                Box(new Vector3(0, 1.85f, 0), Vector3.one * 0.4f, new Color(0.95f, 0.8f, 0.65f), false, a, PrimitiveType.Sphere);
-                Box(new Vector3(0, 2.03f, 0), new Vector3(0.44f, 0.1f, 0.44f), new Color(0.12f, 0.15f, 0.3f), false, a, PrimitiveType.Cylinder);   // cap
-                Box(new Vector3(0, 1.5f, 0.32f), new Vector3(0.12f, 0.12f, 0.22f), DARK, false, a);                                                // torch
+                // the stand-in guard (only when NMCast has no guard .glb): a uniformed guard, the shirt in the player's colour
+                var skin = new Color(0.95f, 0.8f, 0.65f); var navy = new Color(0.12f, 0.15f, 0.3f); var blk = new Color(0.05f, 0.05f, 0.06f); var gold = new Color(1f, 0.8f, 0.3f);
+                var bodyR = Box(new Vector3(0, 1.28f, 0), new Vector3(0.54f, 0.42f, 0.36f), COLORS[i], false, a, PrimitiveType.Capsule).GetComponent<Renderer>();   // the shirt
+                foreach (int sd in new[] { -1, 1 })
+                {
+                    Box(new Vector3(sd * 0.13f, 0.47f, 0), new Vector3(0.21f, 0.45f, 0.21f), navy, false, a, PrimitiveType.Capsule);                  // trouser legs
+                    Box(new Vector3(sd * 0.13f, 0.06f, 0.04f), new Vector3(0.18f, 0.12f, 0.3f), blk, false, a);                                       // boots
+                    Box(new Vector3(sd * 0.25f, 1.53f, 0), new Vector3(0.14f, 0.03f, 0.16f), navy, false, a);                                        // epaulettes
+                    Box(new Vector3(sd * 0.34f, 1.35f, 0), new Vector3(0.15f, 0.2f, 0.15f), COLORS[i], false, a, PrimitiveType.Capsule);             // sleeves
+                }
+                Box(new Vector3(-0.36f, 1.0f, 0.02f), new Vector3(0.11f, 0.2f, 0.11f), skin, false, a, PrimitiveType.Capsule);                          // the left forearm, down
+                Box(new Vector3(-0.36f, 0.8f, 0.03f), new Vector3(0.1f, 0.1f, 0.1f), blk, false, a, PrimitiveType.Sphere);                              // a gloved hand
+                Box(new Vector3(0.34f, 1.15f, 0.18f), new Vector3(0.11f, 0.2f, 0.11f), skin, false, a, PrimitiveType.Capsule).transform.localRotation = Quaternion.Euler(75, 0, 0);   // the right one, holding the torch out
+                Box(new Vector3(0.34f, 1.12f, 0.36f), new Vector3(0.1f, 0.1f, 0.1f), blk, false, a, PrimitiveType.Sphere);
+                Box(new Vector3(0, 0.93f, 0), new Vector3(0.5f, 0.04f, 0.36f), blk, false, a, PrimitiveType.Cylinder);                                  // the duty belt
+                Box(new Vector3(0, 0.93f, 0.18f), new Vector3(0.08f, 0.06f, 0.02f), new Color(0.75f, 0.75f, 0.78f), false, a);                         // its buckle
+                Box(new Vector3(-0.22f, 0.9f, 0.08f), new Vector3(0.08f, 0.12f, 0.06f), blk, false, a);                                                 // a holstered radio
+                Box(new Vector3(0.13f, 1.4f, 0.19f), new Vector3(0.07f, 0.08f, 0.02f), gold, false, a);                                                  // the badge
+                Box(new Vector3(-0.14f, 1.46f, 0.15f), new Vector3(0.06f, 0.09f, 0.04f), blk, false, a);                                                 // shoulder mic
+                Box(new Vector3(0, 1.58f, 0), new Vector3(0.14f, 0.06f, 0.14f), skin, false, a, PrimitiveType.Cylinder);                                // neck
+                Box(new Vector3(0, 1.76f, 0), new Vector3(0.3f, 0.34f, 0.3f), skin, false, a, PrimitiveType.Sphere);                                   // head
+                foreach (int sd in new[] { -1, 1 }) { Box(new Vector3(sd * 0.065f, 1.78f, 0.135f), new Vector3(0.035f, 0.035f, 0.02f), blk, false, a, PrimitiveType.Sphere); Box(new Vector3(sd * 0.155f, 1.76f, 0), new Vector3(0.04f, 0.07f, 0.05f), skin, false, a, PrimitiveType.Sphere); }   // eyes, ears
+                Box(new Vector3(0, 1.88f, -0.01f), new Vector3(0.32f, 0.08f, 0.32f), navy, false, a, PrimitiveType.Cylinder);                          // the cap
+                Box(new Vector3(0, 1.84f, 0.18f), new Vector3(0.26f, 0.02f, 0.14f), navy, false, a).transform.localRotation = Quaternion.Euler(10, 0, 0);   // its peak
+                Box(new Vector3(0, 1.89f, 0.15f), new Vector3(0.06f, 0.05f, 0.02f), gold, false, a);                                                     // cap badge
+                Box(new Vector3(0.34f, 1.12f, 0.46f), new Vector3(0.05f, 0.07f, 0.05f), DARK, false, a, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);   // the torch
+                Box(new Vector3(0.34f, 1.12f, 0.54f), new Vector3(0.07f, 0.02f, 0.07f), new Color(1f, 0.95f, 0.75f), false, a, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);
                 var fl = new GameObject("Flashlight");
                 fl.transform.SetParent(a, false);
-                fl.transform.localPosition = new Vector3(0, 1.5f, 0.45f);
+                fl.transform.localPosition = new Vector3(0.34f, 1.12f, 0.58f);
                 var l = fl.AddComponent<Light>();
                 l.type = LightType.Spot; l.range = 16f; l.spotAngle = 50f; l.intensity = 2.5f; l.enabled = false;
                 a.position = SpawnPoint(i);

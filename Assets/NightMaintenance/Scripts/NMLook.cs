@@ -38,11 +38,11 @@ namespace NightMaintenance
         [SerializeField, HideInInspector] Texture2D[] surfTex = new Texture2D[0], surfNrm = new Texture2D[0];
         readonly Dictionary<(int, Color), Material> surfMats = new Dictionary<(int, Color), Material>();
         readonly Dictionary<Vector3Int, Mesh> uvCubes = new Dictionary<Vector3Int, Mesh>();
-        Mesh cube01, cabSide, cabTrim, cabArtL, cabArtR;
+        Mesh cube01, cabSide, cabTrim, cabArtL, cabArtR, pennant;
         const string GEN_DIR = "Assets/NightMaintenance/Materials/Generated";
 
         // (BuildGeometry) start the building's materials and meshes afresh
-        void LookReset() { surfMats.Clear(); picMats.Clear(); uvCubes.Clear(); cube01 = null; cabSide = cabTrim = cabArtL = cabArtR = null; }
+        void LookReset() { surfMats.Clear(); picMats.Clear(); uvCubes.Clear(); cube01 = null; cabSide = cabTrim = cabArtL = cabArtR = pennant = null; }
 
         // what the scene was built with (a different texture in NMCast's SURFACES builds it again)
         string LookStamp()
@@ -765,6 +765,33 @@ namespace NightMaintenance
             Box(new Vector3(0, 1.76f, .29f), new Vector3(.74f, .22f, .14f), body, false, s);
             PicBox(new Vector3(0, 1.76f, .362f), new Vector3(.7f, .18f, .005f), PIC_MARQUEE + i % 4, Color.white, true, s);
             return C;
+        }
+
+        // a thin rope or string from a to b (world positions under par's space: the level's groups sit at the origin)
+        GameObject Rope(Vector3 a, Vector3 b, float thick, Color col, Transform par)
+        {
+            var d = b - a;
+            var r = Box((a + b) / 2, new Vector3(thick * 2, d.magnitude / 2, thick * 2), col, false, par, PrimitiveType.Cylinder);
+            r.transform.localRotation = Quaternion.FromToRotation(Vector3.up, d.sqrMagnitude > 1e-6f ? d.normalized : Vector3.up);
+            r.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return r;
+        }
+
+        // a triangle pennant hanging from its top edge at 'at' (facing along z, seen from both sides)
+        GameObject Pennant(Vector3 at, float w, float h, Color col, Transform par)
+        {
+            if (pennant == null)
+            {
+                pennant = new Mesh { name = "Pennant" };
+                pennant.SetVertices(new List<Vector3> { new Vector3(-.5f, 0, .005f), new Vector3(.5f, 0, .005f), new Vector3(0, -1, .005f), new Vector3(-.5f, 0, -.005f), new Vector3(.5f, 0, -.005f), new Vector3(0, -1, -.005f) });
+                pennant.SetNormals(new List<Vector3> { Vector3.forward, Vector3.forward, Vector3.forward, Vector3.back, Vector3.back, Vector3.back });
+                pennant.SetUVs(0, new List<Vector2> { new Vector2(0, 1), new Vector2(1, 1), new Vector2(.5f, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(.5f, 0) });
+                pennant.SetTriangles(new[] { 0, 2, 1, 3, 4, 5 }, 0);
+                pennant.RecalculateBounds();
+            }
+            var g = MeshPart("Pennant", at, pennant, Mat(col), par);
+            g.transform.localScale = new Vector3(w, h, 1);
+            return g;
         }
 
         static Color PIC_PANEL_TINT(Color trim) { var c = Color.Lerp(new Color(.14f, .12f, .18f), trim, .35f); c.a = 1; return c; }

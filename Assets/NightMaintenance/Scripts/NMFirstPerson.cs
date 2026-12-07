@@ -61,8 +61,16 @@ namespace NightMaintenance
                 fpRoot = new GameObject("First-person hands").transform; fpRoot.SetParent(transform, false);
                 fpR = FpHand(false); fpL = FpHand(true);
                 fpTorch = new GameObject("Torch (stand-in)").transform; fpTorch.SetParent(fpRoot, false);
-                FpPrim(PrimitiveType.Cylinder, fpTorch, Vector3.zero, new Vector3(0.035f, 0.08f, 0.035f), new Color(0.12f, 0.12f, 0.13f)).localRotation = Quaternion.Euler(90, 0, 0);
-                FpPrim(PrimitiveType.Cylinder, fpTorch, new Vector3(0, 0, 0.085f), new Vector3(0.05f, 0.012f, 0.05f), new Color(1f, 0.95f, 0.7f)).localRotation = Quaternion.Euler(90, 0, 0);
+                // a heavy-duty torch: knurled grip, a rubber switch, a flared head and a glowing lens behind a chrome bezel
+                var body = new Color(0.12f, 0.12f, 0.13f); var bezel = new Color(0.7f, 0.72f, 0.75f);
+                FpPrim(PrimitiveType.Cylinder, fpTorch, Vector3.zero, new Vector3(0.035f, 0.08f, 0.035f), body).localRotation = Quaternion.Euler(90, 0, 0);
+                for (int kn = 0; kn < 4; kn++) FpPrim(PrimitiveType.Cylinder, fpTorch, new Vector3(0, 0, -0.06f + kn * 0.022f), new Vector3(0.038f, 0.004f, 0.038f), new Color(0.2f, 0.2f, 0.22f)).localRotation = Quaternion.Euler(90, 0, 0);   // knurling
+                FpPrim(PrimitiveType.Cylinder, fpTorch, new Vector3(0, 0, -0.082f), new Vector3(0.037f, 0.006f, 0.037f), bezel).localRotation = Quaternion.Euler(90, 0, 0);   // the tail cap
+                FpPrim(PrimitiveType.Cube, fpTorch, new Vector3(0, 0.018f, 0.03f), new Vector3(0.012f, 0.008f, 0.02f), new Color(0.6f, 0.1f, 0.1f));   // the switch
+                FpPrim(PrimitiveType.Cylinder, fpTorch, new Vector3(0, 0, 0.07f), new Vector3(0.045f, 0.012f, 0.045f), body).localRotation = Quaternion.Euler(90, 0, 0);   // the head flaring out
+                FpPrim(PrimitiveType.Cylinder, fpTorch, new Vector3(0, 0, 0.083f), new Vector3(0.054f, 0.006f, 0.054f), bezel).localRotation = Quaternion.Euler(90, 0, 0);   // the bezel
+                FpPrim(PrimitiveType.Cylinder, fpTorch, new Vector3(0, 0, 0.087f), new Vector3(0.046f, 0.004f, 0.046f), new Color(1f, 0.95f, 0.7f)).localRotation = Quaternion.Euler(90, 0, 0);
+                FpPrim(PrimitiveType.Cube, fpTorch, new Vector3(0, -0.02f, -0.07f), new Vector3(0.004f, 0.03f, 0.03f), new Color(0.1f, 0.1f, 0.1f));   // a wrist-strap loop
             }
             if (cam != null) cam.cullingMask |= (1 << FP_LAYER) | (1 << VIEW_LAYER);
             if ((fpMaskT -= dt) <= 0)   // no other camera (CCTV, TV, previews) draws them

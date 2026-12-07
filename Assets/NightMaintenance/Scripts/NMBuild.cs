@@ -386,6 +386,11 @@ namespace NightMaintenance
             WC(o, "#c8281e", .95f, .83f, .55f, .07f, .12f, .07f);   // soda can
             WS(o, "#c88a3a", 1.42f, .88f, .05f, .2f, .22f, .18f); WS(o, "#c88a3a", 1.42f, 1.02f, .05f, .15f, .14f, .14f);   // plush body + head
             WS(o, "#111", 1.39f, 1.04f, .12f, .03f, .03f, .02f); WS(o, "#111", 1.45f, 1.04f, .12f, .03f, .03f, .02f);
+            WS(o, "#e8c890", 1.42f, 1.0f, .11f, .07f, .05f, .04f); WS(o, "#3a1a10", 1.42f, 1.015f, .13f, .025f, .02f, .015f);   // its muzzle and nose
+            foreach (float px in new[] { 1.39f, 1.45f }) { WS(o, "#c88a3a", px, 1.15f, .05f, .045f, .14f, .04f); WS(o, "#f0a0b8", px, 1.15f, .07f, .025f, .1f, .01f); }   // floppy ears
+            foreach (float px in new[] { 1.33f, 1.51f }) WS(o, "#c88a3a", px, .9f, .07f, .06f, .1f, .06f);   // arms
+            foreach (float px in new[] { 1.37f, 1.47f }) WS(o, "#c88a3a", px, .79f, .11f, .07f, .05f, .08f);   // feet
+            StarShape(o, V(1.42f, .88f, .145f), .035f, NEON[0], true);   // a little star on its tummy
             for (int i = -1; i <= 1; i++) WB(o, "#111", i * .9f, .772f, -.2f, .04f, .01f, .1f);   // cables off the back
             WB(o, "#111", 0, .4f, -.24f, 1.9f, .02f, .02f);
 
@@ -596,9 +601,25 @@ namespace NightMaintenance
                 WB(bt, "#ffffff", BOOTH_X + .3f, .85f, bz, .08f, .12f, .1f);
                 Box(V(BOOTH_X - .35f, .9f, bz), new Vector3(.1f, .25f, .1f), Hex("#c33"), false, bt, PrimitiveType.Cylinder);   // ketchup
             }
-            for (int i = 0; i < 14; i++)   // bunting
-                Box(V(-7 + i * 1.07f, 3.6f - Mathf.Sin(i / 13f * Mathf.PI) * .4f, -18.3f), new Vector3(.3f, .02f, .3f), Hex(cols[i % 6]), false, dn, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);
-            for (int i = 0; i < 5; i++) WS(dn, cols[i], -7 + i * .3f, 2.3f + (i % 2) * .3f, -18.2f, .4f, .48f, .4f);   // balloons
+            // bunting: a sagging string with triangle pennants hanging off it (NMLook.cs Pennant)
+            for (int i = 0; i < 27; i++)
+            {
+                float bu = i / 26f, bx = -7 + bu * 13.9f, by = 3.6f - Mathf.Sin(bu * Mathf.PI) * .4f;
+                var pa = V(bx, by, -18.3f);
+                if (i < 26) { float nu = (i + 1) / 26f; Rope(pa, V(-7 + nu * 13.9f, 3.6f - Mathf.Sin(nu * Mathf.PI) * .4f, -18.3f), .006f, Hex("#e8e4d8"), dn); }
+                Pennant(pa, .32f, .4f, Hex(cols[i % 6]), dn);
+            }
+            // balloons: each one shiny, with a knot and a curly string down to a weight on the floor
+            var weight = V(-6.4f, .04f, -18.1f);
+            Box(weight, new Vector3(.12f, .08f, .12f), Hex("#d8b050"), false, dn, PrimitiveType.Cylinder);
+            for (int i = 0; i < 5; i++)
+            {
+                var bp = V(-7 + i * .3f, 2.3f + (i % 2) * .3f, -18.2f);
+                WS(dn, cols[i], -7 + i * .3f, 2.3f + (i % 2) * .3f, -18.2f, .4f, .48f, .4f);
+                Box(bp + new Vector3(-.06f, .1f, -.12f), new Vector3(.08f, .1f, .04f), new Color(.9f, .9f, .9f), false, dn, PrimitiveType.Sphere, true);   // a highlight
+                Box(bp + Vector3.down * .25f, new Vector3(.05f, .04f, .05f), Hex(cols[i]), false, dn, PrimitiveType.Sphere);   // the knot
+                Rope(bp + Vector3.down * .27f, weight + Vector3.up * .05f, .004f, Hex("#e8e4d8"), dn);
+            }
             // the pirate platform (east wall)
             var fx = WB(dn, "#6b4a2e", 6.95f, .25f, -28.5f, 2.1f, .5f, 2.6f, true); fx.name = "Pirate platform";
             foreach (var z in new[] { -27.15f, -29.85f }) WC(dn, "#4a1a66", 6.1f, 1.6f, z, .5f, 3.2f, .3f);
@@ -1024,9 +1045,19 @@ namespace NightMaintenance
                     case "plant":
                         WC(g, "#8a4a2a", d.x, .25f, d.z, .45f, .5f, .45f);
                         WS(g, "#2f7a3a", d.x, .85f, d.z, .75f, .8f, .75f); WS(g, "#3a9a4a", d.x + .1f, 1.25f, d.z, .45f, .5f, .45f);
+                        WC(g, "#9a5a34", d.x, .5f, d.z, .5f, .06f, .5f); WC(g, "#2a1a10", d.x, .52f, d.z, .42f, .02f, .42f);   // the pot's rim and the soil
+                        for (int lf = 0; lf < 9; lf++)   // long leaves arching out
+                        {
+                            var leaf = Box(V(d.x, .95f + (lf % 3) * .12f, d.z), new Vector3(.1f, .55f, .03f), Hex(lf % 2 == 0 ? "#2f7a3a" : "#4aa858"), false, g, PrimitiveType.Sphere);
+                            leaf.transform.localRotation = Quaternion.Euler(35 + (lf % 3) * 12, lf * 40 + n * 13, 0);
+                        }
                         break;
                     case "bin":
                         WC(g, "#3a4a3a", d.x, .4f, d.z, d.w * .9f, .8f, d.d * .9f); WC(g, "#2a3a2a", d.x, .82f, d.z, d.w, .05f, d.d);
+                        WC(g, "#111", d.x, .855f, d.z, d.w * .86f, .02f, d.d * .86f);   // the bin bag's lip
+                        WS(g, "#2a3a2a", d.x, .87f, d.z, d.w * .95f, .18f, d.d * .95f);   // a domed lid with a swing flap
+                        WB(g, "#1a1a1a", d.x, .9f, d.z + d.d * .3f, d.w * .4f, .1f, .02f);
+                        for (int rb = 0; rb < 6; rb++) { float ra = rb * Mathf.PI / 3; WB(g, "#324232", d.x + Mathf.Sin(ra) * d.w * .45f, .4f, d.z + Mathf.Cos(ra) * d.d * .45f, .03f, .76f, .03f); }   // ribs
                         break;
                     case "crate":
                         {
@@ -1262,6 +1293,18 @@ namespace NightMaintenance
                     case "mopbucket":  // a yellow mop bucket, mop leaning in it
                         B(0, .22f, 0, L * .8f, .22f, D * .8f, "#e0b820", PrimitiveType.Cylinder);
                         B(0, .95f, 0, .03f, .7f, .03f, "#8a6a4a", PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(8, 0, 10);
+                        B(0, .45f, 0, L * .82f, .02f, D * .82f, "#c8a018", PrimitiveType.Cylinder);   // the rim
+                        B(0, .4f, 0, L * .7f, .04f, D * .7f, "#5a7a8a", PrimitiveType.Cylinder);     // grey water
+                        B(L * .18f, .55f, 0, L * .35f, .2f, D * .5f, "#888c92");                          // the wringer
+                        B(L * .18f, .72f, 0, .03f, .3f, .03f, "#888c92", PrimitiveType.Cylinder);
+                        foreach (int wx in new[] { -1, 1 }) foreach (int wz in new[] { -1, 1 }) B(wx * L * .33f, .03f, wz * D * .33f, .06f, .06f, .06f, "#222", PrimitiveType.Sphere);   // casters
+                        // and a yellow wet-floor sign beside it: an A-frame with a black stripe on each face
+                        foreach (int sf in new[] { -1, 1 })
+                        {
+                            var sg2 = B(L * .9f, .32f, sf * .07f, .3f, .62f, .015f, "#f0c820"); sg2.transform.localRotation = Quaternion.Euler(sf * -12, 0, 0);
+                            var st2 = B(0, .12f, sf * .6f, .8f, .08f, 1, "#1a1a1a"); st2.transform.SetParent(sg2.transform, false);
+                            var ic = B(0, -.1f, sf * .6f, .3f, .25f, 1, "#1a1a1a", PrimitiveType.Sphere); ic.transform.SetParent(sg2.transform, false);
+                        }
                         break;
                     case "vending":    // a snack machine, its glass lit
                         B(0, .95f, 0, L, 1.9f, D, "#7a1a22");
