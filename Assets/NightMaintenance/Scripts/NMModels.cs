@@ -100,6 +100,14 @@ namespace NightMaintenance
             var ll = Group("LL", new Vector3(.18f, 0, 0), hip); Limb(ll, deep, light, accent, joint, false);
             var lr = Group("LR", new Vector3(-.18f, 0, 0), hip); Limb(lr, deep, light, accent, joint, false);
             BandLook(d.id, head, tor, al, ar, c, light, accent);
+            // forearms: everything below the elbow moves to a "Fore" joint so the band can bend its elbows (NMBand.cs)
+            foreach (var arm in new[] { al, ar })
+            {
+                var fore = Group("Fore", new Vector3(0, -.42f, 0), arm);
+                var move = new List<Transform>();
+                foreach (Transform ch in arm) if (ch != fore && ch.localPosition.y < -.45f) move.Add(ch);
+                foreach (var ch in move) ch.SetParent(fore, true);
+            }
             botTfs.Add(root);
             botParts.AddRange(new[] { hip, tor, head, jaw, al, ar, ll, lr });
             foreach (int s in new[] { 1, -1 })
@@ -153,7 +161,7 @@ namespace NightMaintenance
                 case "thump":   // round ears, a sweatband, drumsticks
                     foreach (int s in new[] { 1, -1 }) Box(new Vector3(s * .23f, .47f, 0), new Vector3(.17f, .17f, .08f), c, false, head, PrimitiveType.Sphere);
                     Box(new Vector3(0, .4f, 0), new Vector3(.62f, .05f, .57f), accent, false, head, PrimitiveType.Cylinder);
-                    foreach (var arm in new[] { al, ar }) { var st = Box(new Vector3(0, -.86f, .18f), new Vector3(.03f, .2f, .03f), new Color(.85f, .7f, .45f), false, arm, PrimitiveType.Cylinder); st.transform.localRotation = Quaternion.Euler(70, 0, 0); }
+                    foreach (var arm in new[] { al, ar }) { var st = Box(new Vector3(0, -.86f, .18f), new Vector3(.03f, .2f, .03f), new Color(.85f, .7f, .45f), false, arm, PrimitiveType.Cylinder); st.transform.localRotation = Quaternion.Euler(70, 0, 0); st.name = "Drumstick"; }
                     foreach (int s in new[] { 1, -1 }) Box(new Vector3(s * .23f, .47f, .03f), new Vector3(.09f, .09f, .03f), light, false, head, PrimitiveType.Sphere);   // inner ears
                     StarShape(head, new Vector3(0, .41f, .29f), .05f, Color.white, true);   // a star on the sweatband
                     foreach (int s in new[] { 1, -1 }) Box(new Vector3(s * .1f, .74f, .26f), new Vector3(.08f, .06f, .04f), black, false, tor);   // a bow tie
@@ -304,6 +312,8 @@ namespace NightMaintenance
                 b.anim.SetBool("Attack", b.st == "bang");
             }
             if (b.parts == null) return;
+            if (BandUpdate(b)) { BandPerform(b); return; }   // home on the stage: playing (NMBand.cs)
+            BandRelax(b);
             float sp = Mathf.Clamp01(b.mvS / 1.5f);
             b.walkT += Time.deltaTime * (2.2f + b.mvS * 2.4f) * (sp > 0.05f ? 1 : 0);
             float sw = Mathf.Sin(b.walkT) * 26f * sp;

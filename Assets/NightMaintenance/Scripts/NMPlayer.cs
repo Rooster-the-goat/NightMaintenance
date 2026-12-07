@@ -432,6 +432,7 @@ namespace NightMaintenance
             RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, isDay ? 0.006f : 0.035f, Mathf.Min(1f, dt * 2f));
 
 
+            BandClock(dt, inNight, isDay);   // one beat for the whole band, synced to the host's clock (NMBand.cs)
             foreach (var b in bots)
             {
                 BotSounds(b, inNight);

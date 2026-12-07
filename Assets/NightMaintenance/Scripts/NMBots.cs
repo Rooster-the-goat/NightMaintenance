@@ -28,6 +28,8 @@ namespace NightMaintenance
         public int tk = -1; public Vector3 last; public bool repl, arr;
         public char side;                     // 'L' west door, 'R' east door, 'W' the window
         public Transform tf; public Transform[] parts; public Renderer[] eyes; public float walkT, stuck, mvS;   // mvS: smoothed speed for the walk animation
+        // the band (NMBand.cs): forearms, the instrument and its playing pose, props that stay on stage, how slung / how much playing
+        public Transform foreL, foreR, instr, mic; public Transform[] stageOnly; public Vector3 instrPos; public Quaternion instrRot; public float instrScale = 1f, sling, bandW; public bool rigged, keytar;
         public Animator anim; public AudioSource tell, steps; public float tellVol, stepVol; public string shownSt = "";
         // task ambushes (NMTaskTools.cs): the guard it's hunting at a task, how long it leaves guards at tasks alone,
         // whether a teammate's flashlight has already bought time this hunt, and how long it's been held by a lantern
