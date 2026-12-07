@@ -640,10 +640,11 @@ namespace NightMaintenance
             myBody.position = (seated ? chairPos : p.pos) - (p.ko > 0 ? Vector3.zero : fwd * (seated ? 0.06f : 0.15f));   // body sits a little behind the eyes, like a real neck
             myBody.rotation = p.ko > 0 ? Quaternion.Euler(-90f, p.yaw, 0) : Quaternion.Euler(0, seated ? seatBaseShown : p.yaw, 0);
             if (p.grip != 0 && !seated && p.ko <= 0) { myBody.position = p.gripBody; myBody.rotation = Quaternion.Euler(0, p.gripYaw, 0); }   // stand at the task
-            myRig.Apply(myLook);
+            myRig.Apply(RoleLook(myLook, me, GearRole(me)));   // tonight's role gear (NMRoleGear.cs)
             var hold = HoldFor(me, out var itemCol);
             myRig.SetGrip(seated ? (byte)0 : p.grip, p.gripR, p.gripL, p.gripAim);
             myRig.Pose(myBody.position, p.crouch, p.run, p.flashlight && p.ko <= 0, seated ? GuardRig.Mode.Sit : p.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt, hold, itemCol);
+            RoleGear(myRig, GearRole(me));
             // what you see of yourself: legs and body when you look down (not in a task close-up, where the camera leaves your head)
             if (myViewRig != null)
             {
@@ -651,7 +652,7 @@ namespace NightMaintenance
                 if (myViewRig.root.gameObject.activeSelf != viewOn) myViewRig.root.gameObject.SetActive(viewOn);
                 if (viewOn)
                 {
-                    myViewRig.Apply(myLook);
+                    myViewRig.Apply(RoleLook(myLook, me, GearRole(me)));
                     myViewRig.Pose(myBody.position, p.crouch, p.run, false, seated ? GuardRig.Mode.Sit : GuardRig.Mode.Stand, dt);
                     myViewRig.HideForView();
                     // crouched, your eyes are at 0.95 m and the chest leans forward: the view copy steps back so it's under you, not around your eyes
@@ -675,7 +676,7 @@ namespace NightMaintenance
                 foreach (var r in a.GetComponentsInChildren<Renderer>(true)) if (!r.transform.IsChildOf(rigs[i].root)) r.enabled = false;   // the old capsule
             }
             var g = rigs[i];
-            g.Apply(o.look);
+            g.Apply(RoleLook(o.look, i, GearRole(i)));   // tonight's role gear (NMRoleGear.cs)
             var hold = HoldFor(i, out var itemCol);
             // on a hands-on task the body stands where their hands can reach it (sent with their input), otherwise on their spot
             bool gr = o.grip != 0 && seatedBy != i && o.ko <= 0;
@@ -683,6 +684,7 @@ namespace NightMaintenance
             else { g.root.localPosition = Vector3.zero; g.root.localRotation = Quaternion.identity; }
             g.SetGrip(gr ? o.grip : (byte)0, o.gripR, o.gripL, o.gripAim);
             g.Pose(g.root.position, o.crouch, o.run, o.flashlight && o.ko <= 0, seatedBy == i ? GuardRig.Mode.Sit : o.ko > 0 ? GuardRig.Mode.Down : GuardRig.Mode.Stand, dt, hold, itemCol);
+            RoleGear(g, GearRole(i));
             return true;
         }
     }

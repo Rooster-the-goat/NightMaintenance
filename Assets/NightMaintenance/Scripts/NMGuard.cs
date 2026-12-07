@@ -122,6 +122,8 @@ namespace NightMaintenance
 
         static bool PartKnown(string n) => n.Length > 0 && !n.StartsWith("Primitive");
         Transform Bone(string n) => bones.TryGetValue(n, out var t) ? t : null;
+        public Transform BoneT(string n) => Bone(n);   // (role gear, NMRoleGear.cs)
+        public int PartLayer { get { foreach (var l in parts.Values) foreach (var r in l) if (r != null) return r.gameObject.layer; return 0; } }
 
         public void Destroy() { if (root != null) Object.Destroy(root.gameObject); foreach (var m in mats.Values) Object.Destroy(m); mats.Clear(); }
 

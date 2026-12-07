@@ -86,6 +86,13 @@ namespace NightMaintenance
         [Tooltip("The vent radar's beep on each sweep while a crawler is out.")] public AudioClip ventBeep;
         [Tooltip("The office vent door sliding.")] public AudioClip ventDoor;
 
+        [Header("ROLE GEAR (NMRoleGear.cs). Worn over the wardrobe outfit at night. Empty = simple stand-ins. Each sits at its anchor, facing the guard's way")]
+        [Tooltip("COOK: on the head (anchor: the top of the head).")] public GameObject cookHat;
+        [Tooltip("COOK: on the front (anchor: between the chest and the hips).")] public GameObject cookApron;
+        [Tooltip("MAINTENANCE: on the head.")] public GameObject maintHardHat;
+        [Tooltip("JANITOR: on the back (anchor: the middle of the back).")] public GameObject janitorBackMop;
+        [Tooltip("Nudge the head gear up / down if it floats or sinks into the head (metres).")] public float roleHatLift = 0f;
+
         [Header("THE KITCHEN (NMRush.cs). The peekers are crank (the doors) and skitter (the ceiling vent): models in Animatronics. Empty = stand-in beeps")]
         [Tooltip("A peeker shows up (a knock, a creak).")] public AudioClip rushKnock;
         [Tooltip("A peeker gets you.")] public AudioClip rushScare;
