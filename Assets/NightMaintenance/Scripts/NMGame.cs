@@ -21,7 +21,7 @@ using UnityEngine;
 
 namespace NightMaintenance
 {
-    public enum Phase : byte { Menu = 0, Lobby = 1, Night = 2, End = 3, Day = 4 }
+    public enum Phase : byte { Menu = 0, Lobby = 1, Night = 2, End = 3, Day = 4, Rush = 5 }   // Rush: the NIGHT RUSH kitchen mode (NMRush.cs)
 
     // one player as everybody sees them. Slot 0 is the host.
     public class PlayerState
@@ -58,7 +58,8 @@ namespace NightMaintenance
         public int cPet, aPet, cDog, aDog; public bool petTreat; public byte dogCoat, dogCollar; public string dogName = "";
         public byte grip; public Vector3 gripR, gripL, gripAim, gripBody; public float gripYaw;
         public int cShop, aShop, cVote, aVote, cClock, aClock, cFuse, aFuse; public byte shopItem, shopKind; public bool voteYes;
-        public void SyncApplied() { aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; aFuse = cFuse; aPet = cPet; aDog = cDog; aVentDoor = cVentDoor; aSeal = cSeal; }
+        public int cRush, aRush; public byte rushAct; public int rushArg; public float rushPitch;   // NIGHT RUSH station clicks (NMRush.cs)
+        public void SyncApplied() { aRush = cRush; aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; aFuse = cFuse; aPet = cPet; aDog = cDog; aVentDoor = cVentDoor; aSeal = cSeal; }
     }
 
     public class Ping { public Vector3 pos; public int slot; public float t; }
@@ -142,10 +143,11 @@ namespace NightMaintenance
         {
             float dt = Time.deltaTime;
             DevUpdate();
-            if (phase == Phase.Night || phase == Phase.Day) LocalPlayerUpdate(dt);
+            if (phase == Phase.Night || phase == Phase.Day || phase == Phase.Rush) LocalPlayerUpdate(dt);
 
             if (isHost && phase == Phase.Night && !paused && result == 0) SimStep(dt);
             if (isHost && phase == Phase.Day && !paused) DayStep(dt);
+            if (isHost && phase == Phase.Rush && !paused) RushStep(dt);   // (NMRush.cs)
             if (isHost) DogStep(dt);   // the office dog (NMDog.cs)
             BankTickets();
             for (int i = pings.Count - 1; i >= 0; i--) { pings[i].t -= dt; if (pings[i].t <= 0) pings.RemoveAt(i); }

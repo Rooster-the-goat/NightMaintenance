@@ -37,6 +37,7 @@ namespace NightMaintenance
                 case Phase.Lobby: DrawLobby(w, h); break;
                 case Phase.Night: DrawHud(w, h); break;
                 case Phase.Day: DrawDayHud(w, h); break;
+                case Phase.Rush: DrawRushHud(w, h); break;   // (NMRush.cs)
                 case Phase.End: DrawEnd(w, h); break;
             }
             if (phase == Phase.Lobby)   // (the main menu has its own WARDROBE tape, NMMenu.cs)
@@ -98,7 +99,8 @@ namespace NightMaintenance
             {
                 if (GUI.Button(new Rect(x + 30, by, 330, 46), "START · DAY " + weekNight)) { night = Mathf.Max(0, weekNight - 1); HostStartDay(); }   // the day first, then clock in for the night
                 if (GUI.Button(new Rect(x + 370, by, 160, 46), "NEW WEEK")) { NewWeek(); night = 0; HostStartDay(); }
-                if (weekDone && GUI.Button(new Rect(x + 30, by + 54, 500, 36), "★ NIGHT 6 · OVERTIME")) HostStartNight(6);
+                if (weekDone && GUI.Button(new Rect(x + 30, by + 54, 245, 36), "★ NIGHT 6 · OVERTIME")) HostStartNight(6);
+                if (GUI.Button(new Rect(weekDone ? x + 285 : x + 30, by + 54, weekDone ? 245 : 500, 36), "NIGHT RUSH · kitchen mode")) HostStartRush();   // (NMRush.cs)
             }
             else GUI.Label(new Rect(x + 30, by + 6, 500, 40), HostSilent ? "Waiting for the host to answer..." : "The host starts the night (their week: Night " + weekNight + ")", label.Center());
             if (GUI.Button(new Rect(x + 30, y + 420, 150, 36), "LEAVE")) Leave();

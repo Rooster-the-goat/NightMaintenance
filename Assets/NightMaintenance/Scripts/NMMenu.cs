@@ -5,7 +5,7 @@ namespace NightMaintenance
 {
     // The main menu: your own guard stands big on the left (drag to spin them), a flickering neon title stamped on
     // black tape, and slanted tape buttons on the right that branch:
-    //   PLAY SOLO  -> CONTINUE · DAY n / NEW WEEK / (NIGHT 6 · OVERTIME) / BACK
+    //   PLAY SOLO  -> CONTINUE · DAY n / NEW WEEK / (NIGHT 6 · OVERTIME) / NIGHT RUSH / BACK
     //   CO-OP      -> HOST (get a join code) / JOIN WITH CODE / DIRECT IP -> host on port / join IP / BACK
     //   WARDROBE, QUIT
     // A torch beam sweeps slowly across the dark pizzeria behind it all.
@@ -158,6 +158,7 @@ namespace NightMaintenance
                     if (Tape(Row(), "CONTINUE · DAY " + weekNight, A(), true)) PlaySolo(weekNight);
                     if (Tape(Row(), "NEW WEEK", A(), false, "back to day 1")) { NewWeek(); PlaySolo(1); }
                     if (weekDone && Tape(Row(), "★ NIGHT 6 · OVERTIME", A())) PlaySolo(6);
+                    if (Tape(Row(), "NIGHT RUSH", A(), false, "kitchen mode")) PlaySoloRush();   // (NMRush.cs)
                     y += bh * 0.35f;
                     if (Tape(Row(), "BACK", A()) || back) menuPage = 0;
                     break;

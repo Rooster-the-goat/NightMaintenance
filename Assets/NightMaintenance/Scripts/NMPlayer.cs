@@ -129,7 +129,7 @@ namespace NightMaintenance
             if (Pressed(Key.Escape)) menuOpen = !menuOpen;
             if (phase == Phase.Day) VoteKeys(p);
             mapOpen = Held(Key.Tab) && !menuOpen;
-            bool locked = !menuOpen && !devOpen && result == 0 && !(seatedBy == me && p.camsOpen);   // (the cameras' map needs the mouse)
+            bool locked = !menuOpen && !devOpen && result == 0 && !(seatedBy == me && p.camsOpen) && !RushNeedsMouse;   // (the cameras' map needs the mouse)
 
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
@@ -258,6 +258,7 @@ namespace NightMaintenance
         void Interact(PlayerState p)
         {
             var pos = p.pos;
+            if (phase == Phase.Rush) { RushInteract(p); return; }   // the NIGHT RUSH kitchen stations (NMRush.cs)
             if (ShopInteract(p)) return;   // the shop computer and the time clock (Day Shift, NMShop.cs)
             if (DogInteract(p)) return;    // pet the office dog (NMDog.cs)
             if (VentInteract(p)) return;   // seal the office vent (NMVents.cs)
@@ -386,14 +387,15 @@ namespace NightMaintenance
         void UpdateVisuals(float dt)
         {
             TvUpdate(dt);
+            RushVisuals(dt);   // the NIGHT RUSH kitchen (NMRush.cs)
             FaultVisuals();
             if (flashlight != null) { flashlight.range = 20f * (1f + 0.25f * upLv[3]); flashlight.spotAngle = 55f + 6f * upLv[3]; }   // Brighter flashlight (NMShop.cs)
             TaskToolVisuals(dt);
             bool isDay = phase == Phase.Day;
-            if (phase != Phase.Night && !isDay) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            if (phase != Phase.Night && !isDay && phase != Phase.Rush) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             float k = 1f - Mathf.Exp(-12f * dt);
             bool inNight = phase == Phase.Night || phase == Phase.End;
-            bool working = inNight || isDay;   // jobs and the other guards are shown on both shifts
+            bool working = inNight || isDay || phase == Phase.Rush;   // jobs and the other guards are shown on both shifts
             var amb = isDay ? new Color(0.42f, 0.40f, 0.36f) : new Color(0.05f, 0.05f, 0.065f);
             RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, amb, Mathf.Min(1f, dt * 2f));
             RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, isDay ? 0.006f : 0.035f, Mathf.Min(1f, dt * 2f));

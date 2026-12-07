@@ -215,3 +215,11 @@ The host sends the world state about 15 times a second. Everyone else sends inpu
 
 ## Body shape (wardrobe > BODY)
 - Height (±8%), Build (shoulder width) and Weight (body depth) sliders, free, synced to everyone. A taller guard's camera sits higher too.
+
+## NIGHT RUSH (NMRush.cs)
+A co-op cooking mode in the pizzeria's own kitchen (from the Food Prep: Night Rush prototype). Start it from **PLAY SOLO › NIGHT RUSH**, or the host's **NIGHT RUSH** button in the lobby.
+- **Choose Your Role** cards: COOK (dough, board, sauce gun, oven, roller), PREP (freezer boxes, microwave codes, bean and corn pots), SERVER (cups, soda fountain, tray, bell, trash) or LOOKOUT (stares peekers away twice as fast). In co-op each role is one guard's; everyone can still use every station. Solo covers it all.
+- Every order is MAIN + SIDE + DRINK on the TRAY, then ring the BELL. Look at a station and click (or E). C switches the sauce gun. At the microwave, type the box's 3-digit code.
+- Three rushes (3, 4, 5 customers, +1 per extra guard), each against the clock. Fast service = bigger tips, streaks add more, a wrong order costs 3 s. The order is on the HUD and on the ticket rail; the NEXT line (and a green ◄ on the station) shows the next step, your role's first.
+- Peekers: crank leans in at the hall door or the freezer door, skitter drops out of a ceiling vent. Keep your crosshair on it for a second. Too slow and it knocks out the nearest guard for 8 s (a strike). 3 strikes or the clock = rush over.
+- Tips go into the team wallet; everyone gets tickets. Cast and Props: `rushKnock`, `rushScare`, `rushBell` (empty = stand-in beeps); the peekers use crank's and skitter's models from Animatronics.
