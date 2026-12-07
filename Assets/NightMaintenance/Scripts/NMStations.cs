@@ -93,6 +93,7 @@ namespace NightMaintenance
                 var j = JobByUid(p.mgUid);
                 if (j == null || j.lockBy >= 0 || j.Cur == null || j.Cur.k != StepKind.Station) continue;
                 if (!MayJob(i, j)) continue;   // another role's job (NMRush.cs)
+                if (!SupplyOk(j)) continue;    // out of mop water / wire spools (NMSupplies.cs)
                 if ((j.Cur.at - p.pos).magnitude > j.Cur.r + 1.2f) continue;
                 j.lockBy = i;
             }
@@ -111,6 +112,7 @@ namespace NightMaintenance
             if (j == null || j.lockBy != slot || j.Cur == null || j.Cur.k != StepKind.Station) return;
             j.lockBy = -1; j.hp = 0;
             dayActor = slot;
+            SupplyUse(j);   // a bucket of mop water / a wire spool (NMSupplies.cs)
             if (j.day) { DayReward(j, score); jobs.Remove(j); return; }
             j.si++; JobAdvance(j, jobs.IndexOf(j));
         }

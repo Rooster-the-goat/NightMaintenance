@@ -71,7 +71,7 @@ namespace NightMaintenance
         public float FaultDrainMul => FaultOn(F_FAN) ? 1.2f : 1f;
 
         // ---- host: when the next one breaks ----
-        void FaultsNightStart() { faultT = Random.Range(70f, 110f); fusesNow = (byte)(Supplied(3) ? 2 : 0); }
+        void FaultsNightStart() { faultT = Random.Range(70f, 110f); fusesNow = (byte)Mathf.Max(fusesNow, Supplied(3) ? 2 : 0); }   // (fuses from the cabinet carry over, NMSupplies.cs)
 
         void FaultsStep(float dt)
         {

@@ -145,8 +145,8 @@ namespace NightMaintenance
             DevUpdate();
             if (phase == Phase.Night || phase == Phase.Day) LocalPlayerUpdate(dt);
 
-            if (isHost && phase == Phase.Night && !paused && result == 0) { if (rolePick) RolesStep(dt); else SimStep(dt); }   // the role cards first (NMRush.cs)
-            if (isHost && phase == Phase.Day && !paused) DayStep(dt);
+            if (isHost && phase == Phase.Night && !paused && result == 0) { if (rolePick || prepOn) RolesStep(dt); else SimStep(dt); }   // the role cards first (NMRush.cs)
+            if (isHost && phase == Phase.Day && !paused) { DayStep(dt); RolesStep(dt); }   // (by day: restocking, NMSupplies.cs)
             if (isHost && phase == Phase.End && !rushPaid) RushPay();   // the kitchen's tips go into the wallet (NMRush.cs)
             if (isHost) DogStep(dt);   // the office dog (NMDog.cs)
             BankTickets();

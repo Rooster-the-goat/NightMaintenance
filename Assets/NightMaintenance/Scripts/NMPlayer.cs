@@ -259,7 +259,9 @@ namespace NightMaintenance
         void Interact(PlayerState p)
         {
             var pos = p.pos;
+            if (SupplyInteract(p)) return;    // the supply racks, ENTER in the free roam (NMSupplies.cs)
             if (KitchenInteract(p)) return;   // the kitchen's stations (NMRush.cs)
+            if (phase == Phase.Night && prepOn) return;   // the free roam: just restocking
             if (ShopInteract(p)) return;   // the shop computer and the time clock (Day Shift, NMShop.cs)
             if (DogInteract(p)) return;    // pet the office dog (NMDog.cs)
             if (VentInteract(p)) return;   // seal the office vent (NMVents.cs)
@@ -314,11 +316,13 @@ namespace NightMaintenance
                 case StepKind.Wait: prompt = "Baking... " + Mathf.CeilToInt(jb.wt) + "s"; break;
                 case StepKind.Station:
                     if (jb.lockBy >= 0 && jb.lockBy != me) { prompt = "In use by " + players[jb.lockBy].name; break; }
+                    if (!SupplyOk(jb)) { prompt = SupplyMsg(jb); break; }   // (NMSupplies.cs)
                     prompt = "E · " + (jb.ty == JobType.Fault ? "fix: " + FaultName(jb) : Minigame.Name(st.game)) + (jb.hp > 0.01f ? "  (" + Mathf.RoundToInt(jb.hp * 100) + "% done)" : "");
                     if (FuseKey(p, best)) prompt += "   ·   R · spare fuse (" + fusesNow + " left)";   // NMFaults.cs
                     if (Pressed(Key.E)) RequestStation(p, jb);
                     break;
                 case StepKind.Pick:
+                    if (!SupplyOk(jb)) { prompt = SupplyMsg(jb); break; }   // (NMSupplies.cs)
                     prompt = "E · pick up the " + st.item;
                     if (Pressed(Key.E)) { p.cAct++; p.actJob = best; p.actStep = jb.si; }
                     break;
@@ -392,6 +396,7 @@ namespace NightMaintenance
         {
             TvUpdate(dt);
             RushVisuals(dt);   // the kitchen stations and the peekers (NMRush.cs)
+            SupplyVisuals();   // the supply racks (NMSupplies.cs)
             FaultVisuals();
             if (flashlight != null) { flashlight.range = 20f * (1f + 0.25f * upLv[3]); flashlight.spotAngle = 55f + 6f * upLv[3]; }   // Brighter flashlight (NMShop.cs)
             TaskToolVisuals(dt);

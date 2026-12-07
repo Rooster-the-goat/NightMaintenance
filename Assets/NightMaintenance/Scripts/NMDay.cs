@@ -42,6 +42,7 @@ namespace NightMaintenance
             dayClock = 0; dayOver = false; dayEarned = dayTickets = dayDone = dayMissed = 0; daySpawnT = 1.5f;
             doorL = doorR = blind = false; seatedBy = -1; power = 100; pings.Clear();
             jobs.Clear(); doneOrder.Clear();
+            SuppliesDayStart();   // each day starts low on stock (NMSupplies.cs)
             int k = 0;
             for (int i = 0; i < MAXP; i++)
             {

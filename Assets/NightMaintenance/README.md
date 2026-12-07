@@ -223,4 +223,10 @@ Every Night Shift starts on the **Choose Your Role** cards (the clock waits unti
 - **MAINTENANCE:** faults, repairs, the soundboard, the arcade, and tonight's **broken animatronic** (it's off for the night). Pick it up off its spot, haul it (slowly) to Parts & Service, and rewire it at the bench. A mistake while rewiring can jolt it awake and knock you out.
 - **JANITOR:** mop, scrub, trash runs, the recycling and bussing tables. When their list runs low, every order the cook serves leaves a dirty table (an extra job, not on the checklist, for a $4 tip).
 - **Solo:** pick a role (your checklist is that role's jobs; SECURITY alone just has to survive till 6 AM), or **ALL JOBS** for the classic night.
+- **FREE ROAM:** after the role cards, everyone walks about with the clock stopped and nothing awake. Restock, get ready, press **ENTER**. The night starts when everyone is ready.
+- **SUPPLIES (NMSupplies.cs):** each role's stock runs out, and only that role restocks it at night (anyone can by day). Stock carries over from the Day Shift, and each day starts low.
+  - COOK: dough, cups, burrito/nachos boxes, beans, corn. Grab a crate at the **FREEZER SHELF** (dough, boxes) or the **DRY STORE** in the kitchen hall (cups, cans), carry it, and click the station to fill it.
+  - JANITOR: **bin liners** (one per trash run) from the **JANITOR CLOSET** in the party hall, and **mop water** (one per mop/scrub) from the **MOP SINK** in the men's room.
+  - MAINTENANCE: **wire spools** (one per wiring repair, including the broken animatronic) from the **PARTS SHELF** in Parts & Service, and **spare fuses** from the **FUSE CABINET** in the generator room.
+  - At a rack: E takes the emptiest, or 1/2/3 to choose. The racks' spots are in the `SOURCES` table at the top of NMSupplies.cs: move them there if one ends up inside furniture.
 - Tips go into the team wallet when the night ends. Cast and Props: `rushKnock`, `rushScare`, `rushBell` (empty = stand-in beeps); the peekers use crank's and skitter's models from Animatronics.

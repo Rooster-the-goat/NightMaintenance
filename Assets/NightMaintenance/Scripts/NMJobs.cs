@@ -154,7 +154,7 @@ namespace NightMaintenance
             if ((s.at - p.pos).magnitude > s.r + 1f) return;
             if (!MayJob(slot, j)) return;   // another role's job (NMRush.cs)
             dayActor = slot;
-            if (s.k == StepKind.Pick) { if (j.cb >= 0 || CarriedBy(slot) >= 0) return; j.cb = slot; }
+            if (s.k == StepKind.Pick) { if (j.cb >= 0 || CarriedBy(slot) >= 0 || !SupplyOk(j)) return; SupplyUse(j); j.cb = slot; }   // (a trash run takes a bin liner, NMSupplies.cs)
             else if (s.k == StepKind.Drop) { if (j.cb != slot) return; j.cb = -1; }
             else return;
             j.si++; JobAdvance(j, ji);
