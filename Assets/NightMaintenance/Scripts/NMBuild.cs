@@ -48,6 +48,7 @@ namespace NightMaintenance
 
         Material Mat(Color c, bool glow = false)
         {
+            if (!glow) return SurfMat(SurfOf(c), c);   // textured: wood, metal or a light grime, by its colour (NMLook.cs)
             var key = glow ? new Color(c.r, c.g, c.b, 0.5f) : new Color(c.r, c.g, c.b, 1f);
             if (mats.TryGetValue(key, out var m) && m != null) return m;
             m = NewMat(glow);
@@ -119,6 +120,7 @@ namespace NightMaintenance
             rd.sharedMaterial = Mat(col, glow);
             if (glow) rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (!collider) Kill(g.GetComponent<Collider>());
+            if (type == PrimitiveType.Cube && !glow && Mathf.Max(size.x, Mathf.Max(size.y, size.z)) > 1.0f) g.GetComponent<MeshFilter>().sharedMesh = WorldCube(size);   // big ones: the texture tiles at its real size (NMLook.cs)
             return g;
         }
 
@@ -147,8 +149,8 @@ namespace NightMaintenance
             raw = false;
             if (levelRoot != null) Kill(levelRoot.gameObject);
             roomLights.Clear(); roomLightRoom.Clear(); roomLightFlicker.Clear(); botTfs.Clear(); botEyes.Clear(); botParts.Clear(); obsColliders.Clear(); junkerTfs.Clear();
-            mats.Clear();
-            propTfs.Clear(); builtMapStamp = map != null ? map.Stamp() : "";   // (NMMapEdits.cs)
+            mats.Clear(); LookReset();   // (NMLook.cs)
+            propTfs.Clear(); builtMapStamp = MapStampNow;   // (NMMapEdits.cs)
             levelRoot = new GameObject("Pizzeria").transform;
             levelRoot.SetParent(transform, false);
             var walls = Group("Rooms", Vector3.zero);
@@ -195,9 +197,9 @@ namespace NightMaintenance
             var g = Group(R.name, Vector3.zero, par);
             float w = R.x1 - R.x0, d = R.z1 - R.z0, h = R.h;
             var floor = Box(new Vector3(R.center.x, -0.05f, R.center.z), new Vector3(w, 0.1f, d), R.floor, true, g);
-            if (R.id == "dining") floor.GetComponent<Renderer>().sharedMaterial = CheckerMat(w, d);
-            if (R.id == "kitchen") floor.GetComponent<Renderer>().sharedMaterial = KitchenTileMat(w, d);
-            Box(new Vector3(R.center.x, h + 0.05f, R.center.z), new Vector3(w, 0.1f, d), R.outdoor ? new Color(0.02f, 0.02f, 0.04f) : new Color(0.33f, 0.33f, 0.34f), false, g);
+            Skin(floor, FloorSurf(R), R.floor);   // (NMLook.cs)
+            var ceil = Box(new Vector3(R.center.x, h + 0.05f, R.center.z), new Vector3(w, 0.1f, d), R.outdoor ? new Color(0.02f, 0.02f, 0.04f) : new Color(0.33f, 0.33f, 0.34f), false, g);
+            if (!R.outdoor) Skin(ceil, Surf.Ceiling, new Color(0.42f, 0.42f, 0.43f));
             int ri = rooms.IndexOf(R);
             // each wall: along x at z = z0 / z1, or along z at x = x0 / x1; inw = which way is inside
             foreach (var (ax, c, a0, a1, inw) in new[] { ('z', R.z0, R.x0, R.x1, 1), ('z', R.z1, R.x0, R.x1, -1), ('x', R.x0, R.z0, R.z1, 1), ('x', R.x1, R.z0, R.z1, -1) })
@@ -269,6 +271,33 @@ namespace NightMaintenance
                     }
                 }
             }
+            // the walls: their surface (plaster, tiles, brick, concrete), tiling by the metre (NMLook.cs)
+            var wallMat = Mat(R.wall); var ws = WallSurf(R);
+            foreach (var rd in g.GetComponentsInChildren<MeshRenderer>()) if (rd.sharedMaterial == wallMat) Skin(rd.gameObject, ws, R.wall);
+        }
+
+        static Surf FloorSurf(Room R)
+        {
+            switch (R.id)
+            {
+                case "dining": return Surf.Checker;
+                case "kitchen": return Surf.Quarry;
+                case "stage": case "encore": return Surf.Stage;
+                case "party": case "arcade": case "booth": case "vip": case "sound": return Surf.Carpet;
+                case "rest": case "restF": case "freezer": return Surf.WallTile;
+                case "gen": case "hatch": case "alley": case "parts": return Surf.Concrete;
+            }
+            return Surf.Floor;
+        }
+        static Surf WallSurf(Room R)
+        {
+            switch (R.id)
+            {
+                case "rest": case "restF": case "kitchen": case "freezer": return Surf.WallTile;
+                case "alley": return Surf.Brick;
+                case "gen": case "hatch": case "parts": return Surf.Concrete;
+            }
+            return Surf.Plaster;
         }
 
         static bool IsHall(Room R) => R.id == "wHall" || R.id == "eHall" || R.id == "corr" || R.id == "wStub" || R.id == "eStub" || R.id == "nook"
@@ -420,9 +449,10 @@ namespace NightMaintenance
             WB(o, "#4a3a2c", 0, .74f, .25f, 3.1f, .06f, 1f); WB(o, "#2a2019", 0, .36f, .7f, 3.0f, .72f, .06f);
             for (int i = -1; i <= 1; i++)
             {
-                WB(o, "#18181c", i * .9f, 1.05f, -.05f, .75f, .52f, .3f);
+                MonitorCasing(o, i);   // a CRT casing round each screen (NMLook.cs)
                 var scr = Box(V(i * .9f, 1.05f, .11f), new Vector3(.66f, .42f, .01f), new Color(0.15f, 0.45f, 0.3f), false, o, PrimitiveType.Cube, true);
                 if (i == 0) scr.name = "TV screen";   // the one in front of the chair shows a camera live (NMTv.cs)
+                else { scr.GetComponent<Renderer>().sharedMaterial = PicMat(PIC_MONITOR, Color.white, true); scr.GetComponent<MeshFilter>().sharedMesh = Cube01; }   // the side ones idle on the system screen
             }
             WC(o, "#8a2a2a", -1.35f, .83f, .45f, .1f, .14f, .1f);   // a mug
             DressOffice(o);
@@ -495,6 +525,7 @@ namespace NightMaintenance
             foreach (var z in new[] { -27.15f, -29.85f }) WC(dn, "#4a1a66", 6.1f, 1.6f, z, .5f, 3.2f, .3f);
             Box(V(7.93f, 3.0f, -28.5f), new Vector3(.02f, .5f, 2.4f), new Color(0.75f, 0.3f, 0.9f), false, dn, PrimitiveType.Cube, true);   // PIRATE COVE sign
             WC(dn, "#5e1018", -6.8f, 1.9f, -31.2f, MXw(-6.8f, -31.2f, .6f), 3.8f, MZw(-6.8f, -31.2f, .5f));   // the curtain you can hide behind
+            BuildRockStage(dn);   // the band's gear, the lighting truss and the neon (NMLook.cs)
             BuildDecor(P);   // the extra furniture and wall art for the bigger rooms
             BuildClutter(P); // and the storage piled up in Parts & Service, the generator room and the alley
             BuildCustomProps(P);   // your own props, placed in the map editor (NMMapEdits.cs)
@@ -688,12 +719,13 @@ namespace NightMaintenance
             WC(sb, "#333", -23.4f, .8f, -20.2f, .04f, 1.6f, .04f); WS(sb, "#222", -23.4f, 1.62f, -20.2f, .1f, .14f, .1f);   // a mic on a stand
             // ---- encore stage: stars over the platform
             var en = Group("Encore stage", Vector3.zero, P);
+            BuildRockEncore(en);   // (NMLook.cs)
             for (int i = 0; i < 6; i++) WS(en, "#ffe070", -21.05f, 2.2f + (i % 2) * .5f, -32.0f + i * .5f, .05f, .2f, .2f, true);
             WB(en, "#2a1a3a", -24.6f, 3.3f, -35.44f, 6.0f, .2f, .06f);
             // ---- party pit (north end of the dining area): a carpeted area, two party tables, a mirror ball, two speakers
             var mp = Group("Party pit", Vector3.zero, P);
             float pcx = (PIT_X0 + PIT_X1) / 2, pcz = (PIT_Z0 + PIT_Z1) / 2, pw = PIT_X1 - PIT_X0, pd = PIT_Z1 - PIT_Z0;
-            Box(VR(pcx, .004f, pcz), new Vector3(SXw(pcx, pw), .008f, SZw(pcz, pd)), Hex("#2a1e4a"), false, mp);
+            Skin(Box(VR(pcx, .004f, pcz), new Vector3(SXw(pcx, pw), .008f, SZw(pcz, pd)), Hex("#2a1e4a"), false, mp), Surf.Carpet, Color.white);   // the rock-star carpet (NMLook.cs)
             for (int i = 0; i < 40; i++)   // confetti in the carpet
                 Box(VR(PIT_X0 + .3f + (i * 37 % 76) / 10f, .009f, PIT_Z0 + .3f + (i * 53 % 37) / 10f), new Vector3(.12f, .004f, .12f), Hex(PARTY_COLS[i % 6]), false, mp, PrimitiveType.Cylinder);
             // (no walls: a gold edge on the floor marks it)
@@ -769,16 +801,6 @@ namespace NightMaintenance
             foreach (int s in new[] { -1, 1 }) for (int c = 0; c < 3; c++) WB(t, "#3a4a8a", tx - .8f + c * .8f, .45f, tz + s * .9f, .42f, .06f, .42f);
             Box(V(tx, 3.55f, tz), new Vector3(.02f, .45f, .02f), Hex("#222"), false, t, PrimitiveType.Cylinder);
             Box(V(tx, 3.1f, tz), new Vector3(.5f, .12f, .5f), new Color(1f, .85f, .55f), false, t, PrimitiveType.Sphere, true);   // pendant lamp
-        }
-
-        Transform Cabinet(Transform par, float x, float z, float ry, int i)
-        {
-            var C = Group("Arcade cabinet", V(x, z), par, Yaw(ry));
-            Box(new Vector3(0, .95f, 0), new Vector3(.8f, 1.9f, .75f), Hex("#1c1830"), false, C);
-            var scr = Box(new Vector3(0, 1.25f, .38f), new Vector3(.6f, .5f, .01f), new[] { new Color(0.3f, 0.8f, 1f), new Color(1f, 0.4f, 0.7f), new Color(0.5f, 1f, 0.4f), new Color(1f, 0.8f, 0.3f) }[i % 4], false, C, PrimitiveType.Cube, true);
-            scr.transform.localRotation = Quaternion.Euler(14, 0, 0);
-            Box(new Vector3(0, 1.75f, .38f), new Vector3(.7f, .2f, .01f), new Color(1f, 0.85f, 0.3f), false, C, PrimitiveType.Cube, true);
-            return C;
         }
 
         // wall art (posters, menus, neon): web x, y, z, which wall ('x' = a wall along z, facing +/-x), width, height, colour
@@ -907,7 +929,8 @@ namespace NightMaintenance
                 var size = a.ax == 'x' ? new Vector3(.03f, a.h, a.w) : new Vector3(a.w, a.h, .03f);
                 var frame = a.ax == 'x' ? new Vector3(.02f, a.h + .1f, a.w + .1f) : new Vector3(a.w + .1f, a.h + .1f, .02f);
                 if (!a.glow) Box(at + inward * .115f, frame, Hex("#1a1612"), false, g);
-                Box(at + inward * .135f, size, Hex(a.col), false, g, PrimitiveType.Cube, a.glow);
+                if (a.glow) Box(at + inward * .135f, size, Hex(a.col), false, g, PrimitiveType.Cube, true);
+                else PicBox(at + inward * .135f, size, PIC_POSTER + PosterOf(a.col, at), Hex(a.col), false, g);   // a rock poster in that colour (NMLook.cs)
             }
         }
 

@@ -104,6 +104,44 @@ namespace NightMaintenance
         [Tooltip("Low growls while one is still there.")] public AudioClip dogGrowl;
         [Tooltip("Happy panting when it's petted.")] public AudioClip dogPant;
 
+        [Serializable]
+        public class SurfaceSlot
+        {
+            [Tooltip("Your texture (empty = the game's own). It tiles: one repeat every 'tile metres'.")] public Texture2D texture;
+            [Tooltip("Its normal map (optional; set its Texture Type to Normal map).")] public Texture2D normalMap;
+            [Tooltip("How many metres one repeat of the texture covers.")] public float tileMetres = 2f;
+        }
+
+        [Header("SURFACES (NMLook.cs). Empty = the game's own generated texture. Rebuild the scene after changing one")]
+        [Tooltip("Most rooms' and the halls' floors.")] public SurfaceSlot floorTiles = new SurfaceSlot();
+        [Tooltip("The party room, arcade, ticket booth, VIP lounge, sound booth and party pit.")] public SurfaceSlot carpet = new SurfaceSlot();
+        [Tooltip("The stages' floors.")] public SurfaceSlot stageBoards = new SurfaceSlot();
+        [Tooltip("The dining area's floor.")] public SurfaceSlot checkerFloor = new SurfaceSlot();
+        [Tooltip("The kitchen's floor.")] public SurfaceSlot kitchenTiles = new SurfaceSlot();
+        [Tooltip("Most walls.")] public SurfaceSlot plasterWalls = new SurfaceSlot();
+        [Tooltip("The restrooms', kitchen's and freezer's walls (and the restrooms' floors).")] public SurfaceSlot wallTiles = new SurfaceSlot();
+        [Tooltip("The back alley's walls.")] public SurfaceSlot brick = new SurfaceSlot();
+        [Tooltip("The generator room, maintenance hatch, parts & service and the alley's ground.")] public SurfaceSlot concrete = new SurfaceSlot();
+        [Tooltip("Every ceiling.")] public SurfaceSlot ceilingTiles = new SurfaceSlot();
+        [Tooltip("Brown furniture.")] public SurfaceSlot wood = new SurfaceSlot();
+        [Tooltip("Grey furniture.")] public SurfaceSlot metal = new SurfaceSlot();
+        [Tooltip("Everything else (a light grime).")] public SurfaceSlot plain = new SurfaceSlot();
+
+        public SurfaceSlot Surface(Surf s)
+        {
+            switch (s)
+            {
+                case Surf.Floor: return floorTiles; case Surf.Carpet: return carpet; case Surf.Stage: return stageBoards; case Surf.Checker: return checkerFloor;
+                case Surf.Quarry: return kitchenTiles; case Surf.Plaster: return plasterWalls; case Surf.WallTile: return wallTiles; case Surf.Brick: return brick;
+                case Surf.Concrete: return concrete; case Surf.Ceiling: return ceilingTiles; case Surf.Wood: return wood; case Surf.Metal: return metal;
+            }
+            return plain;
+        }
+
+        [Header("YOUR MODELS FOR THE GAME'S OWN (empty = the game's). They replace them when the game starts")]
+        [Tooltip("Every arcade cabinet. Feet at 0, front facing +Z.")] public GameObject arcadeCabinetModel;
+        [Tooltip("The office's three monitor casings. Pivot at the middle of the screen, front facing +Z. The screens themselves stay (the cameras, the radar and the camera fault show on them).")] public GameObject officeMonitorModel;
+
         [Header("Props placed when the game starts")]
 
         public List<Prop> props = new List<Prop>();

@@ -390,7 +390,7 @@ namespace NightMaintenance
             D("nw", "corr2w", "dining", 'x', -18.35f, -37.125f, 2.6f).arch = true; D("ne", "corr2e", "dining", 'x', -2.35f, -37.125f, 2.6f).arch = true; D("d2", "corr", "dining", 'z', -17.5f, -5.85f, 1.8f, false, LOCK);
             D("dv", "dining", "vHall", 'x', -18.35f, -30f, 1.6f, false, LOCK); D("dk", "dining", "kHall", 'x', -2.35f, -30f, 1.6f, false, LOCK);
             D("kk", "kitchen", "kHall", 'x', .25f, -33f, 1.6f, false, LOCK); D("kf", "kitchen", "freezer", 'z', -27f, 5.25f, 1.6f, false, LOCK);
-            D("fc", "freezer", "corr", 'z', -17.5f, 4.0f, 1.6f, false, LOCK);
+            // (the freezer is only reached through the kitchen)
             D("mc", "manager", "corr2e", 'z', -35.5f, 13.75f, 1.6f, false, LOCK); D("mv", "manager", "vip", 'z', -26.5f, 13.75f, 1.6f, false, LOCK);
             D("vc", "vip", "corr", 'z', -17.5f, 13.75f, 1.6f, false, LOCK);
             // bottom row

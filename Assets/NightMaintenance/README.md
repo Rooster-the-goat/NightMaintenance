@@ -235,6 +235,28 @@ Every Night Shift starts on the **Choose Your Role** cards (the clock waits unti
   - At a rack: E takes the emptiest, or a number key to choose. The racks' spots are in the `SOURCES` table at the top of NMSupplies.cs: move them there if one ends up inside furniture.
 - Tips go into the team wallet when the night ends. Cast and Props: `rushKnock`, `rushScare`, `rushBell` (empty = stand-in beeps); the peekers use crank's and skitter's models from Animatronics.
 
+## The look (NMLook.cs)
+- Every texture is made in code the first time the scene is built, and saved in `Materials/Generated`. Floors, walls and ceilings tile by the metre and have normal maps:
+  - **Floors:** vinyl tiles in most rooms, checkerboard in the dining area, quarry tiles in the kitchen, stage boards on both stages, small tiles in the restrooms and freezer, and concrete in the back rooms.
+  - **Rock-star carpet:** neon stars, bolts and rings on dark purple. It's in the party room, arcade, ticket booth, VIP lounge, sound booth and party pit.
+  - **Walls:** plaster, wall tiles, brick in the alley and concrete. The ceilings are acoustic tiles.
+  - **Furniture:** picks wood grain (browns), brushed metal (greys) or a light grime (everything else) by its colour.
+- **Your own textures:** NMCast > **SURFACES**. Fill a slot (texture, optional normal map, metres per repeat) and the scene rebuilds with it.
+- **The rock show:** the main stage has speaker stacks, amps, a drum kit, a mic for each of the band, a lighting truss with three coloured spotlights on the band, and neon stars and bolts on the backdrop. The encore stage has speakers, an amp, a mic and a big neon star. It's an original glam-rock band, not anyone else's characters.
+- **The band:** the animatronics' stand-ins now have elbows and knees, hands, platform boots, shoulder pads, a star on the chest, teeth and brows. Each also has its own look and instrument:
+  - mopsy: bass
+  - thump: drumsticks
+  - crank: star guitar and star shades
+  - drip: mic and scarf
+  - rattle: keytar
+  - honk: top hat and tambourine
+  - hum: headphones
+- **Arcade cabinets:** side art, glowing edges, a coin door, a sloped control panel with a stick and buttons, a tipped-back screen showing one of four pixel-art games, and a lit marquee.
+- **The office monitors:** CRT casings with a bezel, vents, a power light and knobs. The side screens idle on a green system screen.
+- **Posters:** rock posters (stars, guitars, bolts, records, mics, a band) in each poster's colour.
+- **Your models instead:** NMCast > *arcadeCabinetModel* (feet at 0, front +Z) and *officeMonitorModel* (pivot at the middle of the screen, front +Z) replace the game's own when the game starts. Any other piece can be removed or swapped in the map editor's PROPS tab.
+- The **freezer** is now only reached through the kitchen. Its door to the back corridor is gone.
+
 ## MAP EDITOR (NMMapData.cs, NMMapEdits.cs, NMMapEdit.cs, Editor/NMMapEditorWindow.cs)
 You can move the props and decor, the animatronics' start spots and patrol points, the task spots and the fault panels. You can also set up the night's tasks and faults without touching code. Everything is saved in **Assets/NightMaintenance/NMMap.asset**. A rebuild never overwrites it, so your edits stay when you reload the scene. When an editor first opens, it copies the map as it is into that file. Nothing moves when it does this.
 - **In Unity: Night Maintenance > Map Editor.** It has six tabs:

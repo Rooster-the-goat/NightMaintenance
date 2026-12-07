@@ -26,7 +26,8 @@ namespace NightMaintenance
         public void EditorParse() { ParseMap(); }   // (the Unity map editor: the building's numbers, without building it)
         public void EditorSetMap(NMMapData d) { mapAsset = d; }
         public List<Transform> PropTfs => propTfs;
-        bool MapChanged => map != null && builtMapStamp != map.Stamp();
+        bool MapChanged => map != null && builtMapStamp != MapStampNow;
+        string MapStampNow => (map != null ? map.Stamp() : "") + LookStamp();   // (your surfaces too, NMLook.cs)
         public static string MapFile => Path.Combine(Application.persistentDataPath, "nm_map.json");
 
         // the asset, or (in a build) the in-game editor's saved file on top of it

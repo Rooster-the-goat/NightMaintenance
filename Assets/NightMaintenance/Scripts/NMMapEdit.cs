@@ -55,7 +55,7 @@ namespace NightMaintenance
                 BuildBlockers();
                 RebuildFaultPanels();
                 if (navSurface != null) navSurface.BuildNavMesh();
-                builtMapStamp = map.Stamp();
+                builtMapStamp = MapStampNow;
                 ShowToast("Map saved");
             }
             else
