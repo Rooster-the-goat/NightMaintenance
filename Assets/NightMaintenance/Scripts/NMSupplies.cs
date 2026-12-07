@@ -152,7 +152,7 @@ namespace NightMaintenance
             if (!SuppliesOn) return;
             if (j.ty == JobType.Cook)
             {
-                foreach (var k in DISH_STOCK[Mathf.Clamp(Dish(j.pa), 0, 2)]) SetStock(k, stock[k] - 1);
+                foreach (var dk in DISH_STOCK[Mathf.Clamp(Dish(j.pa), 0, 2)]) SetStock(dk, stock[dk] - 1);
                 if (j.pa.Length > 3 && j.pa[3] == 1) SetStock(K_CUPS, stock[K_CUPS] - 1);
                 if (j.pa.Length > 2 && j.pa[2] == 1) SetStock(K_BEANS, stock[K_BEANS] - 1);
                 if (j.pa.Length > 2 && j.pa[2] == 2) SetStock(K_CORN, stock[K_CORN] - 1);
