@@ -297,7 +297,11 @@ namespace NightMaintenance
                 Bx(t, new Vector3(0, -0.24f, 0), new Vector3(0.78f, 0.04f, 0.04f), frame);
                 Bx(t, new Vector3(-0.37f, 0, 0), new Vector3(0.04f, 0.52f, 0.04f), frame);
                 Bx(t, new Vector3(0.37f, 0, 0), new Vector3(0.04f, 0.52f, 0.04f), frame);
-                for (int k = 0; k < 5; k++) Bx(t, new Vector3(0, -0.16f + k * 0.08f, 0.005f), new Vector3(0.7f, 0.02f, 0.012f), slat);   // slats you can see through
+                for (int k = 0; k < 5; k++) { Bx(t, new Vector3(0, -0.16f + k * 0.08f, 0.005f), new Vector3(0.7f, 0.02f, 0.045f), slat); t.GetChild(t.childCount - 1).localRotation = Quaternion.Euler(-35, 0, 0); }   // angled louvres you can see through
+                Bx(t, new Vector3(0, 0, -0.012f), new Vector3(0.88f, 0.62f, 0.01f), new Color(0.47f, 0.49f, 0.52f));   // the flange against the wall
+                foreach (float sx in new[] { -0.4f, 0.4f }) Bx(t, new Vector3(sx, 0, -0.12f), new Vector3(0.02f, 0.5f, 0.2f), dark);   // the duct's sides going back
+                foreach (float sy in new[] { -0.25f, 0.25f }) Bx(t, new Vector3(0, sy, -0.12f), new Vector3(0.78f, 0.02f, 0.2f), dark);
+                foreach (float sx in new[] { -0.37f, 0.37f }) foreach (float sy in new[] { -0.24f, 0.24f }) Bx(t, new Vector3(sx, sy, 0.024f), new Vector3(0.022f, 0.022f, 0.008f), new Color(0.82f, 0.82f, 0.85f));   // screws
             }
             // scenes built before the office vent moved up: lift it clear of the calendar
             Transform grp = null;
@@ -327,6 +331,15 @@ namespace NightMaintenance
                 var st = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(st.GetComponent<Collider>()); st.transform.SetParent(g.transform, false);
                 st.transform.localPosition = new Vector3(0, -0.4f, -0.6f); st.transform.localScale = new Vector3(1.02f, 0.12f, 0.5f);
                 st.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.9f, 0.75f, 0.1f));
+                foreach (float ry in new[] { -0.1f, 0.2f })   // stiffening ribs across it, and a pull handle
+                {
+                    var rb = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(rb.GetComponent<Collider>()); rb.transform.SetParent(g.transform, false);
+                    rb.transform.localPosition = new Vector3(0, ry, -0.6f); rb.transform.localScale = new Vector3(1.0f, 0.06f, 0.6f);
+                    rb.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.24f, 0.25f, 0.28f));
+                }
+                var hd = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(hd.GetComponent<Collider>()); hd.transform.SetParent(g.transform, false);
+                hd.transform.localPosition = new Vector3(0, 0.38f, -1.4f); hd.transform.localScale = new Vector3(0.3f, 0.06f, 1.2f);
+                hd.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.7f, 0.72f, 0.75f));
                 ventDoorTf = g.transform;
                 ventSealTf = new GameObject("Vent seal").transform; ventSealTf.SetParent(transform, false);
                 for (int k = 0; k < 3; k++)

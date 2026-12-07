@@ -210,6 +210,14 @@ namespace NightMaintenance
                 foreach (var q in ds) { segs.Add((s, q.m - q.w / 2)); s = q.m + q.w / 2; }
                 segs.Add((s, a1));
                 float wc = c + inw * .05f;
+                // trim on this room's face of the wall: along the wall at cAl, height cY, cLen long, cH tall, cD deep (out from the face)
+                float fc = c + inw * .1f;
+                void Casing(float cAl, float cY, float cLen, float cH, float cD, Color cCol)
+                {
+                    if (ax == 'z') Box(new Vector3(cAl, cY, fc + inw * cD / 2), new Vector3(cLen, cH, cD), cCol, false, g);
+                    else Box(new Vector3(fc + inw * cD / 2, cY, cAl), new Vector3(cD, cH, cLen), cCol, false, g);
+                }
+                var trimCol = Color.Lerp(R.wall, new Color(.12f, .11f, .1f), .55f); trimCol.a = 1;
                 foreach (var (s0, s1) in segs)
                 {
                     float L = s1 - s0; if (L <= .01f) continue; float m = (s0 + s1) / 2;
@@ -233,8 +241,18 @@ namespace NightMaintenance
                             Box(new Vector3(wc, sill / 2, q.m), new Vector3(.1f, sill, q.w), R.wall, true, g);
                             Box(new Vector3(wc, head + (h - head) / 2, q.m), new Vector3(.1f, h - head, q.w), R.wall, true, g);
                         }
+                        // its frame on this side: a casing round the opening and a sill ledge you could rest a coffee on
+                        var winCol = new Color(.32f, .33f, .36f);
+                        Casing(q.m, head + .04f, q.w + .16f, .08f, .03f, winCol);
+                        foreach (int sg in new[] { -1, 1 }) Casing(q.m + sg * (q.w / 2 + .04f), (sill + head) / 2, .08f, head - sill + .16f, .03f, winCol);
+                        Casing(q.m, sill - .015f, q.w + .2f, .03f, .14f, winCol);
                         if (ri == q.a)
                         {
+                            // a mullion down the middle of the glass, and a rubber seal round it
+                            Box(ax == 'z' ? new Vector3(q.m, (sill + head) / 2, q.c) : new Vector3(q.c, (sill + head) / 2, q.m),
+                                ax == 'z' ? new Vector3(.04f, head - sill, .07f) : new Vector3(.07f, head - sill, .04f), winCol, false, g);
+                            foreach (float sy in new[] { sill + .01f, head - .01f })
+                                Box(ax == 'z' ? new Vector3(q.m, sy, q.c) : new Vector3(q.c, sy, q.m), ax == 'z' ? new Vector3(q.w, .02f, .06f) : new Vector3(.06f, .02f, q.w), new Color(.08f, .08f, .09f), false, g);
                             var glass = Box(ax == 'z' ? new Vector3(q.m, (sill + head) / 2, q.c) : new Vector3(q.c, (sill + head) / 2, q.m),
                                             ax == 'z' ? new Vector3(q.w, head - sill, .04f) : new Vector3(.04f, head - sill, q.w), new Color(0.25f, 0.32f, 0.36f), true, g);
                             glass.name = "Window glass";
@@ -268,7 +286,14 @@ namespace NightMaintenance
                         float pm = q.m + sg * q.w / 2;
                         if (ax == 'z') Box(new Vector3(pm, 1.15f, wc), new Vector3(.08f, 2.3f, .16f), new Color(0.16f, 0.15f, 0.13f), false, g);
                         else Box(new Vector3(wc, 1.15f, pm), new Vector3(.16f, 2.3f, .08f), new Color(0.16f, 0.15f, 0.13f), false, g);
+                        // a moulded casing round the opening on this side, a plinth block at its foot and a scuffed kick guard
+                        Casing(pm + sg * .06f, 1.18f, .12f, 2.36f, .025f, trimCol);
+                        Casing(pm + sg * .06f, .1f, .14f, .2f, .035f, Color.Lerp(trimCol, Color.black, .3f));
+                        Casing(pm + sg * .005f, .45f, .03f, .9f, .04f, new Color(.62f, .64f, .67f));
                     }
+                    if (q.office == '\0') Casing(q.m, 2.36f, q.w + .24f, .1f, .03f, trimCol);   // the head casing (the office doors run to the ceiling)
+                    if (ri == q.a)   // a steel threshold strip, once per doorway
+                        Box(ax == 'z' ? new Vector3(q.m, .005f, q.c) : new Vector3(q.c, .005f, q.m), ax == 'z' ? new Vector3(q.w, .012f, .22f) : new Vector3(.22f, .012f, q.w), new Color(.55f, .56f, .58f), false, g);
                 }
             }
             // the walls: their surface (plaster, tiles, brick, concrete), tiling by the metre (NMLook.cs)
@@ -436,7 +461,9 @@ namespace NightMaintenance
             // the office's vent, high on the front wall above the fan's box
             var v = faultSpots[F_FAN].d; v.y = OFFICE_VENT_Y;   // up above the calendar
             Box(v, new Vector3(0.7f, 0.45f, 0.06f), new Color(.6f, .62f, .64f), false, g);
-            for (int k = 0; k < 5; k++) Box(v + new Vector3(0, -0.16f + k * 0.08f, -0.035f), new Vector3(0.62f, 0.025f, 0.02f), new Color(.2f, .2f, .22f), false, g);
+            Box(v + new Vector3(0, 0, -.028f), new Vector3(.62f, .37f, .01f), new Color(.03f, .03f, .035f), false, g);   // the dark duct behind
+            for (int k = 0; k < 5; k++) Box(v + new Vector3(0, -0.16f + k * 0.08f, -0.035f), new Vector3(0.62f, 0.025f, 0.05f), new Color(.2f, .2f, .22f), false, g).transform.localRotation = Quaternion.Euler(35, 0, 0);   // angled louvres
+            foreach (int sx in new[] { -1, 1 }) foreach (int sy in new[] { -1, 1 }) Box(v + new Vector3(sx * .31f, sy * .19f, -.032f), new Vector3(.025f, .006f, .025f), new Color(.8f, .8f, .82f), false, g, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);   // screws
             // the warning lamp on the desk, left of the camera map
             var lamp = Box(V(-1.0f, 0.8f, 0.62f), new Vector3(0.07f, 0.06f, 0.07f), new Color(.25f, .06f, .05f), false, g, PrimitiveType.Sphere);
             lamp.name = "Fault lamp";
