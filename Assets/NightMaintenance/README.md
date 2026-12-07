@@ -267,6 +267,14 @@ Every Night Shift starts on the **Choose Your Role** cards (the clock waits unti
   - **Small props (scene version 17):** the bunting has triangle pennants on a sagging string, and the balloons are shiny, with knots and strings down to a weight. Plants have long leaves, a rim and soil. Bins have ribs, a bag lip and a swing lid. The mop bucket has a wringer, casters and a wet-floor sign beside it, and the desk plush has ears, a muzzle, arms, feet and a star.
   - **Stand-in guards and torch:** used only when NMCast has no guard .glb or hand model. The guard has a uniform in the player's colour, trousers, boots, a duty belt, a radio, a badge, a cap with a peak, and the torch held out in the right hand. The first-person stand-in torch has knurling, a switch, a flared head, a chrome bezel and a strap loop. Your own guard models are untouched.
   - **Your guard models (guard_male.glb / guard_female.glb):** the faces are reshaped. The nose is smaller (pulled in by how far it sticks out), with wings either side, and there are cheekbones, slimmer cheeks, smile lines, fuller lips, a groove above the lip and a stronger chin. The eyes and eyelids are left alone. Shirts, trousers, jackets and ponchos have folds at the elbows, shoulders, knees and ankles, and the shirts gather at the belt. The clothes, skin, boots, belts, pouches, gloves and hats now have UVs in metres and tangents. NMGuardCloth.cs gives them fine detail: poplin shirts, twill or denim trousers, ripstop jackets, cordura or hi-vis mesh vests, leather grain, knit beanies and skin pores, all still tinted by the wardrobe colours. The originals are backed up in the project files (unity-port/backups), with the script that made the changes.
+  - **Pirate cove, party room and back rooms (scene version 18):**
+    - Pirate cove: a plank deck, a sagging rope rail, a ship's wheel, a treasure chest spilling gold, a hooped barrel, an anchor on the wall, curtain folds with gold tie-backs, a fringed valance and a frame on the sign.
+    - Party room: pennant bunting, balloon strings to a weight, icing drips and lit candles on the cake, and ribbons and bows on the presents.
+    - Arcade: a shelf of plush prizes, a ticket dispenser and a lit PRIZES sign behind the counter.
+    - Parts & Service: shelf uprights, yellow edges and bin labels, plus a vice, tools and a work lamp on the bench.
+    - Generator: a skid frame, cooling fins, a control panel with gauges, lights and a stop button, an exhaust stack, a day tank with a fuel line, cables, floor hazard stripes and a fire extinguisher.
+    - Alley: dumpster lids, lifting pockets, wheels and rust, tied bin bags, puddles, a drainpipe and a pallet.
+    - Maintenance hatch: spokes on its wheel and bolts round the rim.
   - **Lockers:** a handle, a padlock, a number plate, hinges, low vents, a top lip and feet.
 
 ## MAP EDITOR (NMMapData.cs, NMMapEdits.cs, NMMapEdit.cs, Editor/NMMapEditorWindow.cs)

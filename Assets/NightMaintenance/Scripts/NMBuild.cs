@@ -625,6 +625,7 @@ namespace NightMaintenance
             foreach (var z in new[] { -27.15f, -29.85f }) WC(dn, "#4a1a66", 6.1f, 1.6f, z, .5f, 3.2f, .3f);
             Box(V(7.93f, 3.0f, -28.5f), new Vector3(.02f, .5f, 2.4f), new Color(0.75f, 0.3f, 0.9f), false, dn, PrimitiveType.Cube, true);   // PIRATE COVE sign
             WC(dn, "#5e1018", -6.8f, 1.9f, -31.2f, MXw(-6.8f, -31.2f, .6f), 3.8f, MZw(-6.8f, -31.2f, .5f));   // the curtain you can hide behind
+            DressPirateCove(dn);   // planks, a rope rail, a ship's wheel, a treasure chest, a barrel, an anchor, curtain folds
             BuildRockStage(dn);   // the band's gear, the lighting truss and the neon (NMLook.cs)
             BuildDecor(P);   // the extra furniture and wall art for the bigger rooms
             BuildClutter(P); // and the storage piled up in Parts & Service, the generator room and the alley
@@ -648,6 +649,7 @@ namespace NightMaintenance
             WS(pt, "#26262c", -13.3f, 1.12f, -22.2f, .36f, .33f, .32f);
             foreach (var x in new[] { -16.4f, -9.6f }) Locker(pt, x, -17.85f, Mathf.PI);
             WB(pt, "#6b4f2c", -9.2f, .5f, -25.2f, 1, 1, 1);
+            DressPartsRoom(pt);
             // ---- restrooms: three stalls along the north wall
             var rs = Group("Restrooms", Vector3.zero, P);
             for (int i = 0; i < 4; i++) WB(rs, "#5a7a8a", -17.6f + i * 1.55f, 1, -34.2f, .05f, 2, 1.6f);
@@ -707,6 +709,7 @@ namespace NightMaintenance
             int ci = 0; foreach (var z in new[] { -27.6f, -29.0f, -31.6f, -33.0f }) Cab(17.5f, z, -Mathf.PI / 2, ci++);
             ci = 1; foreach (var x in new[] { 9.6f, 11.0f, 12.4f }) Cab(x, -34.5f, 0, ci++);
             WB(ar, "#3a2a1a", 15.2f, .5f, -34.4f, 2.4f, 1, .8f); Box(V(15.2f, 1.1f, -34.4f), new Vector3(MXw(15.2f, -34.4f, 2.3f), .2f, MZw(15.2f, -34.4f, .7f)), Hex("#8ac"), false, ar);   // prize counter
+            DressPrizeCounter(ar);
             // ---- generator room
             var gn = Group("Generator room", Vector3.zero, P);
             WB(gn, "#3a4a3a", -22, .8f, -18.4f, 3.6f, 1.6f, 1.6f); WB(gn, "#2a3a2a", -22, 1.65f, -18.4f, 3.4f, .1f, 1.4f);
@@ -715,11 +718,13 @@ namespace NightMaintenance
             WS(gn, "#ff8a20", -22, 1.85f, -17.6f, .08f, .08f, .08f, true);
             Box(V(-22, 2.3f, -20.94f), new Vector3(1.8f, .45f, .02f), new Color(1f, 0.85f, 0.3f), false, gn, PrimitiveType.Cube, true);   // DANGER sign
             Locker(gn, -25.6f, -13.4f, Mathf.PI / 2);
+            DressGenerator(gn);
             // ---- back alley
             var al = Group("Back alley", Vector3.zero, P);
             WB(al, "#2f5a3a", 23.2f, .65f, -19.9f, 2.4f, 1.3f, 1.1f); WB(al, "#24442c", 23.2f, 1.32f, -19.9f, 2.5f, .06f, 1.2f);   // dumpster
             for (int i = 0; i < 4; i++) WS(al, "#151515", 25.1f - i * .35f, .25f, -20.4f + (i % 2) * .2f, .45f, .5f, .4f);
             WC(al, "#333", 25.2f, 2.2f, -12.6f, .08f, 4.4f, .08f); WS(al, "#ffd8a0", 24.9f, 4.3f, -12.6f, .16f, .16f, .16f, true);
+            DressAlley(al);
             raw = true;
             BuildNewRooms(P);
             raw = false;
@@ -795,9 +800,8 @@ namespace NightMaintenance
             WC(pr, "#f0d8e0", -24.95f, 1.05f, -13.72f, .5f, .3f, .5f); WC(pr, "#e84a7a", -24.95f, 1.24f, -13.72f, .4f, .1f, .4f);
             for (int i = 0; i < 4; i++) WC(pr, "#fff8d0", -25.1f + i * .1f, 1.36f, -13.72f, .02f, .14f, .02f);
             for (int i = 0; i < 5; i++) WB(pr, PARTY_COLS[i % 6], -26.2f + (i % 3) * .3f, .15f + (i / 3) * .3f, -13.9f, .3f, .3f, .3f);   // presents
-            for (int i = 0; i < 14; i++)
-                Box(VR(-28.5f + i * .55f, 2.9f - Mathf.Sin(i / 13f * Mathf.PI) * .35f, -14.0f), new Vector3(.3f, .02f, .3f), Hex(PARTY_COLS[i % 6]), false, pr, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);
             for (int i = 0; i < 6; i++) WS(pr, PARTY_COLS[i % 6], -28.4f + (i % 2) * .3f, 2.2f + i * .15f, -13.8f + (i / 2) * .2f, .4f, .48f, .4f);
+            DressPartyRoom(pr);   // pennant bunting, balloon strings, the cake's icing and flames, ribbons on the presents
             // ---- record arcade's south half: two more cabinets
             var an = Group("Record arcade (south)", Vector3.zero, P);
             int ci = 2; foreach (var x in new[] { -38.6f, -37.2f }) Cabinet(an, x, .6f, Mathf.PI, ci++);
@@ -883,6 +887,8 @@ namespace NightMaintenance
             for (int i = 0; i < 8; i++) WB(hc, i % 2 == 0 ? "#d8b020" : "#1a1a1a", 12.2f + i * .3f, .005f, -.35f, .3f, .01f, .2f);
             foreach (var z in new[] { -4.9f, -4.5f }) WB(hc, "#5a5a5e", 13.25f, 2.65f, z, 8f, .14f, .14f);
             WB(hc, "#6a4a2a", 13.25f, 2.55f, .9f, 8f, .1f, .1f);
+            for (int sp = 0; sp < 4; sp++) WB(hc, "#2a2a2e", 13.25f, .3f, -1.5f, .62f, .03f, .05f).transform.localRotation = Quaternion.Euler(0, sp * 45, 0);   // the hand wheel's spokes
+            for (int bo = 0; bo < 12; bo++) { float ba = bo * Mathf.PI / 6; Box(V(13.25f + Mathf.Sin(ba) * .72f, .17f, -1.5f + Mathf.Cos(ba) * .72f), new Vector3(.05f, .03f, .05f), new Color(.6f, .6f, .62f), false, hc, PrimitiveType.Cylinder); }   // bolts round the rim
         }
 
         static readonly string[] PARTY_COLS = { "#d43", "#3a6", "#36c", "#db3", "#a4c", "#3cc" };
@@ -1000,6 +1006,171 @@ namespace NightMaintenance
             // the pantry door's handle and name plate
             Box(V(17.02f, 1.1f, -19.0f), new Vector3(.03f, .3f, .03f), steel, false, kt, PrimitiveType.Cylinder);
             Box(V(17.02f, 1.85f, -19.4f), new Vector3(.01f, .1f, .35f), new Color(.9f, .88f, .8f), false, kt);
+        }
+
+        // ---- the pirate cove (old-layout web coordinates; the platform's front faces west, into the dining area) ----
+        void DressPirateCove(Transform dn)
+        {
+            var wood = Hex("#5a3c22"); var dark = Hex("#2a1a0c"); var gold = new Color(1f, .8f, .3f); var rope = Hex("#c8a870");
+            for (int i = 0; i < 8; i++) WB(dn, "#2a1a0c", 6.95f, .505f, -29.7f + i * .34f, 2.08f, .01f, .02f);   // the deck's plank lines
+            float[] pz = { -29.65f, -28.95f, -28.05f, -27.35f };
+            for (int i = 0; i < pz.Length; i++)   // a rope rail along the front edge, sagging between posts
+            {
+                WC(dn, "#4a3018", 5.98f, .8f, pz[i], .08f, .6f, .08f); WS(dn, "#4a3018", 5.98f, 1.12f, pz[i], .1f, .08f, .1f);
+                if (i < pz.Length - 1)
+                {
+                    float mz = (pz[i] + pz[i + 1]) / 2;
+                    Rope(V(5.98f, 1.06f, pz[i]), V(5.98f, .96f, mz), .012f, rope, dn); Rope(V(5.98f, .96f, mz), V(5.98f, 1.06f, pz[i + 1]), .012f, rope, dn);
+                }
+            }
+            // a ship's wheel on a post, facing the room
+            var w = Group("Ship's wheel", V(7.3f, .5f, -29.35f), dn, -90f);
+            Box(new Vector3(0, .35f, 0), new Vector3(.1f, .7f, .1f), dark, false, w);
+            var wh = Group("Wheel", new Vector3(0, .95f, .08f), w);
+            Box(Vector3.zero, new Vector3(.12f, .04f, .12f), wood, false, wh, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);
+            for (int s = 0; s < 8; s++)
+            {
+                var sp = Box(Vector3.zero, new Vector3(.03f, .84f, .03f), wood, false, wh); sp.transform.localRotation = Quaternion.Euler(0, 0, s * 22.5f);
+                float a = s * 45 * Mathf.Deg2Rad;
+                var hd = Box(new Vector3(Mathf.Sin(a) * .47f, Mathf.Cos(a) * .47f, 0), new Vector3(.04f, .06f, .04f), wood, false, wh, PrimitiveType.Capsule); hd.transform.localRotation = Quaternion.Euler(0, 0, -s * 45);   // handles
+            }
+            for (int s = 0; s < 16; s++)   // the rim
+            {
+                float a = (s + .5f) * 22.5f * Mathf.Deg2Rad;
+                var rm = Box(new Vector3(Mathf.Sin(a) * .33f, Mathf.Cos(a) * .33f, 0), new Vector3(.13f, .05f, .05f), wood, false, wh); rm.transform.localRotation = Quaternion.Euler(0, 0, -(s + .5f) * 22.5f + 90);
+            }
+            // a treasure chest, lid propped open, gold spilling out
+            var ch = Group("Treasure chest", V(7.45f, .5f, -27.55f), dn, -90f);
+            Box(new Vector3(0, .17f, 0), new Vector3(.62f, .34f, .4f), wood, false, ch);
+            var lid = Group("Lid", new Vector3(0, .34f, -.2f), ch); lid.localRotation = Quaternion.Euler(-60, 0, 0);
+            Box(new Vector3(0, 0, .2f), new Vector3(.4f, .31f, .4f), wood, false, lid, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(0, 0, 90);
+            foreach (float bx in new[] { -.22f, .22f }) Box(new Vector3(bx, .17f, 0), new Vector3(.04f, .35f, .41f), new Color(.8f, .64f, .24f), false, ch);   // brass bands
+            Box(new Vector3(0, .26f, .205f), new Vector3(.07f, .09f, .02f), gold, false, ch);   // the lock
+            for (int c = 0; c < 9; c++) Box(new Vector3(-.22f + (c % 5) * .11f, .35f + (c / 5) * .03f, -.05f + (c % 3) * .07f), new Vector3(.12f, .05f, .12f), gold, false, ch, PrimitiveType.Sphere, c % 4 == 0);   // a heap of coins
+            for (int c = 0; c < 6; c++) Box(new Vector3(.36f + (c % 3) * .07f, .01f, .1f + c * .04f), new Vector3(.05f, .008f, .05f), gold, false, ch, PrimitiveType.Cylinder);   // and a few spilt on the deck
+            // a barrel with iron hoops, and an anchor on the wall
+            WC(dn, "#6a4628", 7.6f, .9f, -28.45f, .5f, .8f, .5f);
+            foreach (float hy in new[] { .62f, .9f, 1.18f }) WC(dn, "#2a2a2a", 7.6f, hy, -28.45f, .52f, .04f, .52f);
+            var an = Group("Anchor", V(7.96f, 1.9f, -27.6f), dn, -90f);
+            Box(new Vector3(0, 0, 0), new Vector3(.07f, .8f, .04f), Hex("#3a3e44"), false, an);
+            Box(new Vector3(0, .33f, 0), new Vector3(.4f, .06f, .04f), Hex("#3a3e44"), false, an);
+            Box(new Vector3(0, .46f, 0), new Vector3(.14f, .14f, .03f), Hex("#3a3e44"), false, an, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);
+            foreach (int sd in new[] { -1, 1 }) { var arm = Box(new Vector3(sd * .17f, -.33f, 0), new Vector3(.06f, .36f, .04f), Hex("#3a3e44"), false, an); arm.transform.localRotation = Quaternion.Euler(0, 0, sd * 55); }
+            // the curtains: deep folds, gold tie-backs, a valance with a fringe; and a frame round the sign
+            foreach (float cz in new[] { -27.15f, -29.85f })
+            {
+                for (int f = 0; f < 4; f++) WC(dn, "#3a1050", 6.1f + ((f % 2) * 2 - 1) * .08f, 1.6f, cz - .12f + f * .08f, .1f, 3.2f, .1f);
+                WC(dn, "#e8c040", 6.1f, 1.2f, cz, .56f, .06f, .36f);
+            }
+            WB(dn, "#4a1a66", 6.1f, 3.3f, -28.5f, .3f, .35f, 3.2f);
+            for (int f = 0; f < 24; f++) WB(dn, "#e8c040", 6.0f, 3.08f, -30.05f + f * .13f, .02f, .1f, .02f);
+            Box(V(7.95f, 3.0f, -28.5f), new Vector3(.03f, .62f, MZw(7.95f, -28.5f, 2.52f)), dark, false, dn);
+        }
+
+        // ---- the arcade's prize counter: a shelf of plush prizes behind it, a ticket dispenser, a lit sign ----
+        void DressPrizeCounter(Transform ar)
+        {
+            WB(ar, "#2a1a10", 15.2f, 1.55f, -34.85f, 2.4f, .04f, .3f); WB(ar, "#2a1a10", 15.2f, 2.05f, -34.85f, 2.4f, .04f, .3f);
+            for (int i = 0; i < 12; i++)
+            {
+                float px = 14.15f + (i % 6) * .42f, py = i < 6 ? 1.68f : 2.18f;
+                WS(ar, PARTY_COLS[(i * 5) % 6], px, py, -34.85f, .2f, .24f, .18f); WS(ar, PARTY_COLS[(i * 5) % 6], px, py + .17f, -34.85f, .15f, .14f, .14f);   // a little plush
+                WS(ar, "#111", px - .03f, py + .19f, -34.78f, .02f, .02f, .01f); WS(ar, "#111", px + .03f, py + .19f, -34.78f, .02f, .02f, .01f);
+            }
+            WB(ar, "#c8281e", 14.15f, 1.3f, -34.4f, .2f, .2f, .2f); WB(ar, "#f0e0a0", 14.15f, 1.22f, -34.29f, .1f, .03f, .02f);   // the ticket dispenser
+            Box(V(15.2f, 2.5f, -34.9f), new Vector3(1.2f, .3f, .03f), new Color(1f, .85f, .2f), false, ar, PrimitiveType.Cube, true);   // PRIZES
+        }
+
+        // ---- Parts & Service: uprights and lips on the shelving, the workbench's vice, tools and lamp ----
+        void DressPartsRoom(Transform pt)
+        {
+            WB(pt, "#4a3a26", -17.55f, 1.2f, -22f, .7f, 2.4f, .08f);   // a middle upright
+            for (int r = 0; r < 3; r++) WB(pt, "#d8b020", -17.2f, .63f + r * .75f, -22f, .02f, .04f, 6f);   // yellow shelf edges
+            for (int i = 0; i < 9; i++) WB(pt, "#f0ece0", -17.19f, .58f + (i % 3) * .75f, -24.6f + (i / 3) * 2.2f, .01f, .04f, .14f);   // bin labels
+            var steel = new Color(.6f, .62f, .66f);
+            Box(V(-12.0f, 1.0f, -21.75f), new Vector3(.18f, .12f, .12f), Hex("#2a4a8a"), false, pt);   // a vice on the bench's corner
+            Box(V(-12.0f, 1.08f, -21.68f), new Vector3(.2f, .04f, .03f), steel, false, pt);
+            Box(V(-12.0f, 1.0f, -21.6f), new Vector3(.015f, .015f, .22f), steel, false, pt, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(0, 90, 90);
+            Box(V(-13.9f, .93f, -22.0f), new Vector3(.25f, .02f, .05f), steel, false, pt);   // a spanner
+            Box(V(-13.6f, .93f, -21.9f), new Vector3(.03f, .03f, .22f), Hex("#d82020"), false, pt);   // a screwdriver
+            Box(V(-13.6f, .93f, -21.75f), new Vector3(.01f, .01f, .1f), steel, false, pt);
+            Box(V(-12.6f, .94f, -22.5f), new Vector3(.04f, .04f, .3f), Hex("#6a4a2a"), false, pt);   // a hammer
+            Box(V(-12.6f, .95f, -22.65f), new Vector3(.12f, .05f, .05f), steel, false, pt);
+            // an angled work lamp
+            Box(V(-14.0f, .93f, -22.55f), new Vector3(.14f, .02f, .14f), Hex("#1a1a1a"), false, pt, PrimitiveType.Cylinder);
+            Rope(V(-14.0f, .94f, -22.55f), V(-13.85f, 1.35f, -22.5f), .012f, Hex("#1a1a1a"), pt);
+            Rope(V(-13.85f, 1.35f, -22.5f), V(-13.55f, 1.4f, -22.35f), .012f, Hex("#1a1a1a"), pt);
+            Box(V(-13.5f, 1.33f, -22.32f), new Vector3(.14f, .1f, .14f), Hex("#1a1a1a"), false, pt, PrimitiveType.Sphere);
+            Box(V(-13.5f, 1.28f, -22.32f), new Vector3(.1f, .02f, .1f), new Color(1f, .9f, .7f), false, pt, PrimitiveType.Cylinder, true);
+        }
+
+        // ---- the generator: a skid frame, cooling fins, a control panel with gauges, an exhaust, a fuel tank, cables ----
+        void DressGenerator(Transform gn)
+        {
+            var frame = Hex("#2a2a2c"); var steel = new Color(.55f, .57f, .6f);
+            WB(gn, "#2a2a2c", -22, .04f, -18.4f, 3.8f, .08f, 1.75f);   // the skid
+            foreach (int sd in new[] { -1, 1 }) for (int f = 0; f < 10; f++) WB(gn, "#2e3e2e", -22 + sd * 1.81f, .4f + f * .1f, -18.4f, .03f, .04f, 1.3f);   // cooling fins on both ends
+            WB(gn, "#1e1e22", -23.3f, 1.1f, -17.58f, .7f, .5f, .03f);   // the control panel
+            for (int gg = 0; gg < 3; gg++)
+            {
+                WC(gn, "#e8e4d8", -23.5f + gg * .2f, 1.2f, -17.56f, .12f, .01f, .12f).transform.localRotation = Quaternion.Euler(90, 0, 0);
+                Box(V(-23.5f + gg * .2f, 1.2f, -17.55f), new Vector3(.005f, .045f, .004f), Hex("#c81e1e"), false, gn).transform.localRotation = Quaternion.Euler(0, 0, -30 + gg * 35);
+            }
+            for (int l = 0; l < 3; l++) Box(V(-23.5f + l * .2f, .98f, -17.56f), new Vector3(.04f, .04f, .02f), l == 0 ? new Color(.2f, 1f, .3f) : l == 1 ? new Color(1f, .7f, .1f) : new Color(1f, .2f, .15f), false, gn, PrimitiveType.Sphere, true);
+            Box(V(-22.95f, 1.05f, -17.55f), new Vector3(.08f, .08f, .04f), Hex("#c81e1e"), false, gn, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);   // the big red stop button
+            WC(gn, "#3a3a3a", -21.0f, 1.95f, -18.9f, .18f, .5f, .18f); WC(gn, "#2a2a2a", -21.0f, 2.22f, -18.9f, .22f, .06f, .22f);   // the exhaust stack
+            // the day tank: a cylinder on its side, on two cradles, a fuel line to the generator
+            var tk = Box(V(-24.9f, .55f, -18.4f), new Vector3(.7f, .6f, .7f), Hex("#8a1a1a"), false, gn, PrimitiveType.Cylinder); tk.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            foreach (float cz in new[] { -18.85f, -17.95f }) WB(gn, "#2a2a2c", -24.9f, .14f, cz, .6f, .28f, .08f);
+            Rope(V(-24.9f, .9f, -18.4f), V(-23.82f, .7f, -18.4f), .015f, Hex("#111"), gn);
+            // heavy cables off the back, up into the ceiling
+            for (int c = 0; c < 3; c++) Rope(V(-21.4f + c * .2f, 1.7f, -19.2f), V(-21.4f + c * .2f, 2.9f, -19.6f), .025f, Hex("#151515"), gn);
+            // hazard stripes on the floor round it
+            for (int s = 0; s < 16; s++) WB(gn, s % 2 == 0 ? "#d8b020" : "#1a1a1a", -24.1f + s * .28f, .005f, -17.35f, .28f, .01f, .12f);
+            Box(V(-20.0f, .35f, -17.5f), new Vector3(.16f, .5f, .16f), Hex("#c81e1e"), false, gn, PrimitiveType.Capsule);   // a fire extinguisher
+            Box(V(-20.0f, .65f, -17.5f), new Vector3(.06f, .05f, .1f), Hex("#1a1a1a"), false, gn);
+        }
+
+        // ---- the back alley: a proper dumpster, tied bags, puddles, a drainpipe, a pallet ----
+        void DressAlley(Transform al)
+        {
+            var green = Hex("#2f5a3a");
+            foreach (int sd in new[] { -1, 1 })
+            {
+                var lid = WB(al, "#1e3a26", 23.2f + sd * .6f, 1.4f, -19.9f, 1.15f, .05f, 1.2f); lid.transform.localRotation = Quaternion.Euler(sd * 4, 0, 0);   // two lids, not quite shut
+                WB(al, "#24442c", 23.2f + sd * 1.25f, .9f, -19.9f, .08f, .12f, .5f);   // the lifting pockets
+            }
+            WB(al, "#5a3a20", 23.2f, .35f, -20.46f, 2.2f, .4f, .01f);   // rust streaks
+            foreach (float wx in new[] { 22.2f, 24.2f }) foreach (float wz in new[] { -20.3f, -19.5f }) Box(V(wx, .07f, wz), new Vector3(.14f, .07f, .14f), Hex("#111"), false, al, PrimitiveType.Cylinder).transform.localRotation = Quaternion.Euler(90, 0, 0);
+            for (int i = 0; i < 4; i++) WC(al, "#151515", 25.1f - i * .35f, .5f, -20.4f + (i % 2) * .2f, .08f, .12f, .08f);   // the bags' tied necks
+            foreach (var (px, pz, r) in new[] { (22.4f, -17.5f, .9f), (24.6f, -15.2f, .6f), (23.6f, -13.4f, 1.1f) })
+                Box(V(px, .006f, pz), new Vector3(r, .004f, r * .7f), new Color(.08f, .09f, .1f), false, al, PrimitiveType.Cylinder);   // puddles
+            WC(al, "#3a3e44", 25.3f, 2.0f, -17.0f, .1f, 4f, .1f); WC(al, "#3a3e44", 25.3f, .1f, -16.85f, .14f, .1f, .3f);   // a drainpipe by the lamp post
+            for (int b = 0; b < 3; b++) WB(al, "#8a6a40", 24.2f, .05f + b * .09f, -16.0f, 1.0f, .03f, 1.2f);   // a pallet
+            for (int b = 0; b < 3; b++) WB(al, "#7a5a34", 23.8f + b * .4f, .03f, -16.0f, .08f, .06f, 1.2f);
+        }
+
+        // ---- the party room: pennant bunting, strings on the balloons, icing and lit candles, ribbons on the presents (new coordinates, raw) ----
+        void DressPartyRoom(Transform pr)
+        {
+            for (int i = 0; i < 27; i++)
+            {
+                float bu = i / 26f, bx = -28.5f + bu * 7.15f, by = 2.9f - Mathf.Sin(bu * Mathf.PI) * .35f;
+                var pa = VR(bx, by, -14.0f);
+                if (i < 26) { float nu = (i + 1) / 26f; Rope(pa, VR(-28.5f + nu * 7.15f, 2.9f - Mathf.Sin(nu * Mathf.PI) * .35f, -14.0f), .006f, Hex("#e8e4d8"), pr); }
+                Pennant(pa, .3f, .38f, Hex(PARTY_COLS[i % 6]), pr);
+            }
+            var weight = VR(-28.25f, .04f, -13.5f);
+            Box(weight, new Vector3(.12f, .04f, .12f), Hex("#d8b050"), false, pr, PrimitiveType.Cylinder);
+            for (int i = 0; i < 6; i++) Rope(VR(-28.4f + (i % 2) * .3f, 2.2f + i * .15f - .25f, -13.8f + (i / 2) * .2f), weight + Vector3.up * .05f, .004f, Hex("#e8e4d8"), pr);
+            for (int d = 0; d < 10; d++) { float da = d * Mathf.PI / 5; WC(pr, "#fff0f6", -24.95f + Mathf.Sin(da) * .24f, 1.12f, -13.72f + Mathf.Cos(da) * .24f, .06f, .12f, .06f); }   // icing drips
+            for (int i = 0; i < 4; i++) WS(pr, "#ffb040", -25.1f + i * .1f, 1.46f, -13.72f, .03f, .05f, .03f, true);   // the candles' flames
+            for (int i = 0; i < 5; i++)
+            {
+                float gx = -26.2f + (i % 3) * .3f, gy = .15f + (i / 3) * .3f;
+                WB(pr, "#f8f4e8", gx, gy, -13.9f, .31f, .31f, .05f); WB(pr, "#f8f4e8", gx, gy, -13.9f, .05f, .31f, .31f);   // ribbons
+                WS(pr, "#f8f4e8", gx, gy + .17f, -13.9f, .12f, .06f, .08f);   // a bow
+            }
         }
 
         // wall art (posters, menus, neon): web x, y, z, which wall ('x' = a wall along z, facing +/-x), width, height, colour
