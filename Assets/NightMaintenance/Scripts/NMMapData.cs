@@ -31,8 +31,10 @@ namespace NightMaintenance
         [Header("Faults")]
         [Tooltip("On once the fault panels are captured.")]
         public bool faultsCaptured;
-        [Tooltip("Which faults can happen: west door, east door, west cameras, east cameras, office fan, hall lights.")]
+        [Tooltip("(old) which of the six built-in faults can happen. The fault list below has its own on/off.")]
         public bool[] faultsOn = { true, true, true, true, true, true };
+        [Tooltip("Every fault: the six built-in ones first, then yours. Empty = the built-in ones as they always were.")]
+        public List<MapFault> faults = new List<MapFault>();
         [Tooltip("The first fault of the night comes after this many seconds (a random time between the two).")]
         public float faultFirstMin = 70f, faultFirstMax = 110f;
         [Tooltip("Seconds between faults on night 1 / night 6 (the nights between go in steps).")]
@@ -91,6 +93,47 @@ namespace NightMaintenance
         public string group; public int index;
         public Vector3 s, d; public Vector3 rot;
     }
+
+    // what a fault does while it's broken
+    public enum FaultFx
+    {
+        Nothing,          // just a job to do (a warning, nothing else)
+        JamWestDoor,      // the west door is stuck open
+        JamEastDoor,      // the east door is stuck open
+        JamBlind,         // the window blind is stuck up
+        CamsWest,         // the west cameras go to static
+        CamsEast,         // the east cameras go to static
+        CamsAll,          // every camera goes to static
+        PowerDrain,       // power drains faster (strength 0.2 = 20% faster)
+        LightsOut,        // the room it's in goes dark
+        LightsFlicker,    // the room it's in flickers
+        SpoilKitchen,     // the kitchen's stock spoils: one goes every 'strength' seconds
+    }
+    // where it's fixed
+    public enum FaultPlace { OwnPanel, AnyFuseBox, LeftMonitor, RightMonitor }
+
+    // one fault
+    [System.Serializable]
+    public class MapFault
+    {
+        public string name = "New fault";
+        public bool on = true;
+        [Tooltip("How likely this one is, next to the others (2 = twice as likely as a 1).")] public float chance = 1f;
+        [Tooltip("The message when it breaks (empty = 'FAULT · name · fix it at its panel').")] public string breakMsg = "";
+        [Tooltip("The message when it's fixed (empty = 'Fixed · name').")] public string fixMsg = "";
+        public FaultFx effect = FaultFx.Nothing;
+        [Tooltip("Power drain: how much faster (0.2 = 20%). Spoil: seconds between spoiled stock.")] public float strength = 0.2f;
+        [Tooltip("It fixes itself after this many seconds (0 = only when someone fixes it).")] public float autoFix;
+        public FaultPlace place = FaultPlace.OwnPanel;
+        [Tooltip("The task that fixes it (on a monitor it's always the camera relink).")] public MinigameKind fixWith = MinigameKind.Wiring;
+        [Range(-0.05f, 1), Tooltip("How hard the fix is, 0 to 1 (below 0 = gets harder each night).")] public float difficulty = -0.05f;
+        [Tooltip("A spare fuse fixes it on the spot (R at the panel).")] public bool fuseFixes = true;
+        [Tooltip("Who fixes it on a role night.")] public FaultWho who = FaultWho.Maintenance;
+        [Tooltip("Its panel's model: a slot in Your prop models (-1 = the grey fuse box).")] public int model = -1;
+    }
+    public enum FaultWho { Maintenance, Security, Anyone }
+    // the tasks a fault can be fixed with (the ones that work on a wall panel)
+    public enum MinigameKind { Wiring, Arcade, Mop, Scrub, Wash }
 
     // one kind of task on the night's checklist
     [System.Serializable]

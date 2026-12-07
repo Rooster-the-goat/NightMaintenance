@@ -115,6 +115,7 @@ The building follows your plan now (run **Night Maintenance > Rebuild Scene** af
 - Faults aren't on the checklist. Expect about one a night at first and three or four by night 6, with at most one at once (two from night 4).
 - The seated guard sees a blinking lamp on the desk and a warning under the power readout. Everyone sees faults in red on the map (TAB) and under the checklist.
 - The shop sells the Sturdy wiring upgrade (faults happen 25% less often per level) and Spare fuses (two per night; press **R** at a fault's panel to fix it on the spot).
+- The map editor can change every fault and add your own (see MAP EDITOR). The dev menu (CTRL+SHIFT+D) can break your own faults too.
 - The code is in `NMFaults.cs`.
 
 ## Controls
@@ -240,13 +241,21 @@ You can move the props and decor, the animatronics' start spots and patrol point
   - **Props:** click any prop in the Scene view and use Unity's own **Move (W)** and **Rotate (E)** tools. Clicking part of a prop picks the whole prop. Delete removes it. Copy, Remove and Frame it are in the window. Put your own prefabs in **Your prop models**, then use *Add … where the Scene view is looking*.
   - **Animatronics:** click an animatronic (or *Pick* in the window) and move or turn it with the Move and Rotate tools. That is its start spot and the way it faces. The **pink dots** are the places they wander to: click one and drag its arrows, and use *Add* or *Remove*. A room with no patrol points is left alone.
   - **Task spots:** dots coloured by task, for mop spills, trash bags, grime, tables, spare parts and supply racks. Click one and drag its arrows. The white circle is where you stand to do the task. **◀ ▶** jumps from one to the next.
-  - **Faults:** the **pink** dots are the west and east door panels and the office fan panel. The **blue** dots are the lights' fuse boxes, one per room whose lights can go out, and you can add or remove those. Below them, you choose which faults can happen, how soon the first one comes, the time between faults on night 1 and on night 6, and the most at once. The camera faults are fixed at the monitors.
+  - **Faults:** a list of every fault. Click one to open it. The tick switches it on or off. For each fault you can set:
+    - its name, and the messages when it breaks and when it's fixed (empty means the usual message),
+    - what it does while it's broken: nothing, a door or the blind stuck open, west, east or all cameras on static, faster power drain (and how much), its room going dark or flickering, or the kitchen's stock spoiling (and how often),
+    - whether it fixes itself after a while,
+    - where it's fixed (its own panel, a hall fuse box, or the left or right side monitor) and with which task (wiring, arcade board, mop, scrub or wash; difficulty by night or fixed),
+    - whether a spare fuse fixes it, who fixes it on a role night, how likely it is next to the others, and the panel's model (one of **Your prop models**, pivot at the box's middle, front facing +Z; or the grey fuse box).
+    - **+ Add a new fault** makes your own, with its own panel where the Scene view is looking. Your faults can be removed; the built-in six have *Back to how it was*.
+    - The **pink** dots are each fault's own panel, and the **blue** dots are the hall fuse boxes (add or remove those). Below them: how soon the first fault comes, the time between faults on night 1 and night 6, and the most at once.
   - **Tasks:** your own checklist mix (which tasks come up, how many, how often and their names), plus the cook's orders and the burrito and nachos chances.
   - **Play:** pick a night (and a role) or a Day Shift. **▶ Play from here** at the bottom of the window starts you where the Scene view is looking.
   - **Rebuild the scene** (or just pressing Play) updates the walls you bump into and the animatronics' paths.
 - **In the game: main menu > MAP EDITOR.** It has five tabs: PROPS, ANIMATRONICS, TASK SPOTS, FAULTS and TASKS.
   - To fly: hold the right mouse button to look, use WASD to move, SPACE and CTRL to go up and down, SHIFT to go faster and the mouse wheel to zoom.
   - Point at something to see its name. Click it, then drag it. **G** snaps to a 25 cm grid. **Z / X** turn the picked thing (props and start spots). **F** copies a prop, or adds a spot where the mouse points (a patrol point on ANIMATRONICS, a fuse box on FAULTS, and the kind chosen with 1-5 on TASK SPOTS). **PAGE UP / DOWN** lift a spot's object. **DELETE** removes the picked thing. **CTRL+Z** undoes a move.
+  - The FAULTS tab has the same fault list and settings as Unity's, with **◀ ▶** to pick each choice, *ADD A NEW FAULT* (its panel goes where you're looking) and *REMOVE THIS FAULT* for your own. While you type in a box the keys don't fly the camera; click off the panel or press ENTER to let go.
   - SAVE keeps your edits and DISCARD throws them away. In Unity, SAVE writes into NMMap.asset. In a build, it writes to `nm_map.json` in the game's save folder.
 - **Co-op:** everyone needs the same map. Edit in Unity so the edits go into the build, or share `nm_map.json`.
 - The fixed task stations can't be moved: the kitchen counter, the sink, the bench, the arcade cabinets and the sorting tables are part of the building.

@@ -428,8 +428,8 @@ namespace NightMaintenance
             }
 
             // the doors close from the top and the bottom at once, meeting in the middle (open: into the ceiling and the floor)
-            DoorHalves(doorLTf, ref doorLBot, OfficeDoorPos(true), doorL, FaultOn(F_DOOR_L), k);   // jammed: stuck part-way (NMFaults.cs)
-            DoorHalves(doorRTf, ref doorRBot, OfficeDoorPos(false), doorR, FaultOn(F_DOOR_R), k);
+            DoorHalves(doorLTf, ref doorLBot, OfficeDoorPos(true), doorL, DoorJammed(true), k);   // jammed: stuck part-way (NMFaults.cs)
+            DoorHalves(doorRTf, ref doorRBot, OfficeDoorPos(false), doorR, DoorJammed(false), k);
 
             if (working) UpdateJobVisuals(); else ClearJobVisuals();
             UpdateThreatVisuals(dt, k, inNight);
@@ -450,7 +450,7 @@ namespace NightMaintenance
                 if (isDay) { l.enabled = true; continue; }   // the lights are steady by day
                 if (inNight && power <= 0) { l.enabled = false; continue; }   // the power's out: every light's dead
                 if (inNight && i < roomLightRoom.Count && RoomDark(roomLightRoom[i])) { l.enabled = false; continue; }   // a lights fault (NMFaults.cs)
-                bool flick = flickRoom >= 0 && i < roomLightRoom.Count && roomLightRoom[i] == flickRoom;
+                bool flick = (flickRoom >= 0 && i < roomLightRoom.Count && roomLightRoom[i] == flickRoom) || (inNight && i < roomLightRoom.Count && RoomFlicker(roomLightRoom[i]));   // (a flicker fault too)
                 bool unsteady = i < roomLightFlicker.Count && roomLightFlicker[i];
                 if (flick) l.enabled = Random.value < 0.5f;
                 else if (Random.value < dt * (unsteady ? 0.9f : 0.05f)) l.enabled = !l.enabled || Random.value < 0.85f;

@@ -128,11 +128,16 @@ namespace NightMaintenance
         public static readonly Color[] SPOT_COLS = { new Color(.3f, .7f, 1f), new Color(.4f, .9f, .4f), new Color(.75f, .55f, .3f), new Color(1f, .85f, .3f), new Color(1f, .5f, .2f), new Color(.85f, .45f, 1f),
                                                      new Color(1f, .3f, .3f), new Color(1f, .6f, .6f), new Color(1f, .2f, .6f), new Color(.6f, .9f, 1f) };
         public static readonly int[] TASK_GROUPS = { 0, 1, 2, 3, 4, 5 }, BOT_GROUPS = { 6, 7 }, FAULT_GROUPS = { 8, 9 };
-        public static readonly int[] MOVABLE_FAULTS = { F_DOOR_L, F_DOOR_R, F_FAN };   // (the camera faults are fixed on the monitors themselves)
         public static int GroupOf(MapSpot s) => Mathf.Max(0, System.Array.IndexOf(SPOT_GROUPS, s.group));
         public static string RackName(int i) => i >= 0 && i < SOURCES.Length ? SOURCES[i].name : "?";
         public static string BotId(int i) => i >= 0 && i < BOT_DEFS.Length ? BOT_DEFS[i].id : "?";
-        public static string FaultKindName(int k) => k >= 0 && k < FAULT_NAMES.Length ? FAULT_NAMES[k] : "?";
+        public string FaultKindName(int k) => k >= 0 && k < FaultDefs.Count ? FaultDefs[k].name : "?";
+        // the fault settings' choices, as the editors show them (in the enums' order, NMMapData.cs)
+        public static readonly string[] FX_LABELS = { "Nothing (just a job to do)", "West door stuck open", "East door stuck open", "Window blind stuck up", "West cameras: static",
+                                                      "East cameras: static", "Every camera: static", "Power drains faster", "Its room goes dark", "Its room's lights flicker", "Kitchen stock spoils" };
+        public static readonly string[] PLACE_LABELS = { "Its own panel", "A hall fuse box", "The left side monitor", "The right side monitor" };
+        public static readonly string[] FIX_LABELS = { "Wiring (screws, then wires)", "Arcade board", "Mop", "Scrub", "Wash" };
+        public static readonly string[] WHO_LABELS = { "Maintenance", "Security", "Anyone" };
         // what a spot is called in the editors
         public string SpotLabel(MapSpot s)
         {
@@ -141,12 +146,13 @@ namespace NightMaintenance
                 case "rack": return "SUPPLY RACK · " + RackName(s.index);
                 case "home": return "START SPOT · " + (s.index >= 0 && s.index < BOT_DEFS.Length ? DisplayName(BOT_DEFS[s.index]) : "?");
                 case "patrol": int r = RoomAt(s.s); return "PATROL POINT" + (r >= 0 && r < rooms.Count ? " · " + rooms[r].name : "");
-                case "fault": return "FAULT PANEL · " + FaultKindName(s.index);
+                case "fault": return "FAULT PANEL · " + FaultKindName(s.index) + (s.index >= 0 && s.index < FaultDefs.Count && FaultDefs[s.index].place != FaultPlace.OwnPanel ? " (not used: fixed elsewhere)" : "");
                 case "fuse": int fr = RoomAt(s.s); return "LIGHTS FUSE BOX" + (fr >= 0 && fr < rooms.Count ? " · " + rooms[fr].name : "");
             }
             return SPOT_NAMES[GroupOf(s)];
         }
         // which can be removed / added (the racks, start spots and fault panels are fixed in number)
+        // (a fault's own panel goes when the fault does: the FAULTS tab's remove)
         public static bool SpotRemovable(MapSpot s) => s.group != "rack" && s.group != "home" && s.group != "fault";
         // the point you grab: the rack / start spot / patrol point on the floor, the rest at the thing itself
         public static Vector3 SpotGrab(MapSpot s) => s.group == "rack" || s.group == "home" || s.group == "patrol" || s.group == "spill" || s.group == "bag" ? s.s : s.d;
@@ -177,9 +183,47 @@ namespace NightMaintenance
         public void CaptureFaults(NMMapData m)
         {
             ReplaceGroups(m, FAULT_GROUPS);
-            foreach (int k in MOVABLE_FAULTS) m.spots.Add(new MapSpot { group = "fault", index = k, s = faultSpots[k].s, d = faultSpots[k].d });
+            EnsureFaults(m);
+            for (int k = 0; k < m.faults.Count && k < faultSpots.Length; k++)
+                if (m.faults[k].place == FaultPlace.OwnPanel && faultSpots[k] != null) m.spots.Add(new MapSpot { group = "fault", index = k, s = faultSpots[k].s, d = faultSpots[k].d });
             foreach (var f in hallFuse) m.spots.Add(new MapSpot { group = "fuse", s = f.s, d = f.d });
             m.faultsCaptured = true;
+        }
+
+        // ---- the fault list (the editors) ----
+        // the built-in six into the map data, if it hasn't got its own list yet (with the old on / off switches)
+        public bool EnsureFaults(NMMapData m)
+        {
+            if (m.faults != null && m.faults.Count >= F_BUILTIN) return false;
+            m.faults = DefaultFaults(m.faultsOn);
+            return true;
+        }
+        public bool FaultHasPanel(NMMapData m, int k) { foreach (var s in m.spots) if (s.group == "fault" && s.index == k) return true; return false; }
+        // a fault set to fix at its own panel, with no panel yet: one at p (back: the way you stand from it)
+        public void EnsureFaultPanel(NMMapData m, int k, Vector3 p, Vector3 back)
+        {
+            if (k < 0 || k >= m.faults.Count || m.faults[k].place != FaultPlace.OwnPanel || FaultHasPanel(m, k)) return;
+            var s = NewSpot(9, p, back); s.group = "fault"; s.index = k;
+            m.spots.Add(s);
+        }
+        // a brand new fault of your own, its panel at p
+        public int AddFault(NMMapData m, Vector3 p, Vector3 back)
+        {
+            EnsureFaults(m);
+            m.faults.Add(new MapFault { name = "New fault " + (m.faults.Count - F_BUILTIN + 1) });
+            int k = m.faults.Count - 1;
+            EnsureFaultPanel(m, k, p, back);
+            m.faultsCaptured = true;
+            return k;
+        }
+        // one of yours gone (the built-in six can be switched off, not removed), with its panel
+        public bool RemoveFault(NMMapData m, int k)
+        {
+            if (k < F_BUILTIN || k >= m.faults.Count) return false;
+            m.faults.RemoveAt(k);
+            m.spots.RemoveAll(s => s.group == "fault" && s.index == k);
+            foreach (var s in m.spots) if (s.group == "fault" && s.index > k) s.index--;
+            return true;
         }
 
         // everything not yet in the map data, copied in (nothing moves): the editors do this when they open
@@ -190,6 +234,7 @@ namespace NightMaintenance
             if (!m.spotsCaptured) { CaptureSpots(m); any = true; }
             if (!m.botsCaptured) { CaptureBots(m); any = true; }
             if (!m.faultsCaptured) { CaptureFaults(m); any = true; }
+            if (EnsureFaults(m)) any = true;
             return any;
         }
 
@@ -240,7 +285,7 @@ namespace NightMaintenance
             hallFuse.Clear(); hallFuseRoom.Clear();
             foreach (var m in map.spots)
             {
-                if (m.group == "fault" && System.Array.IndexOf(MOVABLE_FAULTS, m.index) >= 0) faultSpots[m.index] = new Spot { s = m.s, d = m.d };
+                if (m.group == "fault" && m.index >= 0 && m.index < faultSpots.Length) faultSpots[m.index] = new Spot { s = m.s, d = m.d };
                 if (m.group == "fuse") { hallFuse.Add(new Spot { s = m.s, d = m.d }); hallFuseRoom.Add(RoomAt(m.s)); }
             }
         }
@@ -258,7 +303,6 @@ namespace NightMaintenance
         }
 
         // fault settings (the map data's, or the built-in ones)
-        bool FaultAllowed(int kind) => map == null || map.faultsOn == null || kind >= map.faultsOn.Length || map.faultsOn[kind];
         float FaultFirst => map != null ? Random.Range(Mathf.Min(map.faultFirstMin, map.faultFirstMax), Mathf.Max(map.faultFirstMin, map.faultFirstMax)) : Random.Range(70f, 110f);
         float FaultGap(float k) => map != null ? Mathf.Lerp(map.faultGapNight1, map.faultGapNight6, k) : Mathf.Lerp(260f, 120f, k);
         int FaultMax => map != null ? (night >= 4 ? map.faultMaxLate : map.faultMaxEarly) : (night >= 4 ? 2 : 1);

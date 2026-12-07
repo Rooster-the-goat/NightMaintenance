@@ -58,8 +58,7 @@ namespace NightMaintenance
             var S = new List<JobStep>();
             if (ty == JobType.Fault)   // NMFaults.cs: cameras are fixed on the side monitor's own screen, the rest at a wiring panel
             {
-                bool camF = pa[0] == F_CAMS_W || pa[0] == F_CAMS_E;
-                S.Add(Station(camF ? MgKind.CamLink : MgKind.Wiring, FaultSpot(pa[0], pa.Length > 1 ? pa[1] : 0)));
+                S.Add(Station(FaultGame(pa[0]), FaultSpot(pa[0], pa.Length > 1 ? pa[1] : 0) ?? faultSpots[F_DOOR_L]));   // the map editor picks the task (NMFaults.cs)
                 return S;
             }
             var G = GameOf(ty);

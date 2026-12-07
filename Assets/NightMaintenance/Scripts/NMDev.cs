@@ -20,7 +20,7 @@ namespace NightMaintenance
 #endif
         }
 
-        Vector2 devScroll; const float DEV_H = 710f;
+        Vector2 devScroll; const float DEV_H = 750f;
         void DrawDev(float w, float h)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -76,6 +76,14 @@ namespace NightMaintenance
             if (GUI.Button(new Rect(x + 88, y, 84, bh), "E cams")) DevFault(F_CAMS_E);
             if (GUI.Button(new Rect(x + 176, y, 84, bh), "Lights")) DevFault(F_LIGHTS);
             y += bh + 4;
+            if (FaultDefs.Count > F_BUILTIN)   // your own faults (the map editor's): pick one, break it
+            {
+                devFaultPick = Mathf.Clamp(devFaultPick, F_BUILTIN, FaultDefs.Count - 1);
+                if (GUI.Button(new Rect(x, y, 30, bh), "◀")) devFaultPick = devFaultPick > F_BUILTIN ? devFaultPick - 1 : FaultDefs.Count - 1;
+                if (GUI.Button(new Rect(x + 34, y, 192, bh), "Break: " + FaultDefs[devFaultPick].name)) DevFault(devFaultPick);
+                if (GUI.Button(new Rect(x + 230, y, 30, bh), "▶")) devFaultPick = devFaultPick < FaultDefs.Count - 1 ? devFaultPick + 1 : F_BUILTIN;
+                y += bh + 4;
+            }
             if (GUI.Button(new Rect(x, y, 260, bh), "Vent crawler → office duct")) DevVentCrawler();
             y += bh + 4;
             if (GUI.Button(new Rect(x, y, 128, bh), "Fix all faults")) DevFixFaults();
@@ -129,21 +137,24 @@ namespace NightMaintenance
             Announce("DEV: added " + JobName(ty));
         }
 
-        // a fault right now (lights: the hall nearest you), and fixing them all (NMFaults.cs)
+        // a fault right now (fuse-box ones: the hall nearest you), and fixing them all (NMFaults.cs)
+        int devFaultPick = F_BUILTIN;
         void DevFault(int kind)
         {
             if (!isHost || phase != Phase.Night) return;
             int hall = 0;
-            if (kind == F_LIGHTS)
+            if (kind >= FaultDefs.Count) return;
+            bool fuse = Def(kind).place == FaultPlace.AnyFuseBox;
+            if (fuse)
             {
                 float bd = float.MaxValue;
                 for (int i = 0; i < hallFuse.Count; i++) { float d = (hallFuse[i].s - players[me].pos).sqrMagnitude; if (d < bd) { bd = d; hall = i; } }
             }
-            if (FaultOn(kind, kind == F_LIGHTS ? hall : -1)) { Announce("DEV: that's already broken"); return; }
-            if (TaskNear(FaultSpot(kind, hall))) { Announce("DEV: another task is right by that panel, finish it first"); return; }
-            var j = MakeJob(JobType.Fault, new[] { kind, hall });
-            jobs.Add(j);
-            Announce("DEV: FAULT · " + FaultName(j));
+            if (FaultOn(kind, fuse ? hall : -1)) { Announce("DEV: that's already broken"); return; }
+            var sp = FaultSpot(kind, hall);
+            if (sp == null) { Announce("DEV: that fault has nowhere to be fixed (give it a panel in the map editor)"); return; }
+            if (TaskNear(sp)) { Announce("DEV: another task is right by that panel, finish it first"); return; }
+            BreakFault(kind, hall, "DEV: ");
         }
 
         void DevFixFaults()

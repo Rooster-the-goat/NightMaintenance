@@ -84,6 +84,9 @@ namespace NightMaintenance
             RenderSettings.ambientLight = new Color(0.5f, 0.5f, 0.52f); RenderSettings.fogDensity = 0.004f;   // see what you're doing
             meMsgT -= dt;
             var ms = Mouse.current; var kb = Keyboard.current; if (ms == null || kb == null) return;
+            // typing in a name / message box: the keys are for the box, not for flying (a click off the panel lets go of it)
+            if (ms.leftButton.wasPressedThisFrame && !mePanel.Contains(new Vector2(ms.position.ReadValue().x, Screen.height - ms.position.ReadValue().y))) GUIUtility.keyboardControl = 0;
+            if (GUIUtility.keyboardControl != 0) { if (Pressed(Key.Escape) || Pressed(Key.Enter)) GUIUtility.keyboardControl = 0; return; }
             // fly
             if (ms.rightButton.isPressed) { var md = ms.delta.ReadValue() * 0.15f; meYaw += md.x; mePitch = Mathf.Clamp(mePitch - md.y, -89f, 89f); }
             var rot = Quaternion.Euler(mePitch, meYaw, 0);
@@ -354,7 +357,7 @@ namespace NightMaintenance
             GUILayout.BeginArea(new Rect(mePanel.x + 10, mePanel.y + 8, mePanel.width - 20, mePanel.height - 16));
             GUILayout.Label("MAP EDITOR", big);
             int nt = GUILayout.SelectionGrid(meTab, ME_TABS, 3);
-            if (nt != meTab) { meTab = nt; meSel = meHover = -1; meDrag = false; }
+            if (nt != meTab) { meTab = nt; meSel = meHover = -1; meDrag = false; meScroll = Vector2.zero; GUIUtility.keyboardControl = 0; }
             GUILayout.Space(6);
             switch (meTab)
             {
@@ -435,15 +438,33 @@ namespace NightMaintenance
             GUILayout.Label("Supply racks (purple) can be moved.", small);
         }
 
+        int meFault = -1;
         void MeFaultsPanel()
         {
-            GUILayout.Label("PINK: the door and office fan panels (drag them). BLUE: the lights' fuse boxes, one per room whose lights can go out: F adds one, DELETE removes it. The camera faults are fixed at the monitors.", small);
-            GUILayout.Space(4);
+            EnsureFaults(map);
+            GUILayout.Label("PINK: each fault's own panel (drag it, PAGE UP / DOWN lifts it). BLUE: the hall fuse boxes: F adds one, DELETE removes it.", small);
             MePicked();
-            GUILayout.Space(8);
-            GUILayout.Label("WHICH FAULTS CAN HAPPEN", label);
-            if (map.faultsOn == null || map.faultsOn.Length < 6) map.faultsOn = new[] { true, true, true, true, true, true };
-            for (int k = 0; k < 6; k++) map.faultsOn[k] = GUILayout.Toggle(map.faultsOn[k], " " + FaultKindName(k));
+            GUILayout.Space(4);
+            meScroll = GUILayout.BeginScrollView(meScroll);
+            GUILayout.Label("THE FAULTS (click one to change it)", label);
+            for (int k = 0; k < map.faults.Count; k++)
+            {
+                var f = map.faults[k];
+                GUILayout.BeginHorizontal();
+                f.on = GUILayout.Toggle(f.on, "", GUILayout.Width(20));
+                if (GUILayout.Button((meFault == k ? "▼ " : "") + f.name + (k >= F_BUILTIN ? "  (yours)" : ""))) meFault = meFault == k ? -1 : k;
+                GUILayout.EndHorizontal();
+                if (meFault == k) { MeFaultEdit(k); if (meFault != k) break; }
+            }
+            GUILayout.Space(4);
+            if (GUILayout.Button("ADD A NEW FAULT (its panel where I'm looking)", GUILayout.Height(30)))
+            {
+                MeLookPoint(out var at, out var back);
+                meFault = AddFault(map, at, back); meUndo.Clear();
+                RebuildFaultPanels(); meFaultsMoved = true;
+                MeSay("Added " + map.faults[meFault].name + " · its panel is the pink dot, drag it where you want it");
+            }
+            GUILayout.Space(6);
             GUILayout.Label("HOW OFTEN", label);
             GUILayout.BeginHorizontal(); map.faultFirstMin = MeStepF("first after (s)", map.faultFirstMin, 10f, 0, 600, false); GUILayout.EndHorizontal();
             map.faultFirstMax = map.faultFirstMin + 40f;
@@ -451,6 +472,82 @@ namespace NightMaintenance
             GUILayout.BeginHorizontal(); map.faultGapNight6 = MeStepF("gap night 6 (s)", map.faultGapNight6, 10f, 20, 900, false); GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal(); map.faultMaxEarly = MeStep("most at once 1-3", map.faultMaxEarly, 0, 6); GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal(); map.faultMaxLate = MeStep("most at once 4-6", map.faultMaxLate, 0, 6); GUILayout.EndHorizontal();
+            GUILayout.EndScrollView();
+        }
+
+        // one fault's settings
+        void MeFaultEdit(int k)
+        {
+            var f = map.faults[k];
+            var oldPlace = f.place; int oldModel = f.model;
+            GUILayout.Label("Name", small); f.name = GUILayout.TextField(f.name ?? "");
+            GUILayout.Label("Message when it breaks (empty = the usual)", small); f.breakMsg = GUILayout.TextField(f.breakMsg ?? "");
+            GUILayout.Label("Message when it's fixed (empty = the usual)", small); f.fixMsg = GUILayout.TextField(f.fixMsg ?? "");
+            f.effect = (FaultFx)MeCycle("does", FX_LABELS, (int)f.effect);
+            if (f.effect == FaultFx.PowerDrain) { GUILayout.BeginHorizontal(); f.strength = MeStepF("drain faster", f.strength, 0.05f, 0.05f, 2f, true); GUILayout.EndHorizontal(); }
+            if (f.effect == FaultFx.SpoilKitchen) { GUILayout.BeginHorizontal(); f.strength = MeStepF("spoils every (s)", Mathf.Max(5, f.strength), 5f, 5f, 120f, false); GUILayout.EndHorizontal(); }
+            GUILayout.BeginHorizontal(); f.autoFix = MeStepF("fixes itself (s)", f.autoFix, 10f, 0, 900, false); GUILayout.Label(f.autoFix <= 0 ? "(never)" : "", small); GUILayout.EndHorizontal();
+            f.place = (FaultPlace)MeCycle("fixed at", PLACE_LABELS, (int)f.place);
+            bool mon = f.place == FaultPlace.LeftMonitor || f.place == FaultPlace.RightMonitor;
+            if (mon) GUILayout.Label("fixed with: the camera relink (on the monitor)", small);
+            else f.fixWith = (MinigameKind)MeCycle("fixed with", FIX_LABELS, (int)f.fixWith);
+            GUILayout.BeginHorizontal();
+            bool byNight = GUILayout.Toggle(f.difficulty < 0, " harder each night", GUILayout.Width(150));
+            if (byNight) f.difficulty = -0.05f;
+            else f.difficulty = MeStepF("difficulty", Mathf.Max(0, f.difficulty), 0.1f, 0, 1, true);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal(); f.chance = MeStepF("how likely", f.chance, 0.5f, 0, 5, false); GUILayout.EndHorizontal();
+            f.who = (FaultWho)MeCycle("who fixes it", WHO_LABELS, (int)f.who);
+            f.fuseFixes = GUILayout.Toggle(f.fuseFixes, " a spare fuse fixes it");
+            if (!mon)
+            {
+                var opts = new string[map.propPrefabs.Count + 1]; opts[0] = "the grey fuse box";
+                for (int i = 0; i < map.propPrefabs.Count; i++) opts[i + 1] = map.propPrefabs[i] != null ? map.propPrefabs[i].name : "(empty slot)";
+                f.model = MeCycle("model", opts, f.model + 1) - 1;
+            }
+            if (f.place != oldPlace || f.model != oldModel)
+            {
+                if (f.place == FaultPlace.OwnPanel && !FaultHasPanel(map, k)) { MeLookPoint(out var at, out var back); EnsureFaultPanel(map, k, at, back); MeSay("It has its own panel now: the pink dot, drag it where you want it"); }
+                meUndo.Clear(); RebuildFaultPanels(); meFaultsMoved = true;
+            }
+            GUILayout.BeginHorizontal();
+            int si = map.spots.FindIndex(x => x.group == "fault" && x.index == k);
+            if (f.place == FaultPlace.OwnPanel && si >= 0 && GUILayout.Button("GO TO ITS PANEL"))
+            {
+                var sp = map.spots[si]; var to = sp.s - sp.d; to.y = 0;
+                camTf.position = sp.d + (to.sqrMagnitude > 1e-4f ? to.normalized : Vector3.back) * 2.2f + Vector3.up * 0.4f;
+                var look = Quaternion.LookRotation(sp.d - camTf.position).eulerAngles; meYaw = look.y; mePitch = look.x > 180 ? look.x - 360 : look.x;
+            }
+            if (k >= F_BUILTIN && GUILayout.Button("REMOVE THIS FAULT"))
+            {
+                MeSay("Removed " + f.name); RemoveFault(map, k);
+                meFault = -1; meSel = -1; meUndo.Clear(); RebuildFaultPanels(); meFaultsMoved = true;
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(8);
+        }
+
+        // ◀ name ▶
+        int MeCycle(string name, string[] opts, int v)
+        {
+            if (opts.Length == 0) return v;
+            v = Mathf.Clamp(v, 0, opts.Length - 1);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(name, small, GUILayout.Width(90));
+            if (GUILayout.Button("◀", GUILayout.Width(26))) v = (v + opts.Length - 1) % opts.Length;
+            GUILayout.Label(opts[v], small, GUILayout.Width(180));
+            if (GUILayout.Button("▶", GUILayout.Width(26))) v = (v + 1) % opts.Length;
+            GUILayout.EndHorizontal();
+            return v;
+        }
+
+        // the floor where the middle of the screen looks (or a few metres ahead), and the way back towards you
+        void MeLookPoint(out Vector3 at, out Vector3 back)
+        {
+            var ray = cam.ScreenPointToRay(new Vector3(Screen.width / 2f, Screen.height / 2f));
+            if (!MeFloor(ray, 0, out at) || (at - camTf.position).magnitude > 25f) at = camTf.position + Vector3.ProjectOnPlane(camTf.forward, Vector3.up).normalized * 3f;
+            back = Vector3.ProjectOnPlane(-camTf.forward, Vector3.up);
+            back = back.sqrMagnitude > 1e-4f ? back.normalized : Vector3.back;
         }
 
         void MeTasksPanel()

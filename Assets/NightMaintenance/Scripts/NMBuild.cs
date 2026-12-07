@@ -380,19 +380,30 @@ namespace NightMaintenance
         void BuildFaultPanels(Transform P)
         {
             var g = Group("Fault panels", Vector3.zero, P);
-            void FuseBox(Spot sp, string label)
+            // a panel: your model (a slot in Your prop models; its pivot at the box's middle, its front facing +Z, out into the room),
+            // or the grey fuse box with its hazard sticker
+            void FuseBox(Spot sp, string label, int model)
             {
+                if (sp == null) return;
                 var to = sp.s - sp.d; to.y = 0;
-                float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
-                var b = Box(sp.d + Vector3.up * 0.3f, new Vector3(0.36f, 0.46f, 0.1f), new Color(.42f, .45f, .43f), false, g, PrimitiveType.Cube, false, yaw);
-                b.name = label;
-                var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
-                Box(sp.d + Vector3.up * 0.48f + fwd * 0.055f, new Vector3(0.05f, 0.05f, 0.01f), new Color(1f, .8f, .2f), false, g, PrimitiveType.Cube, true, yaw);   // a hazard sticker
+                float yaw = to.sqrMagnitude > 1e-4f ? Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg : 0;
+                var t = Group(label, sp.d, g, yaw);
+                var pf = map != null && model >= 0 && model < map.propPrefabs.Count ? map.propPrefabs[model] : null;
+                if (pf != null)
+                {
+                    var mt = Instantiate(pf, t).transform; mt.name = pf.name;
+                    mt.localPosition = Vector3.up * 0.3f; mt.localRotation = Quaternion.identity;
+                    return;
+                }
+                Box(Vector3.up * 0.3f, new Vector3(0.36f, 0.46f, 0.1f), new Color(.42f, .45f, .43f), false, t);
+                Box(new Vector3(0, 0.48f, 0.055f), new Vector3(0.05f, 0.05f, 0.01f), new Color(1f, .8f, .2f), false, t, PrimitiveType.Cube, true);   // a hazard sticker
             }
-            FuseBox(faultSpots[F_DOOR_L], "Fuse box (west door)");
-            FuseBox(faultSpots[F_DOOR_R], "Fuse box (east door)");
-            FuseBox(faultSpots[F_FAN], "Fan control box");
-            for (int i = 0; i < hallFuse.Count; i++) FuseBox(hallFuse[i], "Fuse box (hall lights " + (i + 1) + ")");
+            var defs = FaultDefs;
+            for (int i = 0; i < defs.Count && i < faultSpots.Length; i++)
+                if (defs[i].place == FaultPlace.OwnPanel) FuseBox(faultSpots[i], "Fault panel " + i, defs[i].model);
+            int hallModel = -1;   // the hall fuse boxes look like the first fuse-box fault's model
+            foreach (var f in defs) if (f.place == FaultPlace.AnyFuseBox) { hallModel = f.model; break; }
+            for (int i = 0; i < hallFuse.Count; i++) FuseBox(hallFuse[i], "Fuse box (hall lights " + (i + 1) + ")", hallModel);
             // the office's vent, high on the front wall above the fan's box
             var v = faultSpots[F_FAN].d; v.y = OFFICE_VENT_Y;   // up above the calendar
             Box(v, new Vector3(0.7f, 0.45f, 0.06f), new Color(.6f, .62f, .64f), false, g);

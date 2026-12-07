@@ -40,7 +40,7 @@ namespace NightMaintenance
             if (tasks3d.TryGetValue(key, out var m) && m.root != null) return m;
             m = (Minigame3D)Minigame.Create(s.game);
             if (m is MgPizza pz && j.ty == JobType.Cook) pz.spec = j.pa;   // the kitchen's ticket (NMRush.cs)
-            m.Init(s.game, j.uid * 7919 + j.si, !j.day, (night - 1) / 5f);
+            m.Init(s.game, j.uid * 7919 + j.si, !j.day, StationDiff(j));
             m.onFloor = s.rot == Quaternion.identity;
             if (j.ty == JobType.Fault && s.game == MgKind.Wiring) m.pushOut = 0.1f;   // fault panels hang on a wall: clear of it (and of where the fuse box was)
             if (jobRoot == null) jobRoot = Group("Jobs (runtime)", Vector3.zero, transform);
@@ -202,7 +202,7 @@ namespace NightMaintenance
             {
                 var s = j.Cur;
                 mg = Minigame.Create(s.game);
-                mg.Init(s.game, j.uid * 7919 + j.si, !j.day, (night - 1) / 5f);
+                mg.Init(s.game, j.uid * 7919 + j.si, !j.day, StationDiff(j));
                 mgCache[j.uid] = mg;
             }
             mg.onMistake = why => { players[me].cMistake++; ShowToast(why); };

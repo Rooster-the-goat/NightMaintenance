@@ -306,7 +306,7 @@ namespace NightMaintenance
             {
                 case JobType.Mop: case JobType.Scrub: case JobType.Trash: case JobType.Bus: case JobType.Sort: return R_JANITOR;
                 case JobType.Repair: case JobType.Arcade: case JobType.Patch: case JobType.RobotFix: return R_MAINT;
-                case JobType.Fault: return j.pa[0] == F_CAMS_W || j.pa[0] == F_CAMS_E ? R_SECURITY : R_MAINT;   // the cameras are fixed from the chair
+                case JobType.Fault: return FaultRole(j);   // the map editor's 'who fixes it' (-1 = anyone; NMFaults.cs)
                 case JobType.Kitchen: case JobType.Serve: case JobType.Cook: case JobType.Dishes: return R_COOK;
             }
             return -1;

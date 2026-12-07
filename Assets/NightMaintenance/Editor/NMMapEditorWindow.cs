@@ -19,7 +19,7 @@ namespace NightMaintenance.EditorTools
         int tab, sel = -1, addGroup, playNight = 1, playMode, playRole = NMGame.R_ALL, pickedBot = -1;
         int[] cycle = new int[10];
         Vector2 scroll;
-        bool faultsDirty;
+        bool faultsDirty; int faultOpen = -1;
         static readonly string[] TABS = { "Props", "Animatronics", "Task spots", "Faults", "Tasks", "Play" };
         const int T_PROPS = 0, T_BOTS = 1, T_SPOTS = 2, T_FAULTS = 3, T_TASKS = 4, T_PLAY = 5;
         static readonly string[] ROLES = { "Cook", "Security", "Maintenance", "Janitor", "All jobs (classic)", "Pick on the cards" };
@@ -39,6 +39,7 @@ namespace NightMaintenance.EditorTools
             var g = Game(); if (g == null) return null;
             if (g.MapAsset != data) { g.EditorSetMap(data); EditorUtility.SetDirty(g); EditorSceneManager.MarkSceneDirty(g.gameObject.scene); }
             if (g.map != data) g.EditorParse();
+            if (data.faults == null || data.faults.Count < NMGame.F_BUILTIN) { Undo.RecordObject(data, "Map editor"); g.EnsureFaults(data); Save(data); }   // (the built-in six, as a list you can change)
             if (!(data.propsCaptured && data.spotsCaptured && data.botsCaptured && data.faultsCaptured))
             {
                 if (!data.propsCaptured || !data.botsCaptured || !data.faultsCaptured || !data.spotsCaptured) g.EditorParse();
@@ -203,16 +204,37 @@ namespace NightMaintenance.EditorTools
 
         void FaultsTab(NMGame g, NMMapData data, SerializedObject so)
         {
-            Header("PINK dots: the west / east door and office fan panels. BLUE dots: the lights' fuse boxes (one per room whose lights can go out). Click one and drag its arrows. The camera faults are fixed at the monitors.");
+            Header("Every fault: what it does while it's broken and how it's fixed. Click one to open it. The tick switches it on / off.\nPINK dots in the Scene view: each fault's own panel. BLUE dots: the hall fuse boxes (a 'hall fuse box' fault breaks at one of them). Click a dot and drag its arrows.");
+            bool rebuild = false;
+            EditorGUILayout.LabelField("THE FAULTS", EditorStyles.boldLabel);
+            for (int k = 0; k < data.faults.Count; k++)
+            {
+                var f = data.faults[k];
+                GUILayout.BeginHorizontal();
+                EditorGUI.BeginChangeCheck();
+                bool on = EditorGUILayout.Toggle(f.on, GUILayout.Width(18));
+                if (EditorGUI.EndChangeCheck()) { Undo.RecordObject(data, "Fault on / off"); f.on = on; Save(data); }
+                bool open = faultOpen == k;
+                if (GUILayout.Button((open ? "▼ " : "▶ ") + f.name + (k >= NMGame.F_BUILTIN ? "   (yours)" : ""), EditorStyles.label)) faultOpen = open ? -1 : k;
+                GUILayout.EndHorizontal();
+                if (open)
+                {
+                    if (FaultEditor(g, data, k)) rebuild = true;
+                    if (faultOpen != k) break;   // (it was removed)
+                }
+            }
+            EditorGUILayout.Space(4);
+            if (GUILayout.Button("+ Add a new fault (its panel where the Scene view is looking)", GUILayout.Height(26)))
+            {
+                Undo.RecordObject(data, "Add fault");
+                faultOpen = g.AddFault(data, ViewPoint(), ViewBack());
+                Save(data); rebuild = true;
+            }
+            EditorGUILayout.LabelField("A panel's model comes from Props > Your prop models (its pivot at the middle of the box, its front facing +Z).", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.Space();
             SpotGroupRows(g, data, new[] { 8, 9 });
             SpotPicked(g, data);
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("WHICH FAULTS CAN HAPPEN", EditorStyles.boldLabel);
-            if (data.faultsOn == null || data.faultsOn.Length < 6) { data.faultsOn = new[] { true, true, true, true, true, true }; Save(data); }
-            EditorGUI.BeginChangeCheck();
-            var on = (bool[])data.faultsOn.Clone();
-            for (int k = 0; k < 6; k++) on[k] = EditorGUILayout.ToggleLeft(NMGame.FaultKindName(k), on[k]);
-            if (EditorGUI.EndChangeCheck()) { Undo.RecordObject(data, "Faults"); data.faultsOn = on; Save(data); }
             EditorGUILayout.LabelField("HOW OFTEN", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(so.FindProperty("faultFirstMin"), new GUIContent("First fault after (s, from)"));
             EditorGUILayout.PropertyField(so.FindProperty("faultFirstMax"), new GUIContent("First fault after (s, to)"));
@@ -220,6 +242,75 @@ namespace NightMaintenance.EditorTools
             EditorGUILayout.PropertyField(so.FindProperty("faultGapNight6"), new GUIContent("Seconds between, night 6"));
             EditorGUILayout.PropertyField(so.FindProperty("faultMaxEarly"), new GUIContent("Most at once, nights 1-3"));
             EditorGUILayout.PropertyField(so.FindProperty("faultMaxLate"), new GUIContent("Most at once, nights 4-6"));
+            if (rebuild) { g.RebuildFaultPanels(); SceneView.RepaintAll(); }
+        }
+
+        // one fault's settings (true: its panel needs building again)
+        bool FaultEditor(NMGame g, NMMapData data, int k)
+        {
+            var f = data.faults[k];
+            var n = JsonUtility.FromJson<MapFault>(JsonUtility.ToJson(f));   // edit a copy, so Undo gets the change in one go
+            bool rebuild = false;
+            EditorGUI.indentLevel++;
+            EditorGUI.BeginChangeCheck();
+            n.name = EditorGUILayout.TextField("Name", n.name);
+            n.chance = EditorGUILayout.Slider(new GUIContent("How likely", "Next to the others: 2 = twice as likely as a 1, 0 = never"), n.chance, 0, 5);
+            n.breakMsg = EditorGUILayout.TextField(new GUIContent("Message when it breaks", "Empty = 'FAULT · name · fix it at its panel'"), n.breakMsg);
+            n.fixMsg = EditorGUILayout.TextField(new GUIContent("Message when it's fixed", "Empty = 'Fixed · name'"), n.fixMsg);
+            EditorGUILayout.Space(2);
+            n.effect = (FaultFx)EditorGUILayout.Popup("What it does", (int)n.effect, NMGame.FX_LABELS);
+            if (n.effect == FaultFx.PowerDrain) n.strength = EditorGUILayout.Slider(new GUIContent("How much faster", "0.2 = 20% faster"), n.strength, 0.05f, 2f);
+            if (n.effect == FaultFx.SpoilKitchen) n.strength = EditorGUILayout.Slider(new GUIContent("One spoils every (s)"), Mathf.Max(5, n.strength), 5f, 120f);
+            if (n.effect == FaultFx.LightsOut || n.effect == FaultFx.LightsFlicker) EditorGUILayout.LabelField(" ", "(the room its panel / fuse box is in)", EditorStyles.miniLabel);
+            n.autoFix = Mathf.Max(0, EditorGUILayout.FloatField(new GUIContent("Fixes itself after (s)", "0 = only when someone fixes it"), n.autoFix));
+            EditorGUILayout.Space(2);
+            n.place = (FaultPlace)EditorGUILayout.Popup("Fixed at", (int)n.place, NMGame.PLACE_LABELS);
+            bool mon = n.place == FaultPlace.LeftMonitor || n.place == FaultPlace.RightMonitor;
+            if (mon) EditorGUILayout.LabelField("Fixed with", "the camera relink (on the monitor)");
+            else n.fixWith = (MinigameKind)EditorGUILayout.Popup("Fixed with", (int)n.fixWith, NMGame.FIX_LABELS);
+            bool byNight = EditorGUILayout.Toggle(new GUIContent("Harder each night", "Off: the same difficulty every night"), n.difficulty < 0);
+            if (byNight) n.difficulty = -0.05f;
+            else n.difficulty = EditorGUILayout.Slider("Difficulty", Mathf.Max(0, n.difficulty), 0, 1);
+            n.fuseFixes = EditorGUILayout.Toggle(new GUIContent("A spare fuse fixes it", "R at its panel swaps one in"), n.fuseFixes);
+            n.who = (FaultWho)EditorGUILayout.Popup(new GUIContent("Who fixes it", "On a role night (anyone can on a classic night)"), (int)n.who, System.Array.ConvertAll(NMGame.WHO_LABELS, x => new GUIContent(x)));
+            if (!mon)
+            {
+                var opts = new string[data.propPrefabs.Count + 1]; opts[0] = "The grey fuse box";
+                for (int i = 0; i < data.propPrefabs.Count; i++) opts[i + 1] = (i + 1) + ". " + (data.propPrefabs[i] != null ? data.propPrefabs[i].name : "(empty slot)");
+                n.model = EditorGUILayout.Popup(new GUIContent("Panel model", n.place == FaultPlace.AnyFuseBox ? "The hall fuse boxes use the first fuse-box fault's model" : "From Props > Your prop models"), Mathf.Clamp(n.model + 1, 0, opts.Length - 1), System.Array.ConvertAll(opts, x => new GUIContent(x))) - 1;
+            }
+            if (EditorGUI.EndChangeCheck())
+            {
+                Undo.RecordObject(data, "Edit fault");
+                rebuild = n.place != f.place || n.model != f.model;
+                JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(n), f);
+                if (f.place == FaultPlace.OwnPanel && !g.FaultHasPanel(data, k)) { g.EnsureFaultPanel(data, k, ViewPoint(), ViewBack()); rebuild = true; }
+                Save(data);
+            }
+            GUILayout.BeginHorizontal();
+            GUILayout.Space(EditorGUI.indentLevel * 15);
+            int si = data.spots.FindIndex(x => x.group == "fault" && x.index == k);
+            GUI.enabled = f.place == FaultPlace.OwnPanel && si >= 0;
+            if (GUILayout.Button("Find its panel")) PickSpot(data, si);
+            GUI.enabled = true;
+            if (k < NMGame.F_BUILTIN)
+            {
+                if (GUILayout.Button("Back to how it was"))
+                {
+                    Undo.RecordObject(data, "Reset fault");
+                    var d = NMGame.DefaultFaults()[k]; d.on = f.on;
+                    data.faults[k] = d; Save(data); rebuild = true;
+                }
+            }
+            else if (GUILayout.Button("Remove this fault") && EditorUtility.DisplayDialog("Map Editor", "Remove the fault '" + f.name + "' and its panel?", "Remove it", "Cancel"))
+            {
+                Undo.RecordObject(data, "Remove fault");
+                g.RemoveFault(data, k); faultOpen = -1; sel = -1; Save(data); rebuild = true;
+            }
+            GUILayout.EndHorizontal();
+            EditorGUI.indentLevel--;
+            EditorGUILayout.Space(4);
+            return rebuild;
         }
 
         // a row per kind of spot: its colour, how many, ◀ ▶ to jump through them, and Add
@@ -238,9 +329,7 @@ namespace NightMaintenance.EditorTools
                 if (GUILayout.Button("Add", GUILayout.Width(44)))
                 {
                     Undo.RecordObject(data, "Add spot");
-                    var sv = SceneView.lastActiveSceneView;
-                    var back = sv != null ? Vector3.ProjectOnPlane(-sv.camera.transform.forward, Vector3.up).normalized : Vector3.back;
-                    data.spots.Add(NMGame.NewSpot(k, ViewPoint(), back)); sel = data.spots.Count - 1;
+                    data.spots.Add(NMGame.NewSpot(k, ViewPoint(), ViewBack())); sel = data.spots.Count - 1;
                     if (k == 9) g.RebuildFaultPanels();
                     Save(data);
                 }
@@ -381,6 +470,7 @@ namespace NightMaintenance.EditorTools
 
         // ---------------- helpers ----------------
         static Vector3 ViewPoint() { var sv = SceneView.lastActiveSceneView; var p = sv != null ? sv.pivot : Vector3.zero; p.y = 0; return p; }
+        static Vector3 ViewBack() { var sv = SceneView.lastActiveSceneView; var b = sv != null ? Vector3.ProjectOnPlane(-sv.camera.transform.forward, Vector3.up) : Vector3.back; return b.sqrMagnitude > 1e-4f ? b.normalized : Vector3.back; }
         static void Frame(Vector3 at, float size) { var sv = SceneView.lastActiveSceneView; if (sv != null) sv.LookAt(at, sv.rotation, size); }
         static void Save(NMMapData data) { EditorUtility.SetDirty(data); AssetDatabase.SaveAssets(); SceneView.RepaintAll(); }
     }
