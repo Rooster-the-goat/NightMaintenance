@@ -153,7 +153,7 @@ namespace NightMaintenance
                         var ear = Box(new Vector3(s * .13f, .66f, -.02f), new Vector3(.12f, .3f, .07f), c, false, head, PrimitiveType.Capsule); ear.transform.localRotation = Quaternion.Euler(0, 0, s * -12f);
                         var inner = Box(new Vector3(s * .135f, .66f, .015f), new Vector3(.06f, .22f, .02f), pink, false, head, PrimitiveType.Capsule); inner.transform.localRotation = Quaternion.Euler(0, 0, s * -12f);
                     }
-                    Guitar(tor, new Vector3(0, .3f, .36f), new Vector3(0, 0, 35f), new Color(.2f, .45f, .9f), 0, 1.1f);
+                    Guitar(tor, new Vector3(0, .3f, .45f), new Vector3(0, 0, 35f), new Color(.2f, .45f, .9f), 0, 1.1f);
                     Strap(tor);
                     Box(new Vector3(0, -.05f, -.26f), new Vector3(.2f, .2f, .2f), light, false, tor.parent, PrimitiveType.Sphere);   // a pom-pom tail
                     foreach (int s in new[] { 1, -1 }) Box(new Vector3(s * .025f, .07f, .31f), new Vector3(.045f, .07f, .02f), Color.white, false, head);   // buck teeth
@@ -173,7 +173,7 @@ namespace NightMaintenance
                     Box(new Vector3(0, .5f, .22f), new Vector3(.08f, .015f, .015f), black, false, head);
                     foreach (int s in new[] { 1, -1 }) for (int w = 0; w < 2; w++) { var wh = Box(new Vector3(s * .25f, .17f + w * .04f, .28f), new Vector3(.16f, .006f, .006f), black, false, head); wh.transform.localRotation = Quaternion.Euler(0, s * 15f, s * (w == 0 ? -8f : 8f)); }   // whiskers
                     for (int k = 0; k < 3; k++) { var tl = Box(new Vector3(0, .05f + k * .15f, -.3f - k * .08f), new Vector3(.09f, .1f, .09f), c, false, tor.parent, PrimitiveType.Capsule); tl.transform.localRotation = Quaternion.Euler(-30 - k * 20, 0, 0); }   // a curling tail
-                    Guitar(tor, new Vector3(0, .32f, .36f), new Vector3(0, 0, 30f), new Color(.9f, .15f, .2f), 1);
+                    Guitar(tor, new Vector3(0, .32f, .45f), new Vector3(0, 0, 30f), new Color(.9f, .15f, .2f), 1);
                     Strap(tor);
                     break;
                 case "drip":   // a crest, a scarf, a microphone
@@ -186,7 +186,7 @@ namespace NightMaintenance
                     break;
                 case "rattle":   // a mohawk, a keytar
                     for (int k = 0; k < 5; k++) { var sp = Box(new Vector3(0, .52f + Mathf.Sin(k * .7f) * .03f, .18f - k * .1f), new Vector3(.03f, .13f, .1f), pink, false, head); sp.transform.localRotation = Quaternion.Euler(45, 0, 0); }
-                    Guitar(tor, new Vector3(0, .28f, .38f), new Vector3(0, 0, 20f), new Color(.95f, .95f, .98f), 2);
+                    Guitar(tor, new Vector3(0, .28f, .47f), new Vector3(0, 0, 20f), new Color(.95f, .95f, .98f), 2);
                     Strap(tor);
                     for (int k = 0; k < 4; k++) { var tl = Box(new Vector3(0, -.1f - k * .12f, -.32f - k * .12f), new Vector3(.12f - k * .02f, .12f, .12f - k * .02f), c, false, tor.parent, PrimitiveType.Capsule); tl.transform.localRotation = Quaternion.Euler(-50, 0, 0); }   // a long tail
                     for (int k = 0; k < 4; k++) { var bs = Box(new Vector3(0, .2f + k * .17f, -.37f), new Vector3(.03f, .1f, .08f), pink, false, tor); bs.transform.localRotation = Quaternion.Euler(-30, 0, 0); }   // spikes down the back

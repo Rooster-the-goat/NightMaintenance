@@ -65,7 +65,7 @@ namespace NightMaintenance
             if (b.instr != null)
             {
                 // on the back: the body behind the shoulders, neck up and across
-                var backPos = b.keytar ? new Vector3(0, .45f, -.42f) : new Vector3(0, .4f, -.42f);
+                var backPos = b.keytar ? new Vector3(0, .45f, -.5f) : new Vector3(0, .4f, -.48f);   // clear of the speaker pack and any spines
                 var backRot = Quaternion.Euler(b.keytar ? new Vector3(0, 180, 70) : new Vector3(0, 180, -35));
                 b.sling = Mathf.MoveTowards(b.sling, home ? 0f : 1f, dt * 2.5f);
                 float s = Mathf.SmoothStep(0, 1, b.sling);
@@ -81,21 +81,63 @@ namespace NightMaintenance
 
         static void Ease(Transform t, Quaternion q, float k) { if (t != null) t.localRotation = Quaternion.Slerp(t.localRotation, q, k); }
 
-        // two-bone IK in the torso's space: the arm hangs along -Y, the elbow is .42 down, the palm .42 below that.
-        // side: +1 left arm, -1 right arm (the elbow points out to that side, down and back).
-        static void Reach(Transform arm, Transform fore, Vector3 target, float side, float k)
+        // the body, in the torso's space, for keeping arms out of it: the torso capsule and the belly.
+        // Returns how far inside p is (0 = outside); m is the arm's thickness.
+        static float BodyDepth(Vector3 p, float m)
         {
-            if (arm == null) return;
+            float rx = .39f + m, rz = .29f + m, dy = Mathf.Max(0f, Mathf.Abs(p.y - .4f) - .13f);   // a capsule 1.04 tall, .78 x .58 across
+            float t = Mathf.Sqrt(p.x * p.x / (rx * rx) + dy * dy / (rx * rx) + p.z * p.z / (rz * rz));
+            float bx = (p.x) / (.26f + m), by = (p.y - .34f) / (.25f + m), bz = (p.z - .2f) / (.15f + m);   // the belly
+            float bl = Mathf.Sqrt(bx * bx + by * by + bz * bz);
+            return Mathf.Max(0f, 1f - t) + Mathf.Max(0f, 1f - bl);
+        }
+
+        // where the elbow points, tried in order: out and back, out, out and forward, forward and out
+        static readonly Vector3[] POLES = { new Vector3(.6f, -1f, -.5f), new Vector3(1f, -.8f, -.1f), new Vector3(1f, -.5f, .35f), new Vector3(.7f, -.3f, .7f) };
+
+        static void Bend(Vector3 S, Vector3 target, Vector3 pole, out Vector3 dir, out float d, out Vector3 p, out Vector3 u)
+        {
             const float A = .42f, B = .42f;
-            var S = arm.localPosition;
             var to = target - S;
-            float d = Mathf.Clamp(to.magnitude, .1f, A + B - .002f);
-            var dir = to.sqrMagnitude > 1e-6f ? to.normalized : Vector3.down;
-            var pole = new Vector3(side * .6f, -1f, -.5f);
-            var p = pole - dir * Vector3.Dot(pole, dir);
+            d = Mathf.Clamp(to.magnitude, .1f, A + B - .002f);
+            dir = to.sqrMagnitude > 1e-6f ? to.normalized : Vector3.down;
+            p = pole - dir * Vector3.Dot(pole, dir);
             p = p.sqrMagnitude > 1e-6f ? p.normalized : Vector3.Cross(dir, Vector3.right).normalized;
             float ca = Mathf.Clamp((A * A + d * d - B * B) / (2f * A * d), -1f, 1f);
-            var u = dir * ca + p * Mathf.Sqrt(1f - ca * ca);   // the upper arm's direction: bent towards the pole
+            u = dir * ca + p * Mathf.Sqrt(1f - ca * ca);   // the upper arm's direction: bent towards the pole
+        }
+
+        // how much of the arm would be inside the body (sampled along both bones, away from the shoulder)
+        static float ArmDepth(Vector3 S, Vector3 u, Vector3 H)
+        {
+            var E = S + u * .42f; float sum = 0;
+            for (int i = 2; i <= 4; i++) sum += BodyDepth(Vector3.Lerp(S, E, i / 4f), .09f);
+            for (int i = 1; i <= 4; i++) sum += BodyDepth(Vector3.Lerp(E, H, i / 4f), .09f);
+            return sum;
+        }
+
+        // two-bone IK in the torso's space: the arm hangs along -Y, the elbow is .42 down, the palm .42 below that.
+        // side: +1 left arm, -1 right arm. The hand is kept out of the body, and the elbow points whichever way
+        // keeps the arm clear of the torso and belly (sticking with the last choice unless another is clearly better).
+        static void Reach(Transform arm, Transform fore, Vector3 target, float side, float k, ref int pole)
+        {
+            if (arm == null) return;
+            const float A = .42f;
+            var S = arm.localPosition;
+            for (int i = 0; i < 8 && BodyDepth(target, .08f) > 0f; i++) target.z += .03f;   // a hand inside the body comes out the front
+            float best = float.MaxValue; int pick = pole;
+            for (int c = 0; c < POLES.Length; c++)
+            {
+                var pl = POLES[c]; pl.x *= side;
+                Bend(S, target, pl, out _, out float dd, out _, out var uu);
+                var dr = (target - S).sqrMagnitude > 1e-6f ? (target - S).normalized : Vector3.down;
+                float sc = ArmDepth(S, uu, S + dr * dd) + c * .01f;   // a little preference for the natural pose
+                if (c == pole) sc -= .05f;                            // and for the current one, so it doesn't flicker
+                if (sc < best) { best = sc; pick = c; }
+            }
+            pole = pick;
+            var P = POLES[pole]; P.x *= side;
+            Bend(S, target, P, out var dir, out float d, out var p, out var u);
             var E = S + u * A;
             var f = (S + dir * d - E).normalized;              // the forearm's direction
             var fwd = -p - u * Vector3.Dot(-p, u);             // the inside of the elbow faces the way the forearm bends
@@ -142,8 +184,8 @@ namespace NightMaintenance
                 case "thump":   // the sticks alternate, one hit per beat
                     {
                         bool left = ((int)Mathf.Floor(beat) & 1) == 0;
-                        tl = new Vector3(.22f, .35f - .12f * (left ? hit : 0) + .1f * (left ? 0 : 1 - hit), .45f);
-                        tr = new Vector3(-.22f, .35f - .12f * (left ? 0 : hit) + .1f * (left ? 1 - hit : 0), .45f);
+                        tl = new Vector3(.22f, .35f - .12f * (left ? hit : 0) + .1f * (left ? 0 : 1 - hit), .52f);
+                        tr = new Vector3(-.22f, .35f - .12f * (left ? 0 : hit) + .1f * (left ? 1 - hit : 0), .52f);
                     }
                     break;
                 case "drip":   // the mic at the mouth, the other hand swaying, singing
@@ -167,8 +209,8 @@ namespace NightMaintenance
             // blend from hanging to playing with bandW (the targets themselves move from rest)
             var restL = al != null ? al.localPosition + Vector3.down * .84f : tl;
             var restR = ar != null ? ar.localPosition + Vector3.down * .84f : tr;
-            Reach(al, b.foreL, Vector3.Lerp(restL, tl, w), 1f, Mathf.Max(k, .05f));
-            Reach(ar, b.foreR, Vector3.Lerp(restR, tr, w), -1f, Mathf.Max(k, .05f));
+            Reach(al, b.foreL, Vector3.Lerp(restL, tl, w), 1f, Mathf.Max(k, .05f), ref b.poleL);
+            Reach(ar, b.foreR, Vector3.Lerp(restR, tr, w), -1f, Mathf.Max(k, .05f), ref b.poleR);
             if (b.mic != null && tor != null)   // point the mic at the mouth
             {
                 var mouth = tor.TransformPoint(new Vector3(0, .85f, .3f));
