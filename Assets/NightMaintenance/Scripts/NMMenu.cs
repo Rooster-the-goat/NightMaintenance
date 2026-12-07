@@ -144,6 +144,7 @@ namespace NightMaintenance
                     if (Tape(Row(), "PLAY SOLO", A(), true, "Day " + weekNight)) menuPage = 1;
                     if (Tape(Row(), "CO-OP", A(), false, "up to 4 guards")) menuPage = 2;
                     if (Tape(Row(), "WARDROBE", A(), false, "looks · body · dog")) OpenWardrobe(false);
+                    if (Tape(Row(), "MAP EDITOR", A(), false, "props · task spots · tasks")) MapEditOpen();
                     y += bh * 0.5f;
                     if (Tape(Row(), "QUIT", A()))
                     {

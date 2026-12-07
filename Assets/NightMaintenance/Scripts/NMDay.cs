@@ -124,7 +124,7 @@ namespace NightMaintenance
             string by = dayActor >= 0 && dayActor < MAXP ? players[dayActor].name : "";
             dayActor = -1;
             dayEarned += cash; dayTickets += tix; dayDone++;
-            Announce(JOB_NAMES[(int)j.ty] + " · " + score + "% · +$" + cash + " · +" + tix + " tickets" + (by.Length > 0 ? " for " + by : "") + (st >= 0 ? " · +" : " · ") + st.ToString("0.00") + " ★");
+            Announce(JobName(j.ty) + " · " + score + "% · +$" + cash + " · +" + tix + " tickets" + (by.Length > 0 ? " for " + by : "") + (st >= 0 ? " · +" : " · ") + st.ToString("0.00") + " ★");
         }
 
         // ---- sending it ----
@@ -165,7 +165,7 @@ namespace NightMaintenance
             for (int i = 0; i < jobs.Count; i++)
             {
                 var j = jobs[i]; float y = 40 + i * 22;
-                GUI.Label(new Rect(26, y, 200, 20), JOB_NAMES[(int)j.ty] + (j.lockBy >= 0 ? " · " + players[j.lockBy].name : ""), small);
+                GUI.Label(new Rect(26, y, 200, 20), JobName(j.ty) + (j.lockBy >= 0 ? " · " + players[j.lockBy].name : ""), small);
                 Fill(new Rect(226, y + 7, 80, 6), new Color(0, 0, 0, 0.6f));
                 float k = Mathf.Clamp01(j.wt / maxW);
                 Fill(new Rect(226, y + 7, 80 * k, 6), k > 0.4f ? new Color(0.4f, 0.85f, 0.4f) : k > 0.2f ? new Color(1f, 0.8f, 0.2f) : new Color(1f, 0.3f, 0.3f));

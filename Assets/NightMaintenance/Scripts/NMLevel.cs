@@ -113,7 +113,11 @@ namespace NightMaintenance
         // Decor: furniture that fills the bigger rooms (web coordinates: centre x, z, footprint w x d, yaw for cabinets).
         // PlaceDecor() drops any piece that would come within DECOR_CLEAR of a task spot, a doorway, a hiding place, an
         // animatronic's start point or other furniture, so nothing here can block a task. What's kept is in `decor`.
-        public struct Decor { public string kind; public float x, z, w, d, ry; public bool raw; }
+        public struct Decor
+        {
+            public string kind; public float x, z, w, d, ry; public bool raw;
+            public int pi; public Vector3 home, at; public float yawAdd; public Vector2 foot;   // the map editor's (NMMapEdits.cs): its prop number, where it was built / is now, turned by
+        }
         static Decor Dc(string k, float x, float z, float w, float d, float ry = 0) => new Decor { kind = k, x = x, z = z, w = w, d = d, ry = ry };
         static Decor Dn(string k, float x, float z, float w, float d, float ry = 0) => new Decor { kind = k, x = x, z = z, w = w, d = d, ry = ry, raw = true };   // a new room's (new coordinates)
         public const float DECOR_CLEAR = 1.0f;   // metres (Unity) of free floor kept around every task spot
@@ -164,7 +168,7 @@ namespace NightMaintenance
         // Parts & Service; fuel, cable and tools in the generator room; pallets, bins and junk in the alley). The middle of
         // each room stays open. A fixed seed means every computer builds the same room. Pieces keep CLUTTER_GAP from the
         // room's other furniture and the usual 1 m from task spots, doorways and hiding places.
-        public struct Clutter { public string kind; public Vector3 c, size; public float yaw; }   // size.x = along the wall, size.z = depth
+        public struct Clutter { public string kind; public Vector3 c, size; public float yaw; public int pi; public Vector2 foot; }   // size.x = along the wall, size.z = depth
         // (room, what goes along its walls, extra space between pieces: the halls get slim pieces spaced out, so the
         //  walkway stays wide)
         static readonly (string room, string[] pieces, float space)[] CLUTTER_ROOMS =
@@ -227,7 +231,8 @@ namespace NightMaintenance
 
         void PlaceDecor()
         {
-            decor.Clear();
+            decor.Clear(); clutter.Clear(); customProps.Clear();
+            if (map != null && map.propsCaptured) { PlaceMapProps(); return; }   // the map editor's props instead (NMMapEdits.cs)
             var keep = new List<Vector3>(spills); keep.AddRange(bags);
             foreach (var l in new[] { grime, tables, parts, arcadeSpots }) foreach (var sp in l) { keep.Add(sp.s); keep.Add(sp.d); }
             foreach (var sp in new[] { dough, sauce, cheese }) { keep.Add(sp.s); keep.Add(sp.d); }
@@ -246,7 +251,8 @@ namespace NightMaintenance
                 if (ok) foreach (var dr in doors) if (DoorDist(dr, x0, x1, z0, z1) < DECOR_CLEAR || RectDist(dr.Pt, x0, x1, z0, z1) < Mathf.Min(dr.w / 2, 1.5f) + DECOR_CLEAR) { ok = false; break; }
                 if (ok) foreach (var o in obs) if (x0 < o.x1 + .3f && x1 > o.x0 - .3f && z0 < o.z1 + .3f && z1 > o.z0 - .3f) { ok = false; break; }
                 if (!ok) continue;
-                decor.Add(d);
+                var dd = d; dd.pi = decor.Count; dd.home = dd.at = new Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2); dd.foot = new Vector2(x1 - x0, z1 - z0);
+                decor.Add(dd);
                 obs.Add(new Obs { x0 = x0, x1 = x1, z0 = z0, z1 = z1 });
             }
             PlaceClutter(keep);
@@ -291,7 +297,7 @@ namespace NightMaintenance
                                 if (x0 < o.x1 + m && x1 > o.x0 - m && z0 < o.z1 + m && z1 > o.z0 - m) { ok = false; break; }
                             }
                         if (!ok) { t += 0.5f; continue; }   // slide along and try the same piece again
-                        clutter.Add(new Clutter { kind = kind, c = c, size = new Vector3(L, 0, D), yaw = w.yaw });
+                        clutter.Add(new Clutter { kind = kind, c = c, size = new Vector3(L, 0, D), yaw = w.yaw, pi = decor.Count + clutter.Count, foot = new Vector2(x1 - x0, z1 - z0) });
                         obs.Add(new Obs { x0 = x0, x1 = x1, z0 = z0, z1 = z1 });
                         next++;
                         t += L + 0.2f + space + (float)rng.NextDouble() * (0.9f + space);   // a little space between pieces
@@ -303,6 +309,7 @@ namespace NightMaintenance
         // ---- the building's data ----
         void ParseMap()
         {
+            MapLoad();   // the map editor's edits (NMMapEdits.cs)
             raw = false;
             rooms.Clear(); doors.Clear(); obs.Clear(); hides.Clear(); cams.Clear(); homes.Clear();
             void R(string id, string name, float x0, float x1, float z0, float z1, float h, string wc, string fc, bool noBot = false, bool outdoor = false)
@@ -496,6 +503,7 @@ namespace NightMaintenance
 
             chairPos = V(0, 1.38f);
             ParseJobSpots();
+            ApplyMapSpots();     // the map editor's task spots (NMMapEdits.cs)
             ParseFaultSpots();   // NMFaults.cs
             ParseVents();        // the duct network (NMVents.cs)
             PlaceDecor();   // after the spots, so decor keeps clear of them

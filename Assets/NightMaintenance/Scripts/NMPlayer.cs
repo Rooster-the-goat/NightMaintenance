@@ -303,7 +303,7 @@ namespace NightMaintenance
                 bool ok = s.k == StepKind.Hold || s.k == StepKind.Wait || (s.k == StepKind.Station && !carrying) || (s.k == StepKind.Pick && j.cb < 0 && !carrying) || (s.k == StepKind.Drop && j.cb == me);
                 if (ok) { best = ji; bd = d; }
             }
-            if (best < 0 && notMine != null && !carrying) { prompt = JOB_NAMES[(int)notMine.ty] + ": that's " + ROLE_NAMES[JobRole(notMine)] + "'s job"; return; }
+            if (best < 0 && notMine != null && !carrying) { prompt = JobName(notMine.ty) + ": that's " + ROLE_NAMES[JobRole(notMine)] + "'s job"; return; }
             if (best < 0) { if (carrying) prompt = "Carrying the " + jobs[CarriedBy(me)].S[jobs[CarriedBy(me)].si - 1].item + " to " + jobs[CarriedBy(me)].Cur.to; return; }
             var jb = jobs[best]; var st = jb.Cur;
             switch (st.k)

@@ -30,6 +30,7 @@ namespace NightMaintenance
         {
             Styles();
             float w = Screen.width, h = Screen.height;
+            if (mapEdit) { DrawMapEdit(w, h); return; }   // the in-game map editor (NMMapEdit.cs)
             if (isHost && lastEvent.Length > 0 && eventN != lastEventSeen) { lastEventSeen = eventN; ShowToast(lastEvent); }
             switch (phase)
             {
@@ -197,7 +198,7 @@ namespace NightMaintenance
             {
                 var j = jobs[i]; var s = j.Cur;
                 if (j.ty == JobType.Fault) continue;
-                string line = JOB_NAMES[(int)j.ty] + (j.extra ? " · for a tip" : "") + (j.Done ? "  ✓" : j.cb >= 0 ? "  (" + players[j.cb].name + " is carrying)"
+                string line = JobName(j.ty) + (j.extra ? " · for a tip" : "") + (j.Done ? "  ✓" : j.cb >= 0 ? "  (" + players[j.cb].name + " is carrying)"
                     : s != null && s.k == StepKind.Station && j.lockBy >= 0 ? "  (" + players[j.lockBy].name + " " + Mathf.RoundToInt(j.hp * 100) + "%)"
                     : s != null && j.S.Count > 1 ? "  " + j.si + "/" + j.S.Count : "");
                 GUI.Label(new Rect(x + 10, y + 23 + row++ * 20, 260, 20), line, j.Done ? Tint(small, new Color(0.5f, 0.9f, 0.5f)) : small);

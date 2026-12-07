@@ -233,3 +233,18 @@ Every Night Shift starts on the **Choose Your Role** cards (the clock waits unti
   - MAINTENANCE: **wire spools** (one per wiring repair, including the broken animatronic) from the **PARTS SHELF** in Parts & Service, and **spare fuses** from the **FUSE CABINET** in the generator room.
   - At a rack: E takes the emptiest, or a number key to choose. The racks' spots are in the `SOURCES` table at the top of NMSupplies.cs: move them there if one ends up inside furniture.
 - Tips go into the team wallet when the night ends. Cast and Props: `rushKnock`, `rushScare`, `rushBell` (empty = stand-in beeps); the peekers use crank's and skitter's models from Animatronics.
+
+## MAP EDITOR (NMMapData.cs, NMMapEdits.cs, NMMapEdit.cs, Editor/NMMapEditorWindow.cs)
+Move the props and decor, move or add task spots, and set up the night's tasks without touching code. Everything is saved in **Assets/NightMaintenance/NMMap.asset**, which a rebuild never overwrites, so your edits stay when you reload the scene.
+- **In Unity: Night Maintenance > Map Editor.** It has four tabs:
+  - **Props:** press START EDITING THE PROPS once. Then click a yellow box in the Scene view and drag its arrows, or turn its ring. Copy, Remove and Frame it are in the window. Put your own prop prefabs in **Your prop models**, then use *Add … where the Scene view is looking*. Untick *Blocks the floor* for something you can walk through.
+  - **Task spots:** press START EDITING THE TASK SPOTS once. The dots are coloured by task: mop spills (blue), trash bags (green), grime to scrub (brown), tables to bus (yellow), spare parts (orange) and supply racks (purple). Click one and drag its arrows. The small white circle is where you stand to do the task. Grime also gets a rotation ring, so you can put it on a wall. Use *Add one* to drop a new spot where the Scene view is looking. Supply racks can be moved but not removed.
+  - **Tasks:** press MAKE MY OWN TASK LIST. Each task has on/off, a checklist name, the chance it comes up, how many (min to max) and extra ones per night. There is also the most jobs on a classic night, plus the cook's orders per night and the burrito and nachos chances.
+  - **Play:** pick a night (and a role) or a Day Shift, then press **▶ PLAY FROM HERE**. You start where the Scene view is looking, with no role cards and no free roam.
+  - Moves show straight away. **REBUILD THE SCENE WITH THESE EDITS** (or just pressing Play) updates the walls you bump into and the animatronics' paths.
+- **In the game: main menu > MAP EDITOR.**
+  - To fly: hold the right mouse button to look, use WASD to move, SPACE to go up, CTRL to go down and SHIFT to go faster.
+  - Use the tabs PROPS, TASK SPOTS and TASKS. Left-click picks something and dragging moves it. Z and X turn a prop. F copies a prop, or on the spots tab adds a spot of the kind you chose (1-5) where the mouse points. PAGE UP and PAGE DOWN lift a spot's object. DELETE removes the picked thing.
+  - SAVE keeps your edits and DISCARD throws them away. In Unity, SAVE writes into NMMap.asset. In a build, it writes to `nm_map.json` in the game's save folder.
+- **Co-op:** everyone needs the same map. Edit in Unity so the edits go into the build, or share `nm_map.json`.
+- The fixed task stations can't be moved: the kitchen counter, the sink, the bench, the arcade cabinets and the sorting tables are part of the building.

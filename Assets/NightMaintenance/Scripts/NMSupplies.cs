@@ -41,7 +41,8 @@ namespace NightMaintenance
             new SupSrc { name = "PARTS SHELF", role = R_MAINT, x = 16.6f, z = -43f, kinds = new[] { K_SPOOLS } },
             new SupSrc { name = "FUSE CABINET", role = R_MAINT, x = 16.7f, z = -9.75f, kinds = new[] { K_FUSES } },
         };
-        static Vector3 SrcAt(int s) => VR(SOURCES[s].x, SOURCES[s].z);
+        static Vector3 SrcAt(int s) => rackMoved != null && s < rackMoved.Length && rackMoved[s] ? rackAt[s] : VR(SOURCES[s].x, SOURCES[s].z);
+        static bool[] rackMoved; static Vector3[] rackAt;   // moved in the map editor (NMMapEdits.cs)
         static string SrcOf(int kind) { foreach (var s in SOURCES) foreach (var k in s.kinds) if (k == kind) return s.name; return "?"; }
 
         // ---- the host's stock (sent to everyone); the fuses are NMShop's fusesNow ----

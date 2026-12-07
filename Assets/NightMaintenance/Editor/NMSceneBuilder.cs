@@ -28,14 +28,14 @@ namespace NightMaintenance.EditorTools
         }
 
         [MenuItem("Night Maintenance/Open Scene", false, 1)]
-        static void OpenScene()
+        public static void OpenScene()
         {
             if (!System.IO.File.Exists(ScenePath)) { Build(); return; }
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(ScenePath);
         }
 
         [MenuItem("Night Maintenance/Rebuild Scene", false, 2)]
-        static void Build()
+        public static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -43,6 +43,7 @@ namespace NightMaintenance.EditorTools
             var go = new GameObject("Night Maintenance");
             var game = go.AddComponent<NMGame>();
             game.EditorSetCast(CastAsset());
+            game.EditorSetMap(MapAsset());   // the map editor's edits (NMMapEditorWindow.cs)
             game.EditorBuild();
             EditorUtility.SetDirty(game);
 
@@ -54,6 +55,15 @@ namespace NightMaintenance.EditorTools
         }
 
         public const string CastPath = "Assets/NightMaintenance/NMCast.asset";
+        public const string MapPath = "Assets/NightMaintenance/NMMap.asset";
+
+        // the map editor's edits: created once, never overwritten by a rebuild
+        public static NMMapData MapAsset()
+        {
+            var m = AssetDatabase.LoadAssetAtPath<NMMapData>(MapPath);
+            if (m == null) { m = ScriptableObject.CreateInstance<NMMapData>(); AssetDatabase.CreateAsset(m, MapPath); AssetDatabase.SaveAssets(); }
+            return m;
+        }
 
         // your models, names, props and sounds: created once, never overwritten by a rebuild
         static NMCast CastAsset()
