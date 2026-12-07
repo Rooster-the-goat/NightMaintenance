@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace NightMaintenance
 {
-    public enum JobType : byte { Mop, Scrub, Trash, Bus, Repair, Kitchen, Arcade, Sort, Patch, Fault, RushFix, RushMop, RushBin }   // Rush* = NIGHT RUSH's co-op jobs (NMRush.cs)   // Trash = carry a bag out; Sort = the recycling by the dumpster or the freezer's stock; Patch = rewire the sound booth's mixing desk
+    public enum JobType : byte { Mop, Scrub, Trash, Bus, Repair, Kitchen, Arcade, Sort, Patch, Fault, Serve, RobotFix }   // Serve: the COOK's orders; RobotFix: MAINTENANCE's broken animatronic (NMRush.cs)   // Trash = carry a bag out; Sort = the recycling by the dumpster or the freezer's stock; Patch = rewire the sound booth's mixing desk
     public enum StepKind : byte { Hold, Pick, Drop, Wait, Station }   // Station = a minigame (NMStations.cs)
 
     public class JobStep
@@ -21,6 +21,7 @@ namespace NightMaintenance
         public bool Done => si >= S.Count;
         public JobStep Cur => Done ? null : S[si];
         public GameObject vis; public string visKey = "";
+        public bool extra;   // not on the checklist: a dirty table a served order left (a tip for the janitor, NMRush.cs)
     }
 
     // The night's checklist, the same jobs as the web version:
@@ -31,7 +32,7 @@ namespace NightMaintenance
         [System.NonSerialized] public readonly List<Job> jobs = new List<Job>();
         readonly List<int> doneOrder = new List<int>();
         static readonly string[] JOB_NAMES = { "Mop", "Scrub", "Trash run", "Bus a table", "Repair", "Kitchen order", "Arcade repair", "Sort (recycling / freezer stock)", "Patch the soundboard", "Fix a fault",
-            "Fix the kitchen gear", "Mop the kitchen spill", "Bag the kitchen trash" };
+            "Serve kitchen orders", "Fix the broken animatronic" };
         int nextUid = 1;
 
         static readonly string[] PART_NAMES = { "servo", "wire bundle", "glass eye" };
@@ -53,7 +54,7 @@ namespace NightMaintenance
         // each job's steps (the web version's spots in the building). By day a job is just its station.
         List<JobStep> JobSteps(JobType ty, int[] pa, bool day)
         {
-            if (ty >= JobType.RushFix) return RushJobSteps(ty, pa);   // NIGHT RUSH (NMRush.cs)
+            if (ty == JobType.Serve || ty == JobType.RobotFix) return RoleJobSteps(ty, pa);   // the roles' own jobs (NMRush.cs)
             var S = new List<JobStep>();
             if (ty == JobType.Fault)   // NMFaults.cs: cameras are fixed on the side monitor's own screen, the rest at a wiring panel
             {
@@ -138,9 +139,9 @@ namespace NightMaintenance
             if (jobs.Count > 8) jobs.RemoveRange(8, jobs.Count - 8);
         }
 
-        public int JobsDone() { int n = 0; foreach (var j in jobs) if (j.Done && j.ty != JobType.Fault) n++; return n; }
-        public int ChecklistCount() { int n = 0; foreach (var j in jobs) if (j.ty != JobType.Fault) n++; return n; }   // (faults aren't on it)
-        public bool AllJobsDone() => ChecklistCount() > 0 && JobsDone() == ChecklistCount();
+        public int JobsDone() { int n = 0; foreach (var j in jobs) if (j.Done && j.ty != JobType.Fault && !j.extra) n++; return n; }
+        public int ChecklistCount() { int n = 0; foreach (var j in jobs) if (j.ty != JobType.Fault && !j.extra) n++; return n; }   // (faults and extras aren't on it)
+        public bool AllJobsDone() => JobsDone() == ChecklistCount();   // (a SECURITY-only night has no list: just survive)
         public int CarriedBy(int slot) { for (int i = 0; i < jobs.Count; i++) if (jobs[i].cb == slot && !jobs[i].Done) return i; return -1; }
 
         // ---- host: the job steps ----
@@ -151,6 +152,7 @@ namespace NightMaintenance
             if (j.Done || j.si != si) return;
             var s = j.Cur; var p = players[slot];
             if ((s.at - p.pos).magnitude > s.r + 1f) return;
+            if (!MayJob(slot, j)) return;   // another role's job (NMRush.cs)
             dayActor = slot;
             if (s.k == StepKind.Pick) { if (j.cb >= 0 || CarriedBy(slot) >= 0) return; j.cb = slot; }
             else if (s.k == StepKind.Drop) { if (j.cb != slot) return; j.cb = -1; }
@@ -163,6 +165,7 @@ namespace NightMaintenance
             j.hp = 0;
             if (FaultFixed(j)) return;   // NMFaults.cs
             if (j.day && j.Done) { DayReward(j, 100); jobs.Remove(j); return; }   // a Day Shift ticket with no minigame (a trash run): paid when it's done
+            if (j.extra) { if (j.Done) ExtraDone(j); return; }   // a dirty table (NMRush.cs)
             var s = j.Cur;
             if (s != null && s.k == StepKind.Wait) j.wt = s.dur;
             if (j.Done) { doneOrder.Add(ji); Announce(JOB_NAMES[(int)j.ty] + " - done · checklist " + JobsDone() + "/" + ChecklistCount() + (AllJobsDone() ? " · now survive till 6 AM" : "")); }
@@ -173,13 +176,13 @@ namespace NightMaintenance
             for (int ji = 0; ji < jobs.Count; ji++)
             {
                 var j = jobs[ji]; var s = j.Cur;
-                if (s == null) continue;
+                if (s == null || j.ty == JobType.Serve) continue;   // (the cook's orders tick it off, NMRush.cs)
                 if (s.k == StepKind.Wait) { j.wt -= dt; if (j.wt <= 0) { j.wt = 0; j.si++; JobAdvance(j, ji); } continue; }
                 if (s.k != StepKind.Hold) continue;
                 for (int i = 0; i < MAXP; i++)
                 {
                     var p = players[i];
-                    if (!p.active || p.ko > 0 || p.work != ji || (s.at - p.pos).magnitude > s.r + 0.8f) continue;
+                    if (!p.active || p.ko > 0 || p.work != ji || (s.at - p.pos).magnitude > s.r + 0.8f || !MayJob(i, j)) continue;
                     j.hp += dt / s.dur * WorkMul;   // Quick hands (NMShop.cs)
                     if (j.hp >= 1f) { dayActor = i; j.si++; JobAdvance(j, ji); break; }
                 }
@@ -203,7 +206,7 @@ namespace NightMaintenance
             if (doneOrder.Count > 0)
             {
                 int ji = doneOrder[doneOrder.Count - 1]; doneOrder.RemoveAt(doneOrder.Count - 1);
-                if (ji < jobs.Count) { jobs[ji].si = 0; jobs[ji].cb = -1; jobs[ji].hp = 0; }
+                if (ji < jobs.Count && jobs[ji].ty != JobType.Serve && jobs[ji].ty != JobType.RobotFix) { jobs[ji].si = 0; jobs[ji].cb = -1; jobs[ji].hp = 0; }   // (orders served and a fixed animatronic stay done)
             }
         }
 
@@ -214,7 +217,7 @@ namespace NightMaintenance
             foreach (var j in jobs)
             {
                 w.Write((byte)j.ty); w.Write((byte)j.pa.Length); foreach (var a in j.pa) w.Write((byte)a);
-                w.Write(j.uid); w.Write(j.day);
+                w.Write(j.uid); w.Write(j.day); w.Write(j.extra);
                 w.Write((byte)j.si); w.Write((sbyte)j.cb); w.Write(j.hp); w.Write(j.wt); w.Write((sbyte)j.lockBy);
             }
         }
@@ -223,17 +226,17 @@ namespace NightMaintenance
         {
             int n = r.ReadByte();
             bool rebuild = n != jobs.Count;
-            var data = new List<(JobType ty, int[] pa, int uid, bool day, int si, int cb, float hp, float wt, int lk)>();
+            var data = new List<(JobType ty, int[] pa, int uid, bool day, int si, int cb, float hp, float wt, int lk, bool ex)>();
             for (int i = 0; i < n; i++)
             {
                 var ty = (JobType)r.ReadByte(); int pn = r.ReadByte(); var pa = new int[pn]; for (int k = 0; k < pn; k++) pa[k] = r.ReadByte();
-                int uid = r.ReadInt32(); bool day = r.ReadBoolean();
+                int uid = r.ReadInt32(); bool day = r.ReadBoolean(); bool ex = r.ReadBoolean();
                 int si = r.ReadByte(); int cb = r.ReadSByte(); float hp = r.ReadSingle(), wt = r.ReadSingle(); int lk = r.ReadSByte();
-                data.Add((ty, pa, uid, day, si, cb, hp, wt, lk));
+                data.Add((ty, pa, uid, day, si, cb, hp, wt, lk, ex));
                 if (!rebuild && jobs[i].uid != uid) rebuild = true;
             }
             if (rebuild) { ClearJobVisuals(); jobs.Clear(); foreach (var d in data) jobs.Add(MakeJob(d.ty, d.pa, d.day, d.uid)); }
-            for (int i = 0; i < n; i++) { var d = data[i]; jobs[i].si = d.si; jobs[i].cb = d.cb; jobs[i].hp = d.hp; jobs[i].wt = d.wt; jobs[i].lockBy = d.lk; }
+            for (int i = 0; i < n; i++) { var d = data[i]; jobs[i].si = d.si; jobs[i].cb = d.cb; jobs[i].hp = d.hp; jobs[i].wt = d.wt; jobs[i].lockBy = d.lk; jobs[i].extra = d.ex; }
         }
 
         static bool SameInts(int[] a, int[] b) { if (a.Length != b.Length) return false; for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false; return true; }
@@ -251,6 +254,7 @@ namespace NightMaintenance
             for (int ji = 0; ji < jobs.Count; ji++)
             {
                 var j = jobs[ji]; var s = j.Cur;
+                if (j.ty == JobType.Serve || (j.ty == JobType.RobotFix && (s == null || s.k != StepKind.Station))) { if (j.vis != null) Kill(j.vis); j.vis = null; j.visKey = ""; continue; }   // (the animatronic itself is the visual, NMRush.cs)
                 if (s != null && s.k == StepKind.Station && Is3D(s.game)) { Station3DVisual(j); continue; }   // hands-on 3D task (NMStations)
 
                 string key; Vector3 pos;

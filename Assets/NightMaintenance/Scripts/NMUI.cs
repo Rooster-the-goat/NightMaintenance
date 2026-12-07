@@ -37,7 +37,6 @@ namespace NightMaintenance
                 case Phase.Lobby: DrawLobby(w, h); break;
                 case Phase.Night: DrawHud(w, h); break;
                 case Phase.Day: DrawDayHud(w, h); break;
-                case Phase.Rush: DrawRushHud(w, h); break;   // (NMRush.cs)
                 case Phase.End: DrawEnd(w, h); break;
             }
             if (phase == Phase.Lobby)   // (the main menu has its own WARDROBE tape, NMMenu.cs)
@@ -100,7 +99,6 @@ namespace NightMaintenance
                 if (GUI.Button(new Rect(x + 30, by, 330, 46), "START · DAY " + weekNight)) { night = Mathf.Max(0, weekNight - 1); HostStartDay(); }   // the day first, then clock in for the night
                 if (GUI.Button(new Rect(x + 370, by, 160, 46), "NEW WEEK")) { NewWeek(); night = 0; HostStartDay(); }
                 if (weekDone && GUI.Button(new Rect(x + 30, by + 54, 245, 36), "★ NIGHT 6 · OVERTIME")) HostStartNight(6);
-                if (GUI.Button(new Rect(weekDone ? x + 285 : x + 30, by + 54, weekDone ? 245 : 500, 36), "NIGHT RUSH · kitchen mode")) HostStartRush();   // (NMRush.cs)
             }
             else GUI.Label(new Rect(x + 30, by + 6, 500, 40), HostSilent ? "Waiting for the host to answer..." : "The host starts the night (their week: Night " + weekNight + ")", label.Center());
             if (GUI.Button(new Rect(x + 30, y + 420, 150, 36), "LEAVE")) Leave();
@@ -111,6 +109,7 @@ namespace NightMaintenance
         // ---- the night ----
         void DrawHud(float w, float h)
         {
+            if (rolePick) { DrawRolesHud(w, h); return; }   // the role cards (NMRush.cs)
             var p = players[me];
             bool seated = seatedBy == me;
             if (p.mask && !seated) { Fill(new Rect(0, 0, w, h * 0.28f), new Color(0, 0, 0, 0.85f)); Fill(new Rect(0, h * 0.72f, w, h * 0.28f), new Color(0, 0, 0, 0.85f)); }
@@ -151,6 +150,7 @@ namespace NightMaintenance
                 GUI.Label(new Rect(0, h - 72, w, 22), "Q west door  ·  R east door  ·  W blind  ·  V vent door  ·  T turn " + (turnedRound ? "back to the desk" : "to the window") + "  ·  SPACE stand up  ·  TAB map", small.Center());
                 GUI.Label(new Rect(0, h - 50, w, 22), "Scroll: lean in on the TV or the vent radar  ·  C or click the TV for full screen  ·  click a desk button to change camera", small.Center());
             }
+            DrawRolesHud(w, h);   // your role, its NEXT line, the kitchen's order (NMRush.cs)
             if (InMinigame) DrawMinigame();
             else
             {
@@ -196,7 +196,7 @@ namespace NightMaintenance
             {
                 var j = jobs[i]; var s = j.Cur;
                 if (j.ty == JobType.Fault) continue;
-                string line = JOB_NAMES[(int)j.ty] + (j.Done ? "  ✓" : j.cb >= 0 ? "  (" + players[j.cb].name + " is carrying)"
+                string line = JOB_NAMES[(int)j.ty] + (j.extra ? " · for a tip" : "") + (j.Done ? "  ✓" : j.cb >= 0 ? "  (" + players[j.cb].name + " is carrying)"
                     : s != null && s.k == StepKind.Station && j.lockBy >= 0 ? "  (" + players[j.lockBy].name + " " + Mathf.RoundToInt(j.hp * 100) + "%)"
                     : s != null && j.S.Count > 1 ? "  " + j.si + "/" + j.S.Count : "");
                 GUI.Label(new Rect(x + 10, y + 23 + row++ * 20, 260, 20), line, j.Done ? Tint(small, new Color(0.5f, 0.9f, 0.5f)) : small);
@@ -245,7 +245,7 @@ namespace NightMaintenance
             foreach (var j in jobs)
             {
                 var s = j.Cur;
-                if (s == null) continue;
+                if (s == null || j.ty == JobType.Serve) continue;
                 if (carrying && !(s.k == StepKind.Drop && j.cb == me)) continue;   // carrying something: show only where it goes
                 if (!carrying && s.k == StepKind.Drop) continue;
                 float d = (s.at - camTf.position).magnitude;

@@ -86,7 +86,7 @@ namespace NightMaintenance
         [Tooltip("The vent radar's beep on each sweep while a crawler is out.")] public AudioClip ventBeep;
         [Tooltip("The office vent door sliding.")] public AudioClip ventDoor;
 
-        [Header("NIGHT RUSH (NMRush.cs). The peekers are crank (the doors) and skitter (the ceiling vent): models in Animatronics. Empty = stand-in beeps")]
+        [Header("THE KITCHEN (NMRush.cs). The peekers are crank (the doors) and skitter (the ceiling vent): models in Animatronics. Empty = stand-in beeps")]
         [Tooltip("A peeker shows up (a knock, a creak).")] public AudioClip rushKnock;
         [Tooltip("A peeker gets you.")] public AudioClip rushScare;
         [Tooltip("An order served (the bell, a till).")] public AudioClip rushBell;

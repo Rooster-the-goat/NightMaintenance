@@ -150,6 +150,7 @@ namespace NightMaintenance
             flashCD = FLASH_CD * ToolCdMul; if (!Supplied(2)) power = Mathf.Max(0, power - FLASH_COST);   // flash bulbs: no power cost (NMShop.cs)
             flickRoom = room; flickT = 0.35f;   // the room's lights pop (visual only)
             foreach (var j in junkers) if ((j.st == 1 || j.st == 2) && RoomAt(j.pos) == room) DriveOff(j);
+            RushFlash(room);   // a peeker in the kitchen bolts (NMRush.cs)
         }
 
         // a guard can work the blind from the chair, or standing at the window inside the office

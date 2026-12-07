@@ -21,7 +21,7 @@ using UnityEngine;
 
 namespace NightMaintenance
 {
-    public enum Phase : byte { Menu = 0, Lobby = 1, Night = 2, End = 3, Day = 4, Rush = 5 }   // Rush: the NIGHT RUSH kitchen mode (NMRush.cs)
+    public enum Phase : byte { Menu = 0, Lobby = 1, Night = 2, End = 3, Day = 4 }   // (the roles and the kitchen are part of the Night, NMRush.cs)
 
     // one player as everybody sees them. Slot 0 is the host.
     public class PlayerState
@@ -58,7 +58,7 @@ namespace NightMaintenance
         public int cPet, aPet, cDog, aDog; public bool petTreat; public byte dogCoat, dogCollar; public string dogName = "";
         public byte grip; public Vector3 gripR, gripL, gripAim, gripBody; public float gripYaw;
         public int cShop, aShop, cVote, aVote, cClock, aClock, cFuse, aFuse; public byte shopItem, shopKind; public bool voteYes;
-        public int cRush, aRush; public byte rushAct; public int rushArg; public float rushPitch;   // NIGHT RUSH station clicks (NMRush.cs)
+        public int cRush, aRush; public byte rushAct; public int rushArg; public float rushPitch;   // role picks and kitchen station clicks (NMRush.cs)
         public void SyncApplied() { aRush = cRush; aSeat = cSeat; aStand = cStand; aDoorL = cDoorL; aDoorR = cDoorR; aAct = cAct; aPing = cPing; aTool = cTool; aBlind = cBlind; aMgDone = cMgDone; aMistake = cMistake; aShop = cShop; aVote = cVote; aClock = cClock; aFuse = cFuse; aPet = cPet; aDog = cDog; aVentDoor = cVentDoor; aSeal = cSeal; }
     }
 
@@ -143,11 +143,11 @@ namespace NightMaintenance
         {
             float dt = Time.deltaTime;
             DevUpdate();
-            if (phase == Phase.Night || phase == Phase.Day || phase == Phase.Rush) LocalPlayerUpdate(dt);
+            if (phase == Phase.Night || phase == Phase.Day) LocalPlayerUpdate(dt);
 
-            if (isHost && phase == Phase.Night && !paused && result == 0) SimStep(dt);
+            if (isHost && phase == Phase.Night && !paused && result == 0) { if (rolePick) RolesStep(dt); else SimStep(dt); }   // the role cards first (NMRush.cs)
             if (isHost && phase == Phase.Day && !paused) DayStep(dt);
-            if (isHost && phase == Phase.Rush && !paused) RushStep(dt);   // (NMRush.cs)
+            if (isHost && phase == Phase.End && !rushPaid) RushPay();   // the kitchen's tips go into the wallet (NMRush.cs)
             if (isHost) DogStep(dt);   // the office dog (NMDog.cs)
             BankTickets();
             for (int i = pings.Count - 1; i >= 0; i--) { pings[i].t -= dt; if (pings[i].t <= 0) pings.RemoveAt(i); }
@@ -201,6 +201,7 @@ namespace NightMaintenance
             GenJobs();
             StartBots();
             StartJunkers();
+            RolesNightStart();   // the role cards come up; START builds the checklist from the roles (NMRush.cs)
             phase = Phase.Night;
             OnNightStartedLocal();
         }

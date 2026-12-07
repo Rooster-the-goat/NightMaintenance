@@ -14,6 +14,7 @@ namespace NightMaintenance
             float harder = Coop ? 1.2f : 1f;   // co-op is about 20% harder
 
             for (int i = 0; i < MAXP; i++) if (players[i].active) ApplyActions(i);
+            RolesStep(dt);   // the kitchen, the peekers, the broken animatronic (NMRush.cs)
 
             clock += dt;
             if (clock >= 6 * N.hour)
@@ -72,7 +73,7 @@ namespace NightMaintenance
             if (p.cSeat != p.aSeat)
             {
                 p.aSeat = p.cSeat;
-                if (seatedBy < 0 && p.ko <= 0 && (chairPos - p.pos).magnitude < 2.4f) seatedBy = i;
+                if (seatedBy < 0 && p.ko <= 0 && MayRole(i, R_SECURITY) && (chairPos - p.pos).magnitude < 2.4f) seatedBy = i;   // SECURITY's chair (NMRush.cs)
             }
             if (p.cStand != p.aStand) { p.aStand = p.cStand; if (seatedBy == i) { seatedBy = -1; p.camsOpen = false; } }
             if (p.cDoorL != p.aDoorL) { p.aDoorL = p.cDoorL; if (CanUseDoor(i, true) && (doorL || power > 0)) doorL = !doorL; }
@@ -222,7 +223,7 @@ namespace NightMaintenance
             ReadTaskProps(r);
 
             if (en != lastEventSeen) { lastEventSeen = en; if (ev.Length > 0) ShowToast(ev); }
-            if (nid != nightId && (ph == Phase.Night || ph == Phase.Day || ph == Phase.Rush)) { nightId = nid; phase = ph; OnNightStartedLocal(); }
+            if (nid != nightId && (ph == Phase.Night || ph == Phase.Day)) { nightId = nid; phase = ph; OnNightStartedLocal(); }
             else if (ph != phase)
             {
                 phase = ph;
@@ -287,7 +288,7 @@ namespace NightMaintenance
             p.grip = r.ReadByte(); if (p.grip != 0) { p.gripR = RV(r); p.gripL = RV(r); p.gripAim = RV(r); p.gripBody = RV(r); p.gripYaw = r.ReadSingle(); }
             // only take their position once they've caught up with the last move the host gave them
             if (sn == p.spawnN || fresh) p.pos = pos;
-            if (fresh) { p.SyncApplied(); p.spawnN = sn; if (phase == Phase.Night || phase == Phase.Day || phase == Phase.Rush) { p.spawnPos = SpawnPoint(slot); p.spawnN++; p.pos = p.spawnPos; } }
+            if (fresh) { p.SyncApplied(); p.spawnN = sn; if (phase == Phase.Night || phase == Phase.Day) { p.spawnPos = SpawnPoint(slot); p.spawnN++; p.pos = p.spawnPos; } }
 
             if (seatedBy != slot) p.camsOpen = false;
             if (p.ko > 0) p.work = -1;

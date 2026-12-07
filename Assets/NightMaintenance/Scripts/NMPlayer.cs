@@ -150,6 +150,7 @@ namespace NightMaintenance
                 return;
             }
             if (menuOpen) { PlaceCamera(p, seated); return; }
+            if (phase == Phase.Night && rolePick) { PlaceCamera(p, seated); return; }   // on the role cards (NMRush.cs)
 
             if (seated)
             {
@@ -213,7 +214,7 @@ namespace NightMaintenance
             if (input.sqrMagnitude > 1) input.Normalize();
             bool moving = input.sqrMagnitude > 0.01f;
             if (!moving) p.run = false;
-            float speed = (p.crouch ? 1.3f : p.run ? 4.2f : 2.3f) * (Supplied(1) ? 1.1f : 1f) * RushSlow(p.pos);   // the web version's speeds (energy drinks: +10%)
+            float speed = (p.crouch ? 1.3f : p.run ? 4.2f : 2.3f) * (Supplied(1) ? 1.1f : 1f) * CarrySlow();   // (hauling the broken animatronic: slow, NMRush.cs)   // the web version's speeds (energy drinks: +10%)
             var move = Quaternion.Euler(0, lookYaw, 0) * input * speed;
             vy = cc.isGrounded ? -1f : vy - 20f * dt;
             move.y = vy;
@@ -258,10 +259,11 @@ namespace NightMaintenance
         void Interact(PlayerState p)
         {
             var pos = p.pos;
-            if (phase == Phase.Rush) { RushInteract(p); return; }   // the NIGHT RUSH kitchen stations (NMRush.cs)
+            if (KitchenInteract(p)) return;   // the kitchen's stations (NMRush.cs)
             if (ShopInteract(p)) return;   // the shop computer and the time clock (Day Shift, NMShop.cs)
             if (DogInteract(p)) return;    // pet the office dog (NMDog.cs)
             if (VentInteract(p)) return;   // seal the office vent (NMVents.cs)
+            if (seatedBy < 0 && (chairPos - pos).magnitude < 1.6f && !MayRole(me, R_SECURITY)) { prompt = "The guard chair is SECURITY's"; return; }   // (NMRush.cs)
             if (seatedBy < 0 && (chairPos - pos).magnitude < 1.6f)
             {
                 prompt = "E · sit in the guard chair";
@@ -289,16 +291,18 @@ namespace NightMaintenance
                 if (Pressed(Key.E)) { if (left) p.cDoorL++; else p.cDoorR++; }
                 return;
             }
-            int best = -1; float bd = 99f; bool carrying = CarriedBy(me) >= 0;
+            int best = -1; float bd = 99f; bool carrying = CarriedBy(me) >= 0; Job notMine = null;
             for (int ji = 0; ji < jobs.Count; ji++)
             {
                 var j = jobs[ji]; var s = j.Cur;
-                if (s == null) continue;
+                if (s == null || j.ty == JobType.Serve) continue;
                 float d = (s.at - pos).magnitude;
                 if (d > s.r || d >= bd) continue;
+                if (!MayJob(me, j)) { notMine = j; continue; }   // another role's job (NMRush.cs)
                 bool ok = s.k == StepKind.Hold || s.k == StepKind.Wait || (s.k == StepKind.Station && !carrying) || (s.k == StepKind.Pick && j.cb < 0 && !carrying) || (s.k == StepKind.Drop && j.cb == me);
                 if (ok) { best = ji; bd = d; }
             }
+            if (best < 0 && notMine != null && !carrying) { prompt = JOB_NAMES[(int)notMine.ty] + ": that's " + ROLE_NAMES[JobRole(notMine)] + "'s job"; return; }
             if (best < 0) { if (carrying) prompt = "Carrying the " + jobs[CarriedBy(me)].S[jobs[CarriedBy(me)].si - 1].item + " to " + jobs[CarriedBy(me)].Cur.to; return; }
             var jb = jobs[best]; var st = jb.Cur;
             switch (st.k)
@@ -387,15 +391,15 @@ namespace NightMaintenance
         void UpdateVisuals(float dt)
         {
             TvUpdate(dt);
-            RushVisuals(dt);   // the NIGHT RUSH kitchen (NMRush.cs)
+            RushVisuals(dt);   // the kitchen stations and the peekers (NMRush.cs)
             FaultVisuals();
             if (flashlight != null) { flashlight.range = 20f * (1f + 0.25f * upLv[3]); flashlight.spotAngle = 55f + 6f * upLv[3]; }   // Brighter flashlight (NMShop.cs)
             TaskToolVisuals(dt);
             bool isDay = phase == Phase.Day;
-            if (phase != Phase.Night && !isDay && phase != Phase.Rush) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            if (phase != Phase.Night && !isDay) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             float k = 1f - Mathf.Exp(-12f * dt);
             bool inNight = phase == Phase.Night || phase == Phase.End;
-            bool working = inNight || isDay || phase == Phase.Rush;   // jobs and the other guards are shown on both shifts
+            bool working = inNight || isDay;   // jobs and the other guards are shown on both shifts
             var amb = isDay ? new Color(0.42f, 0.40f, 0.36f) : new Color(0.05f, 0.05f, 0.065f);
             RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, amb, Mathf.Min(1f, dt * 2f));
             RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, isDay ? 0.006f : 0.035f, Mathf.Min(1f, dt * 2f));
